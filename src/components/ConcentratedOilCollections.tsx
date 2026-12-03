@@ -48,6 +48,7 @@ export default function ConcentratedOilCollections() {
               <ProductCard
                 key={product.id}
                 product={product}
+                collection="concentrated-oil"
               />
             ))}
           </div>

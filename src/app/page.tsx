@@ -153,7 +153,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
     id: 201,
     slug: "oud-al-amiri",
     name: "Oud Al Amiri",
-    subtitle: "CONCENTRATED PERFUME OIL",
+    subtitle: "THE STANDARD COLLECTION",
     price: 899,
     image: "/images/Oud al amiri main.jpeg",
     stockStatus: "IN_STOCK",
@@ -173,7 +173,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
     id: 202,
     slug: "oud-ali-qadar",
     name: "Oud ali qadar",
-    subtitle: "CONCENTRATED PERFUME OIL",
+    subtitle: "THE STANDARD COLLECTION",
     price: 799,
     image: "/images/Oud ali qadar main.jpeg",
     stockStatus: "IN_STOCK",
@@ -192,7 +192,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
     id: 203,
     slug: "pure-musk",
     name: "Pure musk",
-    subtitle: "CONCENTRATED PERFUME OIL",
+    subtitle: "THE STANDARD COLLECTION",
     price: 999,
     image: "/images/Pure musk main .jpeg",
     stockStatus: "IN_STOCK",
@@ -211,7 +211,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
     id: 204,
     slug: "silk-e-hayat",
     name: "Silk e hayat",
-    subtitle: "CONCENTRATED PERFUME OIL",
+    subtitle: "THE STANDARD COLLECTION",
     price: 799,
     image: "/images/Silk e hayat main.jpeg",
     stockStatus: "IN_STOCK",
@@ -266,7 +266,7 @@ export default function Home() {
             className="max-w-[650px] py-10 sm:py-14 lg:py-24"
           >
             <h1 className="heading-serif text-4xl sm:text-5xl md:text-7xl lg:text-[100px] leading-[0.98] mb-8">
-              GOLD ISN'T
+              DAHAB ISN'T
               <br />
               JUST A COLOR
               <br />
@@ -676,7 +676,10 @@ export default function Home() {
           </div>
 
           {/* Product Carousel */}
-          <ProductCarousel products={concentratedOilProducts} />
+          <ProductCarousel
+            products={concentratedOilProducts}
+            collection="concentrated-oil"
+          />
 
           {/* View All */}
           <div className="text-center mt-14">

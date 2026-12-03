@@ -37,19 +37,22 @@ export type PerfumeProduct = {
 type ProductCardProps = {
   product: PerfumeProduct;
   onAddToBag?: (product: PerfumeProduct) => void;
+  collection?: "standard" | "signature" | "concentrated-oil" | "bakhoor";
 };
 
 export default function ProductCard({
   product,
   onAddToBag,
+  collection,
 }: ProductCardProps) {
-  // Select the correct detail page based on the collection.
   const productHref =
+    collection === "signature" ||
     product.subtitle === "THE SIGNATURE COLLECTION"
       ? `/signature-collections/${product.slug}`
-      : product.subtitle === "CONCENTRATED PERFUME OIL"
+      : collection === "concentrated-oil"
         ? `/concentrated-oils/${product.slug}`
-        : product.subtitle === "THE BAKHOOR COLLECTION"
+        : collection === "bakhoor" ||
+            product.subtitle === "THE BAKHOOR COLLECTION"
           ? `/bakhoors/${product.slug}`
           : `/products/${product.slug}`;
 
@@ -106,8 +109,10 @@ export default function ProductCard({
 
 export function ProductCarousel({
   products,
+  collection,
 }: {
   products: PerfumeProduct[];
+  collection?: "standard" | "signature" | "concentrated-oil" | "bakhoor";
 }) {
   return (
     <div className="product-carousel flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden px-5 pb-5 sm:gap-5 md:grid md:grid-cols-4 md:overflow-visible md:px-0 md:pb-0">
@@ -116,7 +121,7 @@ export function ProductCarousel({
           key={product.id}
           className="w-[78%] min-w-[78%] snap-start sm:w-[45%] sm:min-w-[45%] md:w-auto md:min-w-0"
         >
-          <ProductCard product={product} />
+          <ProductCard product={product} collection={collection} />
         </div>
       ))}
     </div>

@@ -39,7 +39,11 @@ export default function BakhoorCollectionsPage() {
 
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-8">
             {bakhoorProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                collection="bakhoor"
+              />
             ))}
           </div>
         </div>

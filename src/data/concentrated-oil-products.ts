@@ -212,7 +212,7 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     storyTitle: "The Essence of Sheikha",
     subtitle: "THE STANDARD COLLECTION",
     price: 899,
-    image: "/images/Sheikha main.jpeg",
+    image: "/images/Sheikha box.jpeg",
     galleryImages: [
       "/images/Sheikha text.jpeg",
     ],
