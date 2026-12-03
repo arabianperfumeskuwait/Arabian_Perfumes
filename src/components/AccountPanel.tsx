@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useState } from "react";
 import { signIn, signOut, useSession } from "next-auth/react";
-import { X, Eye, EyeOff, User, LogOut, Mail } from "lucide-react";
+import { X, User, LogOut, Mail } from "lucide-react";
+import Image from "next/image";
 
 interface AccountPanelProps {
   onClose?: () => void;
@@ -11,10 +11,6 @@ interface AccountPanelProps {
 
 export default function AccountPanel({ onClose }: AccountPanelProps) {
   const { data: session, status } = useSession();
-
-  const [showPassword, setShowPassword] = useState(false);
-  const [login, setLogin] = useState("");
-  const [password, setPassword] = useState("");
 
   const isAuthenticated = status === "authenticated";
 
@@ -116,14 +112,27 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
 
           {/* NOT AUTHENTICATED */}
           {status === "unauthenticated" && (
-            <>
-              {/* Existing Account */}
-              <section className="py-8">
-                <h3 className="mb-8 text-xl">
-                  I already have an account
-                </h3>
+            <section className="flex min-h-[90vh] flex-col bg-white px-5">
 
-                {/* Google */}
+              {/* BRAND LOGO */}
+              <div className="flex justify-center pt-1">
+                <div className="text-center text-[#b59a69]">
+                  <Image src="/images/logo.png" alt="Logo" width={200} height={120} />
+                </div>
+              </div>
+
+              {/* SIGN IN CONTENT */}
+              <div className="mx-auto mt-10 w-full max-w-md">
+
+                <h1 className="text-xl font-semibold text-black">
+                  Sign in
+                </h1>
+
+                <p className="mt-1 text-xs text-[#77736b]">
+                  Sign in or create an account
+                </p>
+
+                {/* GOOGLE SIGN IN */}
                 <button
                   type="button"
                   onClick={() =>
@@ -131,125 +140,78 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
                       callbackUrl: "/api/auth/post-login",
                     })
                   }
-                  className="flex w-full items-center justify-center gap-3 rounded-full border border-[#171614] py-4 transition-colors hover:bg-[#171614] hover:text-white"
+                  className="mt-5 flex h-12 w-full items-center justify-center gap-3 rounded-xl border-2 border-[#a58aff] bg-[#5132ed] text-sm font-semibold text-white shadow-[0_2px_5px_rgba(81,50,237,0.2)] transition-all hover:bg-[#4325d5] active:scale-[0.99]"
                 >
                   <img
                     src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-                    alt="Google"
-                    className="h-4 w-4"
-                    referrerPolicy="no-referrer"
+                    alt=""
+                    className="h-4 w-4 rounded-full bg-white p-[2px]"
                   />
-                  <span>Sign in with Google</span>
+                  Continue with Google
                 </button>
 
-                {/* Divider */}
-                <div className="my-8 flex items-center gap-4">
-                  <div className="h-px flex-1 bg-[#ded9d0]" />
-                  <span className="text-sm text-[#77736b]">OR</span>
-                  <div className="h-px flex-1 bg-[#ded9d0]" />
+                {/* DIVIDER */}
+                <div className="my-5 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-[#e5e5e5]" />
+                  <span className="text-xs text-[#77736b]">or</span>
+                  <div className="h-px flex-1 bg-[#e5e5e5]" />
                 </div>
 
-                {/* Required Fields */}
-                <div className="mb-3 text-right text-sm">
-                  Required Fields<span className="text-[#9c835a]">*</span>
-                </div>
-
-                {/* Login */}
-                <div className="mb-6">
-                  <label htmlFor="account-login" className="mb-2 block text-sm">
-                    Login<span className="text-[#9c835a]">*</span>
-                  </label>
-
+                {/* EMAIL SIGN IN */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    // Connect your existing email authentication here.
+                  }}
+                  className="flex h-[42px] items-center overflow-hidden rounded-xl border border-[#dedede]"
+                >
                   <input
-                    id="account-login"
-                    type="text"
-                    value={login}
-                    onChange={(e) => setLogin(e.target.value)}
-                    className="h-14 w-full border border-[#bdb8b0] px-4 outline-none focus:border-[#171614]"
+                    type="email"
+                    placeholder="Email"
+                    aria-label="Email address"
+                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-xs text-black outline-none"
                   />
-                </div>
 
-                {/* Password */}
-                <div>
-                  <label
-                    htmlFor="account-password"
-                    className="mb-2 block text-sm"
-                  >
-                    Password<span className="text-[#9c835a]">*</span>
-                  </label>
-
-                  <div className="relative">
-                    <input
-                      id="account-password"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="h-14 w-full border border-[#bdb8b0] px-4 pr-12 outline-none focus:border-[#171614]"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      aria-label={
-                        showPassword ? "Hide password" : "Show password"
-                      }
-                      className="absolute right-4 top-1/2 -translate-y-1/2"
-                    >
-                      {showPassword ? (
-                        <Eye size={18} />
-                      ) : (
-                        <EyeOff size={18} />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <a
-                  href="#forgot-password"
-                  className="mt-2 inline-block border-b border-[#171614] pb-1 text-sm"
-                >
-                  Forgot your password?
-                </a>
-
-                <p className="mt-8 text-sm">
-                  Or use a one-time login link to Sign In:{" "}
                   <button
-                    type="button"
-                    className="border-b border-[#171614] pb-1"
+                    type="submit"
+                    aria-label="Continue with email"
+                    className="flex h-full w-11 items-center justify-center text-lg text-black"
                   >
-                    Email me the link
+                    →
                   </button>
+                </form>
+
+                {/* MARKETING CONSENT */}
+                <label className="mt-3 flex items-center gap-2 text-xs text-black">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-[#5132ed]"
+                  />
+                  Email me with news and offers
+                </label>
+
+                {/* TERMS */}
+                <p className="mt-5 text-center text-[10px] leading-5 text-[#77736b]">
+                  By continuing, you agree to our{" "}
+                  <a href="/terms" className="underline">
+                    Terms of Service
+                  </a>
                 </p>
+              </div>
 
-                <button
-                  type="button"
-                  className="mt-8 w-full rounded-full bg-black py-4 text-white transition-colors hover:bg-[#333]"
+              {/* PRIVACY POLICY */}
+              <div className="mt-auto pb-5 text-center">
+                <a
+                  href="/privacy-policy"
+                  className="text-xs text-black hover:underline"
                 >
-                  Sign In
-                </button>
-              </section>
-
-              {/* Create Account */}
-              <section className="border-t border-[#ded9d0] py-10">
-                <h3 className="mb-5 text-xl">
-                  I don't have an ARABIAN PERFUMES account
-                </h3>
-
-                <p className="mb-8 text-sm leading-7 text-[#77736b]">
-                  Enjoy added benefits and a richer experience by creating a
-                  personal account.
-                </p>
-
-                <button
-                  type="button"
-                  className="w-full rounded-full border border-[#171614] py-4 transition-colors hover:bg-black hover:text-white"
-                >
-                  Create your ARABIAN PERFUMES account
-                </button>
-              </section>
-            </>
-          )}
-        </div>
+                  Privacy policy
+                </a>
+              </div>
+            </section>
+          )
+        }
+      </div>
       </aside>
     </div>
   );

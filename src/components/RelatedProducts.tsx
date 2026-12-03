@@ -16,6 +16,10 @@ const getProductHref = (product: PerfumeProduct) => {
     return `/concentrated-oils/${product.slug}`;
   }
 
+  if (product.subtitle === "THE BAKHOOR COLLECTION") {
+    return `/bakhoors/${product.slug}`;
+  }
+
   return `/products/${product.slug}`;
 };
 
@@ -32,7 +36,7 @@ export default function RelatedProducts({
   const [selectedSize, setSelectedSize] = useState("");
 
   const handleAddToCart = () => {
-    if (!selectedProduct) return;
+    if (!selectedProduct || !selectedSize) return;
 
     const existing = JSON.parse(
       localStorage.getItem("oude-cart") || "[]"
@@ -77,16 +81,10 @@ export default function RelatedProducts({
                   />
                 </Link>
 
-                <div className="absolute left-2 top-0">
-                  <span className="bg-[#f7f5f0]/90 px-1 text-[8px] tracking-[0.17em] uppercase">
-                    {product.category}
-                  </span>
-                </div>
-
                 <button
                   type="button"
                   onClick={() => {
-                    setSelectedSize(product.volume ?? "50ml");
+                    setSelectedSize("");
                     setSelectedProduct(product);
                   }}
                   aria-label={`Quick view ${product.name}`}
@@ -210,33 +208,40 @@ export default function RelatedProducts({
                     Select Size
                   </p>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setSelectedSize(selectedProduct.volume ?? "50ml")
-                    }
-                    aria-pressed={
-                      selectedSize === (selectedProduct.volume ?? "50ml")
-                    }
-                    className={`flex h-[30px] w-[50px] items-center justify-center border text-sm transition-colors duration-200 ${
-                      selectedSize === (selectedProduct.volume ?? "50ml")
-                        ? "border-[#262421] bg-[#a6a198] text-[#262421]"
-                        : "border-[#262421] bg-transparent text-[#262421]"
-                    }`}
-                  >
-                    {selectedProduct.volume ?? "50ml"}
-                  </button>
+                  {(() => {
+                    const size = selectedProduct.volume ?? "50ml";
+                    const isSelected = selectedSize === size;
+
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSize(size)}
+                        aria-pressed={isSelected}
+                        className={`flex h-[30px] w-[50px] items-center justify-center border text-sm transition-all duration-200 ${
+                          isSelected
+                            ? "border-[#4a4946] !bg-[#4a4946] text-white"
+                            : "border-[#262421] !bg-transparent text-[#262421] hover:!bg-[#e5e2dc]"
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })()}
                 </div>
 
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  disabled={selectedProduct.stockStatus !== "IN_STOCK"}
+                  disabled={
+                    selectedProduct.stockStatus !== "IN_STOCK" || !selectedSize
+                  }
                   className="mt-8 flex w-full items-center justify-center border border-[#171614] bg-[#171614] px-6 py-4 text-[10px] tracking-[0.2em] text-white transition-colors hover:bg-[#9a8259] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {selectedProduct.stockStatus === "IN_STOCK"
-                    ? "ADD TO CART"
-                    : "OUT OF STOCK"}
+                  {selectedProduct.stockStatus !== "IN_STOCK"
+                    ? "OUT OF STOCK"
+                    : !selectedSize
+                      ? "SELECT A SIZE"
+                      : "ADD TO CART"}
                 </button>
 
                 <Link

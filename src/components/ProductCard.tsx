@@ -21,7 +21,6 @@ export type PerfumeProduct = {
   image: string;
   galleryImages: string[];
   stockStatus: "IN_STOCK" | "OUT_OF_STOCK";
-  category: string;
   volume?: string;
   fragranceDetails: {
     label: string;
@@ -50,7 +49,9 @@ export default function ProductCard({
       ? `/signature-collections/${product.slug}`
       : product.subtitle === "CONCENTRATED PERFUME OIL"
         ? `/concentrated-oils/${product.slug}`
-        : `/products/${product.slug}`;
+        : product.subtitle === "THE BAKHOOR COLLECTION"
+          ? `/bakhoors/${product.slug}`
+          : `/products/${product.slug}`;
 
   return (
     <Link href={productHref} className="block">
@@ -67,16 +68,10 @@ export default function ProductCard({
             alt={product.name}
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
           />
-
-          <div className="absolute left-2 top-0">
-            <span className="bg-[#f7f5f0]/90 px-1 py-0 text-[8px] uppercase tracking-[0.17em]">
-              {product.category}
-            </span>
-          </div>
         </div>
 
         <div className="pb-2 pt-5">
-          <p className="mb-2 text-[9px] uppercase tracking-[0.16em] text-[#8a8378]">
+          <p className="mb-2 text-[8px] uppercase tracking-[0.16em] text-[#8a8378]">
             {product.subtitle}
           </p>
 

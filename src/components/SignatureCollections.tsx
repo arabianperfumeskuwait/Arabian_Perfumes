@@ -29,15 +29,13 @@ export default function SignatureCollectionsPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
-              className="heading-serif mb-6 text-4xl md:text-6xl"
+              className="heading-serif mb-6 text-3xl md:text-6xl"
             >
               The Signature Collection
             </motion.h1>
 
             <p className="mx-auto max-w-lg text-sm leading-7 text-[#77736b]">
-              Discover an exclusive selection of distinguished fragrances,
-              crafted with exceptional ingredients and inspired by the
-              elegance and heritage of Arabian perfumery.
+              A collection of exceptional fragrances, each with a unique signature of elegance and lasting impression
             </p>
           </div>
 

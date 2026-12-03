@@ -22,21 +22,21 @@ export default function ConcentratedOilCollections() {
               animate={{ opacity: 1, y: 0 }}
               className="section-label mb-5"
             >
-              ARABIAN PERFUMES
+              Concentrated Oils
             </motion.p>
 
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
-              className="heading-serif mb-6 text-4xl md:text-6xl"
+              className="heading-serif mb-6 text-xl md:text-6xl"
             >
-              Concentrated Perfume Oils
+              THE STANDARD COLLECTION
             </motion.h1>
 
             <p className="mx-auto max-w-lg text-sm leading-7 text-[#77736b]">
               Discover the essence of Arabian perfumery through our
-              concentrated perfume oils. A luxurious selection of rich,
+              concentrated oils. A luxurious selection of rich,
               long-lasting fragrances crafted for those who appreciate
               timeless elegance and exceptional scent.
             </p>

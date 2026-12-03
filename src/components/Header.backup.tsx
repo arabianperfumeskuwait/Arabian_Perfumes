@@ -1,0 +1,569 @@
+"use client";
+
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Menu,
+  X,
+  Search,
+  UserRound,
+  Heart,
+  ShoppingBag,
+  ArrowRight,
+  Headphones,
+  ChevronRight,
+} from "lucide-react";
+import AccountPanel from "@/components/AccountPanel";
+import Image from "next/image";
+
+type PanelType = "contact" | "account" | "wishlist" | "bag" | null;
+
+export default function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [activePanel, setActivePanel] = useState<PanelType>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const navigation = [
+    "HOME",
+    "NEW ARRIVALS",
+    "BEST SELLERS",
+    "STANDARD COLLECTION",
+    "SIGNATURE COLLECTION",
+    "COLLECTION",
+    "IMPRESSION COLLECTION",
+    "ATTARS",
+    "BAKHOORS",
+    "GIFTING",
+  ];
+
+  const categories = [
+    "Oud",
+    "Amber",
+    "Musk",
+    "Rose",
+    "Bakhoor",
+    "Attars",
+    "Men",
+    "Women",
+    "Unisex",
+    "New Arrivals",
+    "Best Sellers",
+    "Gifting",
+  ];
+
+  const filteredResults = categories.filter((item) =>
+    item.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const closeAll = () => {
+    setMenuOpen(false);
+    setSearchOpen(false);
+    setActivePanel(null);
+  };
+
+  const openPanel = (panel: PanelType) => {
+    setMenuOpen(false);
+    setSearchOpen(false);
+    setActivePanel(panel);
+  };
+
+  return (
+    <>
+      {/* ANNOUNCEMENT BAR */}
+      
+
+      {/* MAIN HEADER */}
+      <header className="sticky top-0 z-50 bg-black backdrop-blur-md border-b border-[#ded9d0]">
+        <div className="container-luxury">
+          {/* MAIN HEADER ROW */}
+          <div className="relative flex h-[88px] items-center justify-between sm:h-[100px] lg:h-[108px]">
+
+            {/* LEFT ACTIONS */}
+            <div className="flex items-center gap-3 sm:gap-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen((prev) => !prev);
+                  setSearchOpen(false);
+                  setActivePanel(null);
+                }}
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={menuOpen}
+                className="flex items-center gap-2 text-white hover:text-[#b59a69] transition-colors"
+              >
+                {menuOpen ? (
+                  <X size={20} strokeWidth={1.4} />
+                ) : (
+                  <Menu size={20} strokeWidth={1.4} />
+                )}
+
+                <span className="hidden text-[9px] tracking-[0.15em] sm:block md:text-[10px]">
+                  MENU
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchOpen((prev) => !prev);
+                  setMenuOpen(false);
+                  setActivePanel(null);
+                  setSearchQuery("");
+                }}
+                aria-label="Search"
+                aria-expanded={searchOpen}
+                className="flex items-center gap-2 text-white hover:text-[#b59a69] transition-colors"
+              >
+                <Search size={19} strokeWidth={1.4} />
+
+                <span className="hidden text-[9px] tracking-[0.15em] sm:block md:text-[10px]">
+                  SEARCH
+                </span>
+              </button>
+            </div>
+
+            {/* CENTER LOGO */}
+            <a
+              href="/"
+              onClick={closeAll}
+              aria-label="ARABIAN PERFUMES Home"
+              className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center"
+            >
+              <div className="relative h-[62px] w-[90px] sm:h-[70px] sm:w-[105px] lg:h-[76px] lg:w-[115px]">
+                <Image
+                  src="/images/Logo.png"
+                  alt="ARABIAN PERFUMES"
+                  fill
+                  priority
+                  className="object-contain"
+                  sizes="(max-width: 640px) 90px, (max-width: 1024px) 105px, 115px"
+                />
+              </div>
+
+              <span className="mt-0.5 text-[9px] font-bold tracking-[0.28em] text-[#f7f5f0] sm:text-[9px]">
+                ARABIAN PERFUMES
+              </span>
+            </a>
+
+            {/* RIGHT ACTIONS */}
+            <div className="flex items-center gap-3 sm:gap-5 md:gap-6">
+
+              {/* CONTACT */}
+              <button
+                type="button"
+                onClick={() => openPanel("contact")}
+                className="hidden text-[10px] tracking-wide transition-colors hover:text-[#b59a69] lg:block"
+              >
+                CONTACT US
+              </button>
+
+              {/* ACCOUNT */}
+              <button
+                type="button"
+                onClick={() => openPanel("account")}
+                aria-label="Account"
+                className="hidden sm:flex"
+              >
+                <UserRound size={19} strokeWidth={1.4} />
+              </button>
+
+              {/* WISHLIST */}
+              <button
+                type="button"
+                onClick={() => openPanel("wishlist")}
+                aria-label="Wishlist"
+                className="hidden sm:flex"
+              >
+                <Heart size={19} strokeWidth={1.4} />
+              </button>
+
+              {/* SHOPPING BAG */}
+              <button
+                type="button"
+                onClick={() => openPanel("bag")}
+                aria-label="Shopping bag"
+                className="relative text-white hover:text-[#b59a69] transition-colors"
+              >
+                <ShoppingBag size={20} strokeWidth={1.4} />
+
+                <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#b59a69] text-[9px] text-black">
+                  0
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* DESKTOP NAVIGATION */}
+          <nav className="hidden lg:flex items-center justify-center gap-5 xl:gap-7 pb-5">
+            {navigation.map((item) => (
+              <a
+                key={item}
+                href={item === "HOME" ? "/" : "#collections"}
+                onClick={closeAll}
+                className="text-[9px] tracking-[0.13em] hover:text-[#b59a69] transition-colors whitespace-nowrap"
+              >
+                {item}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        {/* SEARCH PANEL */}
+        <AnimatePresence>
+          {searchOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="overflow-hidden border-t border-[#ded9d0]"
+            >
+              <div className="container-luxury py-5 sm:py-7">
+                <div className="max-w-3xl mx-auto">
+                  {/* SEARCH INPUT */}
+                  <div className="flex items-center gap-3 border-b border-[#171614] pb-3">
+                    <Search size={20} strokeWidth={1.4} />
+
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search fragrances, notes, collections..."
+                      className="flex-1 bg-transparent outline-none text-sm min-w-0"
+                      autoFocus
+                    />
+
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        aria-label="Clear search"
+                      >
+                        <X size={17} />
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setSearchOpen(false)}
+                      aria-label="Close search"
+                    >
+                      <X size={19} />
+                    </button>
+                  </div>
+
+                  {/* SEARCH RESULTS */}
+                  <div className="pt-5">
+                    <p className="text-[9px] tracking-[0.18em] uppercase text-[#8a8378] mb-4">
+                      {searchQuery ? "Search results" : "Explore"}
+                    </p>
+
+                    {filteredResults.length > 0 ? (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {filteredResults.map((item) => (
+                          <a
+                            key={item}
+                            href="#collections"
+                            onClick={() => {
+                              setSearchOpen(false);
+                              setSearchQuery("");
+                            }}
+                            className="flex items-center justify-between border border-[#ded9d0] px-3 py-3 text-xs hover:bg-[#ece7dd] transition-colors"
+                          >
+                            {item}
+                            <ArrowRight size={14} />
+                          </a>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-[#77736b] py-5">
+                        No categories found. Try searching for Oud, Musk, Amber
+                        or Rose.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      {/* MENU DRAWER */}
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            {/* BACKDROP */}
+            <motion.button
+              type="button"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.45 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close navigation"
+              className="fixed inset-0 bg-black z-[60]"
+            />
+
+            {/* DRAWER */}
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ duration: 0.35, ease: "easeInOut" }}
+              className="fixed top-0 left-0 h-full w-[90%] max-w-[320px] min-w-[260px] bg-black text-[#f7f5f0] z-[70] overflow-y-auto"
+            >
+              <div className="p-5 sm:p-7">
+                {/* MENU HEADER */}
+                <div className="flex justify-between items-center pb-5 border-b border-white/10">
+                  <div>
+                    <p className="font-serif text-base tracking-[0.13em] text-[#f7f5f0]">
+                      ARABIAN PERFUMES
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    aria-label="Close menu"
+                  >
+                    <X size={22} strokeWidth={1.3} />
+                  </button>
+                </div>
+
+                {/* NAVIGATION LINKS */}
+                <div className="py-6 sm:py-8">
+                  {navigation.map((item, index) => (
+                    <motion.a
+                      key={item}
+                      href={item === "HOME" ? "/" : "#collections"}
+                      onClick={() => setMenuOpen(false)}
+                      initial={{ opacity: 0, x: -15 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.04 }}
+                      className="flex items-center justify-between py-2.5 heading-serif text-[12px] text-[#f7f5f0]"
+                    >
+                      {item}
+
+                      <ChevronRight
+                        size={17}
+                        className="text-[#b59a69]"
+                      />
+                    </motion.a>
+                  ))}
+                </div>
+
+                {/* CATEGORY LINKS */}
+                <div className="pb-7">
+                  <p className="text-[8px] tracking-[0.16em] uppercase text-white/50 mb-3">
+                    Explore by fragrance
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      "Oud",
+                      "Amber",
+                      "Musk",
+                      "Rose",
+                      "Bakhoor",
+                      "Attars",
+                    ].map((category) => (
+                      <a
+                        key={category}
+                        href="#collections"
+                        onClick={() => setMenuOpen(false)}
+                        className="border border-white/15 text-white/80 px-3 py-2 text-[9px] hover:bg-white/10 transition-colors"
+                      >
+                        {category}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                {/* ADDITIONAL LINKS */}
+                <div className="flex flex-col gap-4 pt-5 border-t border-white/10 text-[9px] tracking-wider text-white/80">
+                  <button
+                    type="button"
+                    onClick={() => openPanel("account")}
+                    className="flex items-center gap-3 text-left"
+                  >
+                    <UserRound size={17} />
+                    MY ACCOUNT
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openPanel("wishlist")}
+                    className="flex items-center gap-3 text-left"
+                  >
+                    <Heart size={17} />
+                    MY WISHLIST
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openPanel("bag")}
+                    className="flex items-center gap-3 text-left"
+                  >
+                    <ShoppingBag size={17} />
+                    MY BAG
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openPanel("contact")}
+                    className="flex items-center gap-3 text-left"
+                  >
+                    <Headphones size={17} />
+                    CONTACT US
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* RIGHT-SIDE PANELS */}
+      <AnimatePresence>
+        {activePanel && (
+          <>
+            {/* PANEL BACKDROP */}
+            <motion.button
+              type="button"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.4 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setActivePanel(null)}
+              aria-label="Close panel"
+              className="fixed inset-0 bg-black z-[80]"
+            />
+
+            {/* PANEL */}
+            <motion.aside
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
+              className="fixed right-0 top-0 h-full w-[90vw] max-w-[430px] bg-[#f7f5f0] z-[90] overflow-y-auto shadow-2xl"
+            >
+              <div className="p-5 sm:p-7">
+                {/* PANEL HEADER */}
+                <div className="flex items-center justify-between pb-6 border-b border-[#ded9d0]">
+                  <h2 className="heading-serif text-2xl">
+                    {activePanel === "contact" && "Contact Us"}
+                    {activePanel === "account" && "My Account"}
+                    {activePanel === "wishlist" && "My Wishlist"}
+                    {activePanel === "bag" && "My Bag"}
+                  </h2>
+
+                  <button
+                    type="button"
+                    onClick={() => setActivePanel(null)}
+                    aria-label="Close panel"
+                  >
+                    <X size={22} strokeWidth={1.3} />
+                  </button>
+                </div>
+
+                {/* CONTACT PANEL */}
+                {activePanel === "contact" && (
+                  <div className="py-8">
+                    <Headphones
+                      size={30}
+                      strokeWidth={1.2}
+                      className="mb-5"
+                    />
+
+                    <h3 className="heading-serif text-2xl mb-3">
+                      We're here to assist.
+                    </h3>
+
+                    <p className="text-sm text-[#77736b] leading-7 mb-7">
+                      Our fragrance specialists are here to help with your
+                      fragrance discovery, orders and gifting enquiries.
+                    </p>
+
+                    <div className="border border-[#ded9d0] p-5">
+                      <p className="text-[9px] tracking-[0.18em] uppercase mb-3">
+                        Customer assistance
+                      </p>
+
+                      <p className="text-sm leading-6">
+                        Customer contact details will be connected here once
+                        your official ARABIAN PERFUMES contact information is ready.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* ACCOUNT PANEL */}
+                {activePanel === "account" && (
+                  <AccountPanel
+                    onClose={() => setActivePanel(null)}
+                  />
+                )}
+
+                {/* WISHLIST PANEL */}
+                {activePanel === "wishlist" && (
+                  <div className="py-8 text-center">
+                    <Heart
+                      size={32}
+                      strokeWidth={1.2}
+                      className="mx-auto mb-5"
+                    />
+
+                    <h3 className="heading-serif text-2xl mb-3">
+                      Your wishlist
+                    </h3>
+
+                    <p className="text-sm text-[#77736b] leading-7 mb-7">
+                      Your favourite fragrances will appear here when you save
+                      them.
+                    </p>
+
+                    <a
+                      href="#collections"
+                      onClick={() => setActivePanel(null)}
+                      className="inline-block border border-[#171614] px-7 py-4 text-[10px] tracking-[0.16em] uppercase hover:bg-[#171614] hover:text-white transition-colors"
+                    >
+                      Discover fragrances
+                    </a>
+                  </div>
+                )}
+
+                {/* BAG PANEL */}
+                {activePanel === "bag" && (
+                  <div className="py-8 text-center">
+                    <ShoppingBag
+                      size={32}
+                      strokeWidth={1.2}
+                      className="mx-auto mb-5"
+                    />
+
+                    <h3 className="heading-serif text-2xl mb-3">
+                      Your shopping bag
+                    </h3>
+
+                    <p className="text-sm text-[#77736b] leading-7 mb-7">
+                      Your shopping bag is currently empty. Discover a fragrance
+                      to begin your ARABIAN PERFUMES experience.
+                    </p>
+
+                    <a
+                      href="#collections"
+                      onClick={() => setActivePanel(null)}
+                      className="inline-block bg-[#171614] text-white px-7 py-4 text-[10px] tracking-[0.16em] uppercase hover:bg-[#39352f] transition-colors"
+                    >
+                      Explore the collection
+                    </a>
+                  </div>
+                )}
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

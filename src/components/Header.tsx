@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Headphones,
   ChevronRight,
+  ChevronDown,
 } from "lucide-react";
 import AccountPanel from "@/components/AccountPanel";
 import Image from "next/image";
@@ -23,37 +24,88 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<PanelType>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeDesktopMenu, setActiveDesktopMenu] = useState<string | null>(null);
+  const [activeMobileMenu, setActiveMobileMenu] = useState<string | null>(null);
 
   const navigation = [
-    "HOME",
-    "NEW ARRIVALS",
-    "BEST SELLERS",
-    "STANDARD COLLECTION",
-    "SIGNATURE COLLECTION",
-    "COLLECTION",
-    "IMPRESSION COLLECTION",
-    "ATTARS",
-    "BAKHOORS",
-    "GIFTING",
+    {
+      label: "HOME",
+      href: "/",
+      children: [],
+    },
+    {
+      label: "NEW ARRIVALS",
+      href: "/signature-collections",
+      children: [
+        { label: "Signature Collection", href: "/signature-collections" },
+        { label: "Collection", href: "/collections" },
+        { label: "Impression Collection", href: "/impression-collection" },
+      ],
+    },
+    {
+      label: "BEST SELLERS",
+      href: "/best-sellers",
+      children: [],
+    },
+    {
+      label: "STANDARD COLLECTION",
+      href: "/standard-collections",
+      children: [],
+    },
+    {
+      label: "SIGNATURE COLLECTION",
+      href: "/signature-collections",
+      children: [],
+    },
+    {
+      label: "COLLECTION",
+      href: "/collections",
+      children: [],
+    },
+    {
+      label: "IMPRESSION COLLECTION",
+      href: "/impression-collection",
+      children: [],
+    },
+    {
+      label: "ATTARS",
+      children: [
+        { label: "The Standard Collection", href: "/concentrated-oils" },
+      ],
+    },
+    {
+      label: "HOME FRAGRANCE",
+      children: [
+        { label: "Bakhoors", href: "/bakhoors" },
+        { label: "Home Scents", href: "/home-scents" },
+      ],
+    },
+    {
+      label: "GIFTING",
+      href: "/gifting",
+      children: [
+        { label: "Explore Gifting", href: "/gifting" },
+      ],
+    },
   ];
 
   const categories = [
-    "Oud",
-    "Amber",
-    "Musk",
-    "Rose",
-    "Bakhoor",
-    "Attars",
-    "Men",
-    "Women",
-    "Unisex",
-    "New Arrivals",
-    "Best Sellers",
-    "Gifting",
+    { label: "Oud", href: "/concentrated-oils" },
+    { label: "Amber", href: "/signature-collections" },
+    { label: "Musk", href: "/concentrated-oils" },
+    { label: "Rose", href: "/standard-collections" },
+    { label: "Bakhoor", href: "/bakhoors" },
+    { label: "Attars", href: "/attars" },
+    { label: "Men", href: "/standard-collections" },
+    { label: "Women", href: "/standard-collections" },
+    { label: "Unisex", href: "/signature-collections" },
+    { label: "New Arrivals", href: "/standard-collections" },
+    { label: "Best Sellers", href: "/signature-collections" },
+    { label: "Gifting", href: "/gifting" },
   ];
 
   const filteredResults = categories.filter((item) =>
-    item.toLowerCase().includes(searchQuery.toLowerCase())
+    item.label.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const closeAll = () => {
@@ -197,14 +249,77 @@ export default function Header() {
           {/* DESKTOP NAVIGATION */}
           <nav className="hidden lg:flex items-center justify-center gap-5 xl:gap-7 pb-5">
             {navigation.map((item) => (
-              <a
-                key={item}
-                href={item === "HOME" ? "/" : "#collections"}
-                onClick={closeAll}
-                className="text-[9px] tracking-[0.13em] hover:text-[#b59a69] transition-colors whitespace-nowrap"
+              <div
+                key={item.label}
+                className="relative"
+                onMouseEnter={() =>
+                  item.children.length > 0
+                    ? setActiveDesktopMenu(item.label)
+                    : setActiveDesktopMenu(null)
+                }
+                onMouseLeave={() => setActiveDesktopMenu(null)}
               >
-                {item}
-              </a>
+                <div className="flex items-center gap-1">
+                  <a
+                    href={item.href}
+                    onClick={() => {
+                      closeAll();
+                      setActiveDesktopMenu(null);
+                    }}
+                    className="text-[9px] tracking-[0.13em] hover:text-[#b59a69] transition-colors whitespace-nowrap"
+                  >
+                    {item.label}
+                  </a>
+
+                  {item.children.length > 0 && (
+                    <button
+                      type="button"
+                      aria-label={`Open ${item.label} submenu`}
+                      aria-expanded={activeDesktopMenu === item.label}
+                      onClick={() =>
+                        setActiveDesktopMenu((current) =>
+                          current === item.label ? null : item.label
+                        )
+                      }
+                      className="p-1 text-white/70 hover:text-[#b59a69]"
+                    >
+                    <ChevronDown
+                        size={12}
+                        className={`transition-transform duration-300 ${
+                          activeDesktopMenu === item.label ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                  )}
+                </div>
+
+                <AnimatePresence>
+                  {item.children.length > 0 &&
+                    activeDesktopMenu === item.label && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 8 }}
+                        transition={{ duration: 0.2 }}
+                        className="absolute left-0 top-full z-[100] min-w-[230px] border border-white/10 bg-black py-3 shadow-xl"
+                      >
+                        {item.children.map((child) => (
+                          <a
+                            key={child.label}
+                            href={child.href}
+                            onClick={() => {
+                              closeAll();
+                              setActiveDesktopMenu(null);
+                            }}
+                            className="block px-5 py-3 text-[10px] tracking-[0.12em] text-white/80 transition-colors hover:bg-white/5 hover:text-[#b59a69]"
+                          >
+                            {child.label}
+                          </a>
+                        ))}
+                      </motion.div>
+                    )}
+                </AnimatePresence>
+              </div>
             ))}
           </nav>
         </div>
@@ -263,15 +378,15 @@ export default function Header() {
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {filteredResults.map((item) => (
                           <a
-                            key={item}
-                            href="#collections"
+                            key={item.label}
+                            href={item.href}
                             onClick={() => {
                               setSearchOpen(false);
                               setSearchQuery("");
                             }}
                             className="flex items-center justify-between border border-[#ded9d0] px-3 py-3 text-xs hover:bg-[#ece7dd] transition-colors"
                           >
-                            {item}
+                            {item.label}
                             <ArrowRight size={14} />
                           </a>
                         ))}
@@ -331,53 +446,85 @@ export default function Header() {
                   </button>
                 </div>
 
-                {/* NAVIGATION LINKS */}
+                {/* MOBILE NAVIGATION */}
                 <div className="py-6 sm:py-8">
-                  {navigation.map((item, index) => (
-                    <motion.a
-                      key={item}
-                      href={item === "HOME" ? "/" : "#collections"}
-                      onClick={() => setMenuOpen(false)}
-                      initial={{ opacity: 0, x: -15 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.04 }}
-                      className="flex items-center justify-between py-2.5 heading-serif text-[12px] text-[#f7f5f0]"
-                    >
-                      {item}
+                  {navigation.map((item, index) => {
+                    const isExpanded = activeMobileMenu === item.label;
+                    const hasChildren = item.children.length > 0;
 
-                      <ChevronRight
-                        size={17}
-                        className="text-[#b59a69]"
-                      />
-                    </motion.a>
-                  ))}
-                </div>
-
-                {/* CATEGORY LINKS */}
-                <div className="pb-7">
-                  <p className="text-[8px] tracking-[0.16em] uppercase text-white/50 mb-3">
-                    Explore by fragrance
-                  </p>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      "Oud",
-                      "Amber",
-                      "Musk",
-                      "Rose",
-                      "Bakhoor",
-                      "Attars",
-                    ].map((category) => (
-                      <a
-                        key={category}
-                        href="#collections"
-                        onClick={() => setMenuOpen(false)}
-                        className="border border-white/15 text-white/80 px-3 py-2 text-[9px] hover:bg-white/10 transition-colors"
+                    return (
+                      <motion.div
+                        key={item.label}
+                        initial={{ opacity: 0, x: -15 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.04 }}
+                        className="border-b border-white/10"
                       >
-                        {category}
-                      </a>
-                    ))}
-                  </div>
+                        <div className="flex items-center justify-between">
+                          <a
+                            href={item.href}
+                            onClick={() => {
+                              setMenuOpen(false);
+                              setActiveMobileMenu(null);
+                            }}
+                            className="flex-1 py-3 heading-serif text-[12px] text-[#f7f5f0] transition-colors hover:text-[#b59a69]"
+                          >
+                            {item.label}
+                          </a>
+
+                          {hasChildren && (
+                            <button
+                              type="button"
+                              aria-label={`Expand ${item.label}`}
+                              aria-expanded={isExpanded}
+                              onClick={() =>
+                                setActiveMobileMenu((current) =>
+                                  current === item.label ? null : item.label
+                                )
+                              }
+                              className="p-3 text-[#b59a69]"
+                            >
+                              <ChevronDown
+                                size={17}
+                                className={`transition-transform duration-300 ${
+                                  isExpanded ? "rotate-180" : ""
+                                }`}
+                              />
+                            </button>
+                          )}
+                        </div>
+
+                        <AnimatePresence initial={false}>
+                          {hasChildren && isExpanded && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.25 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="pb-3 pl-4">
+                                {item.children.map((child) => (
+                                  <a
+                                    key={child.label}
+                                    href={child.href}
+                                    onClick={() => {
+                                      setMenuOpen(false);
+                                      setActiveMobileMenu(null);
+                                    }}
+                                    className="flex items-center justify-between py-2.5 text-[10px] tracking-[0.1em] text-white/65 transition-colors hover:text-[#b59a69]"
+                                  >
+                                    {child.label}
+                                    <ChevronRight size={13} />
+                                  </a>
+                                ))}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </motion.div>
+                    );
+                  })}
                 </div>
 
                 {/* ADDITIONAL LINKS */}

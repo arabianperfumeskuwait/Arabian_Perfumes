@@ -111,15 +111,13 @@ async function ProductContent({ params }: ProductPageProps) {
                 )}
               </h1>
 
-              <p className="mt-1 text-[9px] uppercase tracking-[0.16em] text-[#8a8378]">
-                {product.category}
-              </p>
-
               <p className="mt-5 text-xl text-[#9a8259]">
                 ₹{product.price.toLocaleString("en-IN")}
               </p>
 
-              <ProductSizeSelector />
+              <ProductSizeSelector 
+                collection="signature"
+              />
 
               <div className="mt-4 border-t border-black/30" />
 
