@@ -117,7 +117,7 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
               {/* BRAND LOGO */}
               <div className="flex justify-center pt-1">
                 <div className="text-center text-[#b59a69]">
-                  <Image src="/images/logo.png" alt="Logo" width={200} height={120} />
+                  <Image src="/images/Logo.png" width={200} height={120} alt="Logo" />
                 </div>
               </div>
 
