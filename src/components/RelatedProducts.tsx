@@ -7,6 +7,18 @@ import Link from "next/link";
 import { Plus, X, Check } from "lucide-react";
 import type { PerfumeProduct } from "@/components/ProductCard";
 
+const getProductHref = (product: PerfumeProduct) => {
+  if (product.subtitle === "THE SIGNATURE COLLECTION") {
+    return `/signature-collections/${product.slug}`;
+  }
+
+  if (product.subtitle === "CONCENTRATED PERFUME OIL") {
+    return `/concentrated-oils/${product.slug}`;
+  }
+
+  return `/products/${product.slug}`;
+};
+
 export default function RelatedProducts({
   products,
 }: {
@@ -57,7 +69,7 @@ export default function RelatedProducts({
           >
             <article className="group">
               <div className="relative aspect-[4/5] overflow-hidden bg-[#e9e5dc]">
-                <Link href={`/products/${product.slug}`}>
+                <Link href={getProductHref(product)}>
                   <img
                     src={product.image}
                     alt={product.name}
@@ -74,7 +86,7 @@ export default function RelatedProducts({
                 <button
                   type="button"
                   onClick={() => {
-                    setSelectedSize("");
+                    setSelectedSize(product.volume ?? "50ml");
                     setSelectedProduct(product);
                   }}
                   aria-label={`Quick view ${product.name}`}
@@ -200,15 +212,19 @@ export default function RelatedProducts({
 
                   <button
                     type="button"
-                    onClick={() => setSelectedSize("50ml")}
-                    aria-pressed={selectedSize === "50ml"}
+                    onClick={() =>
+                      setSelectedSize(selectedProduct.volume ?? "50ml")
+                    }
+                    aria-pressed={
+                      selectedSize === (selectedProduct.volume ?? "50ml")
+                    }
                     className={`flex h-[30px] w-[50px] items-center justify-center border text-sm transition-colors duration-200 ${
-                      selectedSize === "50ml"
+                      selectedSize === (selectedProduct.volume ?? "50ml")
                         ? "border-[#262421] bg-[#a6a198] text-[#262421]"
                         : "border-[#262421] bg-transparent text-[#262421]"
                     }`}
                   >
-                    50ml
+                    {selectedProduct.volume ?? "50ml"}
                   </button>
                 </div>
 
@@ -224,7 +240,7 @@ export default function RelatedProducts({
                 </button>
 
                 <Link
-                  href={`/products/${selectedProduct.slug}`}
+                  href={getProductHref(selectedProduct)}
                   className="mt-4 block text-center text-[10px] tracking-[0.16em] uppercase text-[#77736b] underline underline-offset-4"
                 >
                   View Product Details

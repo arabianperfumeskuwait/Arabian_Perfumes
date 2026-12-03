@@ -1,3 +1,4 @@
+
 "use client";
 
 import { motion } from "framer-motion";
@@ -26,6 +27,12 @@ export type PerfumeProduct = {
     label: string;
     value: string;
   }[];
+  mainAccords?: {
+    name: string;
+    strength: number;
+    color: string;
+    textColor?: string;
+  }[];
 };
 
 type ProductCardProps = {
@@ -37,60 +44,67 @@ export default function ProductCard({
   product,
   onAddToBag,
 }: ProductCardProps) {
+  // Select the correct detail page based on the collection.
+  const productHref =
+    product.subtitle === "THE SIGNATURE COLLECTION"
+      ? `/signature-collections/${product.slug}`
+      : product.subtitle === "CONCENTRATED PERFUME OIL"
+        ? `/concentrated-oils/${product.slug}`
+        : `/products/${product.slug}`;
 
   return (
-    <Link href={`/products/${product.slug}`} className="block">
-    <motion.article
-      initial={{ opacity: 0, y: 25 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.6 }}
-      className="group"
-    >
-      <div className="relative overflow-hidden bg-[#e9e5dc] aspect-[4/5]">
-        <img
-          src={product.image}
-          alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-        />
+    <Link href={productHref} className="block">
+      <motion.article
+        initial={{ opacity: 0, y: 25 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.6 }}
+        className="group"
+      >
+        <div className="relative aspect-[4/5] overflow-hidden bg-[#e9e5dc]">
+          <img
+            src={product.image}
+            alt={product.name}
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+          />
 
-        <div className="absolute top-0 left-2">
-          <span className="bg-[#f7f5f0]/90 px-1 py-0 text-[8px] tracking-[0.17em] uppercase">
-            {product.category}
-          </span>
-        </div>
-      </div>
-
-      <div className="pt-5 pb-2">
-        <p className="text-[9px] tracking-[0.16em] uppercase text-[#8a8378] mb-2">
-          {product.subtitle}
-        </p>
-
-        <div className="h-[48px]">
-          <h3 className="heading-serif text-xl md:text-2xl mb-0 leading-tight">
-            {product.name}
-          </h3>
-
-          {product.nameSub && (
-            <p className="mt-0 text-xs tracking-[0.2em] text-black">
-              {product.nameSub}
-            </p>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between">
-          <span className="text-xs tracking-wide">
-            ₹{product.price.toLocaleString("en-IN")}
-          </span>
-
-          {product.volume && (
-            <span className="text-[9px] tracking-[0.13em] uppercase text-[#8a8378]">
-              {product.volume}
+          <div className="absolute left-2 top-0">
+            <span className="bg-[#f7f5f0]/90 px-1 py-0 text-[8px] uppercase tracking-[0.17em]">
+              {product.category}
             </span>
-          )}
+          </div>
         </div>
-      </div>
-    </motion.article>
+
+        <div className="pb-2 pt-5">
+          <p className="mb-2 text-[9px] uppercase tracking-[0.16em] text-[#8a8378]">
+            {product.subtitle}
+          </p>
+
+          <div className="h-[48px]">
+            <h3 className="heading-serif mb-0 text-xl leading-tight md:text-2xl">
+              {product.name}
+            </h3>
+
+            {product.nameSub && (
+              <p className="mt-0 text-xs tracking-[0.2em] text-black">
+                {product.nameSub}
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-xs tracking-wide">
+              ₹{product.price.toLocaleString("en-IN")}
+            </span>
+
+            {product.volume && (
+              <span className="text-[9px] uppercase tracking-[0.13em] text-[#8a8378]">
+                {product.volume}
+              </span>
+            )}
+          </div>
+        </div>
+      </motion.article>
     </Link>
   );
 }
@@ -101,7 +115,7 @@ export function ProductCarousel({
   products: PerfumeProduct[];
 }) {
   return (
-    <div className="product-carousel flex gap-4 overflow-x-auto overflow-y-hidden snap-x snap-mandatory px-5 pb-5 sm:gap-5 md:grid md:grid-cols-4 md:overflow-visible md:px-0 md:pb-0">
+    <div className="product-carousel flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden px-5 pb-5 sm:gap-5 md:grid md:grid-cols-4 md:overflow-visible md:px-0 md:pb-0">
       {products.map((product) => (
         <div
           key={product.id}

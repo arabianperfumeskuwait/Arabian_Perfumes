@@ -142,20 +142,6 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
                   <span>Sign in with Google</span>
                 </button>
 
-                {/* Apple */}
-                <button
-                  type="button"
-                  className="mt-3 flex w-full items-center justify-center gap-3 rounded-full border border-[#171614] py-4 transition-colors hover:bg-[#171614] hover:text-white"
-                >
-                  <img
-                    src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg"
-                    alt="Apple"
-                    className="h-4 w-4"
-                    referrerPolicy="no-referrer"
-                  />
-                  <span>Sign in with Apple</span>
-                </button>
-
                 {/* Divider */}
                 <div className="my-8 flex items-center gap-4">
                   <div className="h-px flex-1 bg-[#ded9d0]" />

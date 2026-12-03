@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
 
   allowedDevOrigins: [
-    "192.168.1.4",
+    "192.168.1.3",
     "100.86.182.70",
   ],
 

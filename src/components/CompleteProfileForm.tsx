@@ -22,8 +22,9 @@ export default function CompleteProfileForm({
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [status, setStatus] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!privacyAccepted) {
@@ -31,7 +32,48 @@ export default function CompleteProfileForm({
       return;
     }
 
-    window.location.href = "/";
+    setIsSubmitting(true);
+    setStatus("");
+
+    try {
+      const response = await fetch("/api/account/complete-profile", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title,
+          firstName,
+          lastName,
+          countryCode,
+          phone,
+          marketingConsent,
+          privacyAccepted,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Unable to save your account details.",
+        );
+      }
+
+      if (result.success) {
+        window.location.href = "/";
+      } else {
+        throw new Error("Your account could not be saved. Please try again.");
+      }
+    } catch (error) {
+      setStatus(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   const inputClass =
@@ -199,20 +241,20 @@ export default function CompleteProfileForm({
       <div className="mt-10">
         <button
           type="submit"
-          disabled={!privacyAccepted}
+          disabled={!privacyAccepted || isSubmitting}
           className={`w-full px-8 py-4 text-xs uppercase tracking-[0.22em] transition-all duration-300 ${
-            privacyAccepted
+            privacyAccepted && !isSubmitting
               ? "bg-[#171614] text-[#f7f5f0] hover:bg-[#b59a69] cursor-pointer"
               : "bg-[#d6d3cc] text-[#8a867f] cursor-not-allowed opacity-60"
           }`}
         >
-          Continue
+          {isSubmitting ? "Saving Your Account..." : "Continue"}
         </button>
 
         {status && (
           <p
-            role="status"
-            className="mt-4 text-center text-sm text-[#77736c]"
+            role="alert"
+            className="mt-4 text-center text-sm text-red-700"
           >
             {status}
           </p>

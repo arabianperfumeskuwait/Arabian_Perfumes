@@ -445,7 +445,7 @@ export default function Header() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="fixed right-0 top-0 h-full w-full sm:w-[430px] max-w-[100vw] bg-[#f7f5f0] z-[90] overflow-y-auto shadow-2xl"
+              className="fixed right-0 top-0 h-full w-[90vw] max-w-[430px] bg-[#f7f5f0] z-[90] overflow-y-auto shadow-2xl"
             >
               <div className="p-5 sm:p-7">
                 {/* PANEL HEADER */}

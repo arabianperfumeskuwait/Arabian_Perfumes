@@ -87,6 +87,177 @@ const products: PerfumeProduct[] = [
   },
 ];
 
+
+const signatureProducts: PerfumeProduct[] = [
+  {
+    id: 101,
+    slug: "royal-oud-signature",
+    name: "Royal Oud",
+    subtitle: "THE SIGNATURE COLLECTION",
+    price: 2499,
+    category: "Woody · Oriental",
+    image: "/images/signature-royal-oud.jpg",
+    stockStatus: "IN_STOCK",
+    volume: "100ml",
+    storyTitle: "The Story of Royal Oud",
+    galleryImages: [
+      "/images/signature-royal-oud-main.jpg",
+      "/images/signature-royal-oud-detail.jpg",
+    ],
+    fragranceDetails: [
+      { label: "Top Notes", value: "Saffron, Bergamot, Cardamom" },
+      { label: "Middle Notes", value: "Rose, Oud, Amber" },
+      { label: "Base Notes", value: "Musk, Sandalwood, Vanilla" },
+    ],
+  },
+  {
+    id: 102,
+    slug: "imperial-amber-signature",
+    name: "Imperial Amber",
+    subtitle: "THE SIGNATURE COLLECTION",
+    price: 2699,
+    category: "Amber · Oriental",
+    image: "/images/signature-imperial-amber.jpg",
+    stockStatus: "IN_STOCK",
+    volume: "100ml",
+    storyTitle: "The Story of Imperial Amber",
+    galleryImages: [
+      "/images/signature-imperial-amber-main.jpg",
+      "/images/signature-imperial-amber-detail.jpg",
+    ],
+    fragranceDetails: [
+      { label: "Top Notes", value: "Citrus, Pink Pepper, Saffron" },
+      { label: "Middle Notes", value: "Amber, Rose, Jasmine" },
+      { label: "Base Notes", value: "Oud, Tonka Bean, Musk" },
+    ],
+  },
+  {
+    id: 103,
+    slug: "midnight-majesty",
+    name: "Midnight Majesty",
+    subtitle: "THE SIGNATURE COLLECTION",
+    price: 2899,
+    category: "Woody · Spicy",
+    image: "/images/signature-midnight-majesty.jpg",
+    stockStatus: "IN_STOCK",
+    volume: "100ml",
+    storyTitle: "The Story of Midnight Majesty",
+    galleryImages: [
+      "/images/signature-midnight-majesty-main.jpg",
+    ],
+    fragranceDetails: [
+      { label: "Top Notes", value: "Black Pepper, Bergamot, Cinnamon" },
+      { label: "Middle Notes", value: "Oud, Leather, Cedarwood" },
+      { label: "Base Notes", value: "Patchouli, Musk, Amber" },
+    ],
+  },
+  {
+    id: 104,
+    slug: "royal-amber-signature",
+    name: "Royal Amber",
+    subtitle: "THE SIGNATURE COLLECTION",
+    price: 2699,
+    category: "Amber · Oriental",
+    image: "/images/signature-royal-amber.jpg",
+    stockStatus: "IN_STOCK",
+    volume: "100ml",
+    storyTitle: "The Story of Royal Amber",
+    galleryImages: [
+      "/images/signature-royal-amber-main.jpg",
+      "/images/signature-royal-amber-detail.jpg",
+    ],
+    fragranceDetails: [
+      { label: "Top Notes", value: "Citrus, Pink Pepper, Saffron" },
+      { label: "Middle Notes", value: "Amber, Rose, Jasmine" },
+      { label: "Base Notes", value: "Oud, Tonka Bean, Musk" },
+    ],
+  },
+];
+
+const concentratedOilProducts: PerfumeProduct[] = [
+  {
+    id: 201,
+    slug: "oud-al-amiri",
+    name: "Oud Al Amiri",
+    subtitle: "CONCENTRATED PERFUME OIL",
+    price: 899,
+    category: "Pure Oil · Woody",
+    image: "/images/Oud al amiri main.jpeg",
+    stockStatus: "IN_STOCK",
+    volume: "6ml",
+    storyTitle: "The Essence of Royal Oud",
+    galleryImages: [
+      "/images/Oud al amiri box.jpeg",
+      "/images/Oud al amiri text.jpeg",
+    ],
+    fragranceDetails: [
+      { label: "Top Notes", value: "Saffron, Spices" },
+      { label: "Middle Notes", value: "Oud, Rose" },
+      { label: "Base Notes", value: "Amber, Musk, Sandalwood" },
+    ],
+  },
+  {
+    id: 202,
+    slug: "oud-ali-qadar",
+    name: "Oud ali qadar",
+    subtitle: "CONCENTRATED PERFUME OIL",
+    price: 799,
+    category: "Pure Oil · Musk",
+    image: "/images/Oud ali qadar main.jpeg",
+    stockStatus: "IN_STOCK",
+    volume: "6ml",
+    storyTitle: "The Essence of Oud ali qadar",
+    galleryImages: [
+      "/images/Oud ali qadar box.jpeg",
+    ],
+    fragranceDetails: [
+      { label: "Top Notes", value: "White Musk, Citrus" },
+      { label: "Middle Notes", value: "Floral Musk, Jasmine" },
+      { label: "Base Notes", value: "Soft Amber, Sandalwood" },
+    ],
+  },
+  {
+    id: 203,
+    slug: "pure-musk",
+    name: "Pure musk",
+    subtitle: "CONCENTRATED PERFUME OIL",
+    price: 999,
+    category: "Pure Oil · Oriental",
+    image: "/images/Pure musk main .jpeg",
+    stockStatus: "IN_STOCK",
+    volume: "6ml",
+    storyTitle: "The Essence of Arabian Royalty",
+    galleryImages: [
+      "/images/Pure musk box.jpeg",
+    ],
+    fragranceDetails: [
+      { label: "Top Notes", value: "Cardamom, Saffron" },
+      { label: "Middle Notes", value: "Rose, Oud, Amber" },
+      { label: "Base Notes", value: "Vanilla, Musk, Woods" },
+    ],
+  },
+  {
+    id: 204,
+    slug: "silk-e-hayat",
+    name: "Silk e hayat",
+    subtitle: "CONCENTRATED PERFUME OIL",
+    price: 799,
+    category: "Pure Oil · Amber",
+    image: "/images/Silk e hayat main.jpeg",
+    stockStatus: "IN_STOCK",
+    volume: "6ml",
+    storyTitle: "The Essence of Royal Amber",
+    galleryImages: [
+      "/images/Silk e hayat box.jpeg",
+    ],
+    fragranceDetails: [
+      { label: "Top Notes", value: "Citrus, Pink Pepper, Saffron" },
+      { label: "Middle Notes", value: "Amber, Rose, Jasmine" },
+      { label: "Base Notes", value: "Oud, Tonka Bean, Musk" },
+    ],
+  },
+];
+
 export default function Home() {
   const [bagCount, setBagCount] = useState(0);
   const [addedProduct, setAddedProduct] = useState("");
@@ -327,11 +498,11 @@ export default function Home() {
           </div>
 
           {/* Product Carousel */}
-          <ProductCarousel products={products} />
+          <ProductCarousel products={signatureProducts} />
 
           {/* View All */}
           <div className="text-center mt-14">
-            <a href="/standard-collections" className="button-luxury">
+            <a href="/signature-collections" className="button-luxury">
               EXPLORE ALL FRAGRANCES
               <ArrowRight size={15} />
             </a>
@@ -535,11 +706,11 @@ export default function Home() {
           </div>
 
           {/* Product Carousel */}
-          <ProductCarousel products={products} />
+          <ProductCarousel products={concentratedOilProducts} />
 
           {/* View All */}
           <div className="text-center mt-14">
-            <a href="/standard-collections" className="button-luxury">
+            <a href="/concentrated-oils" className="button-luxury">
               EXPLORE ALL FRAGRANCES
               <ArrowRight size={15} />
             </a>
