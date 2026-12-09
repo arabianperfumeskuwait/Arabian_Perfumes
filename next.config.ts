@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
 
   allowedDevOrigins: [
-    "192.168.1.12",
+    "192.168.1.4",
     "100.86.182.70",
     "*.trycloudflare.com",
   ],
