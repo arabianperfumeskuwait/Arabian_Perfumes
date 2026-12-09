@@ -1,4 +1,4 @@
-
+import "server-only";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { createOrderConfirmationEmail } from "@/lib/order-confirmation-email";
