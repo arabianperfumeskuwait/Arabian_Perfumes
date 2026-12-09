@@ -127,7 +127,7 @@ export async function POST(request: Request) {
     // The customer opens the authenticated verification page to view it.
     const payload = JSON.stringify({
       title: "Arabian Perfumes",
-      body: "Your phone verification is ready. Open your account to continue.",
+      body: "Your phone number verification is pending. Please visit your account to complete the verification process securely.",
       icon: "/images/Logo.png",
       badge: "/images/Logo.png",
       tag: "arabian-perfumes-account-verification",

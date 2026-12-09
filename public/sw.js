@@ -15,14 +15,14 @@ self.addEventListener("push", (event) => {
     data = event.data ? event.data.json() : {};
   } catch {
     data = {
-      body: event.data?.text() || "You have an account update.",
+      body: event.data?.text() || "You have an account update. Please visit your account for details.",
     };
   }
 
   const title = data.title || "Arabian Perfumes";
 
   const options = {
-    body: data.body || "You have an account update.",
+    body: data.body || "You have an account update. Please visit your account for details.",
     icon: data.icon || "/images/Logo.png",
     badge: data.badge || "/images/Logo.png",
     tag: data.tag || "arabian-perfumes-account",
