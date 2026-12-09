@@ -404,9 +404,10 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
                 ) : (
                   <div className="space-y-5">
                     {visibleOrders.map((order) => (
-                      <article
+                      <Link
                         key={order.id}
-                        className="border border-[#ded9d0] p-5 sm:p-6"
+                        href={`/account/orders/${encodeURIComponent(order.id)}`}
+                        className="block border border-[#ded9d0] p-5 sm:p-6 transition-all duration-200 hover:border-[#b59a69] hover:bg-[#faf9f6] cursor-pointer"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#eee9e1] pb-5">
                           <div>
@@ -560,7 +561,7 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
                             </span>
                           </div>
                         </div>
-                      </article>
+                      </Link>
                     ))}
 
                     {orders.length > 2 && (
