@@ -567,7 +567,10 @@ export default function Home() {
 
             <button
               type="button"
-              onClick={() => setFeaturedSize("50ml")}
+              onClick={() => {
+                setFeaturedSize("50ml");
+                setFeaturedAdded(false);
+              }}
               aria-pressed={featuredSize === "50ml"}
               className={`flex h-[30px] w-[50px] items-center justify-center border text-sm transition-colors duration-200 ${
                 featuredSize === "50ml"
@@ -583,9 +586,10 @@ export default function Home() {
           <div className="mt-8 flex h-14 w-40 items-center justify-between border border-[#ded9d0]">
             <button
               type="button"
-              onClick={() =>
-                setFeaturedQuantity((quantity) => Math.max(1, quantity - 1))
-              }
+              onClick={() => {
+                setFeaturedQuantity((quantity) => Math.max(1, quantity - 1));
+                setFeaturedAdded(false);
+              }}
               className="flex h-full w-12 items-center justify-center text-xl"
               aria-label="Decrease quantity"
             >
@@ -596,9 +600,10 @@ export default function Home() {
 
             <button
               type="button"
-              onClick={() =>
-                setFeaturedQuantity((quantity) => quantity + 1)
-              }
+              onClick={() => {
+                setFeaturedQuantity((quantity) => quantity + 1);
+                setFeaturedAdded(false);
+              }}
               className="flex h-full w-12 items-center justify-center text-xl"
               aria-label="Increase quantity"
             >
@@ -609,23 +614,20 @@ export default function Home() {
           {/* Add to Cart */}
           <button
             type="button"
+            
             onClick={() => {
-              const existing = JSON.parse(
-                localStorage.getItem("oude-cart") || "[]"
-              );
+              if (!featuredSize) {
+                return;
+              }
 
-              const updated = [
-                ...existing,
-                {
-                  ...products[0],
-                  selectedSize: featuredSize,
-                  quantity: featuredQuantity,
-                },
-              ];
+              addToCart(products[0], featuredSize, featuredQuantity);
 
-              localStorage.setItem("oude-cart", JSON.stringify(updated));
               setFeaturedAdded(true);
+
+              // Open the Header shopping bag immediately.
+              window.dispatchEvent(new Event("open-shopping-bag"));
             }}
+
             className="mt-10 w-full bg-black px-6 py-5 text-sm tracking-[0.2em] text-white transition-colors hover:bg-[#3b4b40]"
           >
             {featuredAdded ? "ADDED TO CART ✓" : "ADD TO CART"}
