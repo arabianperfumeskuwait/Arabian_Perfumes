@@ -41,13 +41,11 @@ export type PerfumeProduct = {
 
 type ProductCardProps = {
   product: PerfumeProduct;
-  onAddToBag?: (product: PerfumeProduct) => void;
   collection?: "standard" | "signature" | "concentrated-oil" | "bakhoor";
 };
 
 export default function ProductCard({
   product,
-  onAddToBag,
   collection,
 }: ProductCardProps) {
   const { isWishlisted, toggleWishlist } = useWishlist();
