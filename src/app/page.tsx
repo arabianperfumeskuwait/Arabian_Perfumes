@@ -245,6 +245,8 @@ export default function Home() {
   const [hotspotSelectedSize, setHotspotSelectedSize] = useState("");
   const [isBestSellerOpen, setIsBestSellerOpen] = useState(false);
 
+  const isAvailable = products[0].stockStatus === "IN_STOCK";
+
   return (
     <main className="min-h-screen bg-[#f7f5f0]">
       <Header />
@@ -614,7 +616,7 @@ export default function Home() {
           {/* Add to Cart */}
           <button
             type="button"
-            
+            disabled={!isAvailable || !featuredSize}
             onClick={() => {
               if (!featuredSize) {
                 return;
@@ -628,9 +630,15 @@ export default function Home() {
               window.dispatchEvent(new Event("open-shopping-bag"));
             }}
 
-            className="mt-10 w-full bg-black px-6 py-5 text-sm tracking-[0.2em] text-white transition-colors hover:bg-[#3b4b40]"
+            className="mt-10 w-full bg-transparent border border-black px-6 py-5 text-sm tracking-[0.2em] text-black transition-colors hover:bg-[#3b4b40]"
           >
-            {featuredAdded ? "ADDED TO CART ✓" : "ADD TO CART"}
+            {!isAvailable
+              ? "OUT OF STOCK"
+              : !featuredSize
+                ? "SELECT A SIZE"
+                : featuredAdded
+                  ? "ADDED TO BAG ✓"
+                  : "ADD TO CART"}
           </button>
 
           <a
