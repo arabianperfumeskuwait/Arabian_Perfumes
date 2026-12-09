@@ -7,7 +7,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-// Receive push notifications, including when the website is closed.
+// Receive account verification notifications.
 self.addEventListener("push", (event) => {
   let data = {};
 
@@ -15,22 +15,20 @@ self.addEventListener("push", (event) => {
     data = event.data ? event.data.json() : {};
   } catch {
     data = {
-      body: event.data
-        ? event.data.text()
-        : "You have a new notification.",
+      body: event.data?.text() || "You have an account update.",
     };
   }
 
   const title = data.title || "Arabian Perfumes";
 
   const options = {
-    body: data.body || "You have a new notification.",
+    body: data.body || "You have an account update.",
     icon: data.icon || "/images/Logo.png",
     badge: data.badge || "/images/Logo.png",
-    tag: data.tag || "arabian-perfumes-notification",
-    requireInteraction: true,
+    tag: data.tag || "arabian-perfumes-account",
+    renotify: false,
     data: {
-      url: "/account/verification",
+      url: data.url || "/account/complete-profile?verification=1",
     },
   };
 
@@ -39,23 +37,40 @@ self.addEventListener("push", (event) => {
   );
 });
 
-// Open the dedicated verification page when the notification is clicked.
+// Open the intended account page when the notification is clicked.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
   event.waitUntil(
     (async () => {
-      const targetUrl = new URL(
-        "/account/complete-profile",
-        self.location.origin
-      );
+      const notificationUrl =
+        event.notification.data?.url ||
+        "/account/complete-profile?verification=1";
+
+      let targetUrl;
+
+      try {
+        targetUrl = new URL(notificationUrl, self.location.origin);
+
+        // Only allow navigation within this website.
+        if (targetUrl.origin !== self.location.origin) {
+          targetUrl = new URL(
+            "/account/complete-profile?verification=1",
+            self.location.origin
+          );
+        }
+      } catch {
+        targetUrl = new URL(
+          "/account/complete-profile?verification=1",
+          self.location.origin
+        );
+      }
 
       const clients = await self.clients.matchAll({
         type: "window",
         includeUncontrolled: true,
       });
 
-      // Find the existing Complete Profile tab.
       const existingClient = clients.find((client) => {
         const url = new URL(client.url);
 
@@ -74,9 +89,6 @@ self.addEventListener("notificationclick", (event) => {
 
         return;
       }
-
-      // No existing Complete Profile tab: open it with the overlay requested.
-      targetUrl.searchParams.set("verification", "1");
 
       await self.clients.openWindow(targetUrl.href);
     })()

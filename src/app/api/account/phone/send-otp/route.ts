@@ -127,11 +127,11 @@ export async function POST(request: Request) {
     // The customer opens the authenticated verification page to view it.
     const payload = JSON.stringify({
       title: "Arabian Perfumes",
-      body: "Your verification code is ready. Tap to view it securely.",
+      body: "Your phone verification is ready. Open your account to continue.",
       icon: "/images/Logo.png",
       badge: "/images/Logo.png",
-      tag: "arabian-perfumes-device-verification",
-      url: "/account/verification",
+      tag: "arabian-perfumes-account-verification",
+      url: "/account/complete-profile?verification=1",
     });
 
     const results = await Promise.allSettled(
