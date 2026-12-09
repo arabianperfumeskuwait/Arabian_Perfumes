@@ -26,7 +26,7 @@ prisma migrate deploy
 ## When to Use
 
 - Production deployments
-- Staging environments  
+- Staging environments
 - CI/CD pipelines
 - Any non-development environment
 

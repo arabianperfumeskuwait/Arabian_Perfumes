@@ -9,24 +9,41 @@ const getAdminEmails = (): string[] => {
     .filter(Boolean);
 };
 
-export async function isAdmin(): Promise<boolean> {
+export async function getAdminAccess() {
   const session = await getServerSession(authOptions);
   const email = session?.user?.email?.trim().toLowerCase();
 
   if (!email) {
-    return false;
+    return {
+      status: "unauthenticated" as const,
+      session: null,
+    };
   }
 
-  return getAdminEmails().includes(email);
+  if (!getAdminEmails().includes(email)) {
+    return {
+      status: "forbidden" as const,
+      session,
+    };
+  }
+
+  return {
+    status: "authorized" as const,
+    session,
+  };
+}
+
+export async function isAdmin(): Promise<boolean> {
+  const access = await getAdminAccess();
+  return access.status === "authorized";
 }
 
 export async function requireAdmin() {
-  const session = await getServerSession(authOptions);
-  const email = session?.user?.email?.trim().toLowerCase();
+  const access = await getAdminAccess();
 
-  if (!email || !getAdminEmails().includes(email)) {
+  if (access.status !== "authorized") {
     return null;
   }
 
-  return session;
+  return access.session;
 }

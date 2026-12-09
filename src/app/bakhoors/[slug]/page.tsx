@@ -5,10 +5,16 @@ import Link from "next/link";
 
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { bakhoorProducts } from "@/data/bakhoor-products";
 import ProductImageGallery from "@/components/ProductImageGallery";
 import ProductSizeSelector from "@/components/ProductSizeSelector";
+import ProductPurchase from "@/components/ProductPurchase";
 import RelatedProducts from "@/components/RelatedProducts";
+import {
+  getProductBySlug,
+  getRelatedProductsFromOtherCollections,
+} from "@/lib/product-repository";
+
+export const instant = false;
 
 type ProductPageProps = {
   params: Promise<{
@@ -29,11 +35,14 @@ function ProductLoading() {
 async function ProductContent({ params }: ProductPageProps) {
   const { slug } = await params;
 
-  const product = bakhoorProducts.find(
-    (item) => item.slug === slug
-  );
+  const entry = await getProductBySlug(slug, "bakhoor");
 
-  if (!product) notFound();
+  if (!entry) notFound();
+
+  const product = entry.product;
+
+  const relatedProducts =
+    await getRelatedProductsFromOtherCollections(slug, 4);
 
   return (
     <>
@@ -109,11 +118,6 @@ async function ProductContent({ params }: ProductPageProps) {
                 ₹{product.price.toLocaleString("en-IN")}
               </p>
 
-              <ProductSizeSelector
-                collection="bakhoor"
-                sizeOptions={[product.volume ?? "50g"]}
-              />
-
               <div className="mt-4 border-t border-black/30" />
 
               {product.tagline && (
@@ -128,12 +132,11 @@ async function ProductContent({ params }: ProductPageProps) {
                 </p>
               )}
 
-              <Link
-                href="/cart"
-                className="button-luxury mt-10 w-full"
-              >
-                ADD TO CART
-              </Link>
+              <ProductPurchase
+                product={product}
+                collection="bakhoor"
+                sizeOptions={[product.volume ?? "50g"]}
+              />
             </div>
           </div>
         </div>
@@ -149,9 +152,7 @@ async function ProductContent({ params }: ProductPageProps) {
           </div>
 
           <RelatedProducts
-            products={bakhoorProducts
-              .filter((item) => item.slug !== product.slug)
-              .slice(0, 4)}
+            products={relatedProducts}
           />
         </div>
       </section>

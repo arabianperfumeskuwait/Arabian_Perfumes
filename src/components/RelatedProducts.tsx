@@ -6,21 +6,39 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { Plus, X, Check } from "lucide-react";
 import type { PerfumeProduct } from "@/components/ProductCard";
+import { addToCart } from "@/lib/cart";
 
 const getProductHref = (product: PerfumeProduct) => {
-  if (product.subtitle === "THE SIGNATURE COLLECTION") {
+  if (product.collection === "signature" ||
+      product.subtitle === "THE SIGNATURE COLLECTION") {
     return `/signature-collections/${product.slug}`;
   }
 
-  if (product.subtitle === "CONCENTRATED PERFUME OIL") {
+  if (product.collection === "concentrated-oil" ||
+      product.subtitle === "CONCENTRATED PERFUME OIL") {
     return `/concentrated-oils/${product.slug}`;
   }
 
-  if (product.subtitle === "THE BAKHOOR COLLECTION") {
+  if (product.collection === "bakhoor" ||
+      product.subtitle === "THE BAKHOOR COLLECTION") {
     return `/bakhoors/${product.slug}`;
   }
 
   return `/products/${product.slug}`;
+};
+
+const getProductSize = (product: PerfumeProduct) => {
+  if (product.volume) return product.volume;
+
+  if (product.subtitle === "CONCENTRATED PERFUME OIL") {
+    return "6ml";
+  }
+
+  if (product.subtitle === "THE BAKHOOR COLLECTION") {
+    return "20g";
+  }
+
+  return "50ml";
 };
 
 export default function RelatedProducts({
@@ -31,27 +49,19 @@ export default function RelatedProducts({
   const [selectedProduct, setSelectedProduct] =
     useState<PerfumeProduct | null>(null);
 
-  const [addedProducts, setAddedProducts] = useState<number[]>([]);
+  const [addedProducts, setAddedProducts] = useState<
+    (string | number)[]
+  >([]);
 
   const [selectedSize, setSelectedSize] = useState("");
 
   const handleAddToCart = () => {
     if (!selectedProduct || !selectedSize) return;
 
-    const existing = JSON.parse(
-      localStorage.getItem("oude-cart") || "[]"
-    );
+    if (selectedProduct.stockStatus !== "IN_STOCK") return;
 
-    const updated = [
-      ...existing,
-      {
-        ...selectedProduct,
-        selectedSize,
-        quantity: 1,
-      },
-    ];
-
-    localStorage.setItem("oude-cart", JSON.stringify(updated));
+    // Add using the shared cart utility.
+    addToCart(selectedProduct, selectedSize, 1);
 
     setAddedProducts((previous) =>
       previous.includes(selectedProduct.id)
@@ -59,7 +69,11 @@ export default function RelatedProducts({
         : [...previous, selectedProduct.id]
     );
 
+    // Close quick-add sheet.
     setSelectedProduct(null);
+
+    // Open the existing Header shopping bag panel.
+    window.dispatchEvent(new Event("open-shopping-bag"));
   };
 
   return (
@@ -209,7 +223,7 @@ export default function RelatedProducts({
                   </p>
 
                   {(() => {
-                    const size = selectedProduct.volume ?? "50ml";
+                    const size = getProductSize(selectedProduct);
                     const isSelected = selectedSize === size;
 
                     return (
@@ -217,7 +231,7 @@ export default function RelatedProducts({
                         type="button"
                         onClick={() => setSelectedSize(size)}
                         aria-pressed={isSelected}
-                        className={`flex h-[30px] w-[50px] items-center justify-center border text-sm transition-all duration-200 ${
+                        className={`flex h-[36px] min-w-[58px] items-center justify-center border px-3 text-sm transition-all duration-200 ${
                           isSelected
                             ? "border-[#4a4946] !bg-[#4a4946] text-white"
                             : "border-[#262421] !bg-transparent text-[#262421] hover:!bg-[#e5e2dc]"
@@ -233,7 +247,8 @@ export default function RelatedProducts({
                   type="button"
                   onClick={handleAddToCart}
                   disabled={
-                    selectedProduct.stockStatus !== "IN_STOCK" || !selectedSize
+                    selectedProduct.stockStatus !== "IN_STOCK" ||
+                    !selectedSize
                   }
                   className="mt-8 flex w-full items-center justify-center border border-[#171614] bg-[#171614] px-6 py-4 text-[10px] tracking-[0.2em] text-white transition-colors hover:bg-[#9a8259] disabled:cursor-not-allowed disabled:opacity-50"
                 >

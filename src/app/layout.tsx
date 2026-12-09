@@ -3,6 +3,7 @@ import "./globals.css";
 import CookieConsent from "@/components/CookieConsent";
 import Providers from "@/components/Providers";
 import type { Viewport } from "next";
+import ImageProtection from "@/components/ImageProtection";
 
 export const metadata: Metadata = {
   title: "ARABIAN PERFUMES | Arabian Heritage Crafted into Scents",
@@ -24,6 +25,7 @@ export default function RootLayout({
     <html lang="en" data-scroll-behavior="smooth">
       <body className="antialiased">
         <Providers>
+          <ImageProtection />
           {children}
           <CookieConsent />
         </Providers>

@@ -4,15 +4,27 @@ import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
-import { bakhoorProducts } from "@/data/bakhoor-products";
+import type { PerfumeProduct } from "@/components/ProductCard";
+import Link from "next/link";
 
-export default function BakhoorCollectionsPage() {
+export default function BakhoorCollectionsPage({
+  products,
+}: {
+  products: PerfumeProduct[];
+}) {
   return (
     <main className="min-h-screen bg-[#f7f5f0]">
       <Header />
 
-      <section className="bg-[#eeeae1] px-5 py-16 sm:py-20 md:py-28">
+      <section className="bg-[#eeeae1] px-5 py-8 sm:py-16 md:py-20">
         <div className="container-luxury">
+          <div className="mb-8 text-[9px] tracking-[0.16em] uppercase text-[#77736b]">
+            <Link href="/">Home</Link>
+            <span className="mx-2">/</span>
+            <Link href="/bakhoor-collections">
+              Bakhoor Collection
+            </Link>
+          </div>
           <div className="mb-14 text-center md:mb-20">
             <motion.p
               initial={{ opacity: 0, y: 15 }}
@@ -38,7 +50,7 @@ export default function BakhoorCollectionsPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-8">
-            {bakhoorProducts.map((product) => (
+            {products.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}

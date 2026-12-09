@@ -16,7 +16,7 @@ export const products: PerfumeProduct[] = [
     description:
       ``,
     story:
-      `ESSENCE ELIXIR  by Arabian Perfumes 
+      `ESSENCE ELIXIR  by Arabian Perfumes
       A rich, warm blend that feels like an old library at golden hour deep, timeless and impossible to ignore.`,
     character: "Bold, deep and sophisticated",
     highlights: [
@@ -100,7 +100,7 @@ export const products: PerfumeProduct[] = [
       "",
     story:
       `DAHAB by Arabian Perfumes
-       Gold isn't just a color. It's a scent , 
+       Gold isn't just a color. It's a scent ,
        named for the Arabic word for gold.`,
     character: "Warm, opulent and regal",
     highlights: [
@@ -144,7 +144,7 @@ export const products: PerfumeProduct[] = [
       "",
     story:
       `URBAN LEGEND 965 by Arabian Perfumes
-       A bold scent with the spirit of Kuwait in every spray ,URBAN LEGEND 965 by Arabian Perfumes, 
+       A bold scent with the spirit of Kuwait in every spray ,URBAN LEGEND 965 by Arabian Perfumes,
        a bold scent with the spirit of Kuwait in every spray 🇰🇼`,
     character: "Mysterious, bold and distinctive",
     highlights: [

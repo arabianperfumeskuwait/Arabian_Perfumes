@@ -128,7 +128,7 @@ If `db push` can't apply changes safely:
 ```
 Error: The following changes cannot be applied:
   - Removing field `email` would cause data loss
-  
+
 Use --accept-data-loss to proceed
 ```
 

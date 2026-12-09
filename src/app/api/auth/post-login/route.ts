@@ -1,13 +1,20 @@
+
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: Request) {
+  const appUrl = process.env.NEXTAUTH_URL || new URL(request.url).origin;
+
+  const redirectTo = (path: string) => {
+    return NextResponse.redirect(new URL(path, appUrl));
+  };
+
   const session = await getServerSession(authOptions);
 
   if (!session?.user?.email) {
-    return NextResponse.redirect(new URL("/", request.url));
+    return redirectTo("/");
   }
 
   const user = await prisma.user.findUnique({
@@ -21,14 +28,12 @@ export async function GET(request: Request) {
   });
 
   if (!user || !user.isActive) {
-    return NextResponse.redirect(new URL("/", request.url));
+    return redirectTo("/");
   }
 
   if (!user.profileCompleted) {
-    return NextResponse.redirect(
-      new URL("/account/complete-profile", request.url),
-    );
+    return redirectTo("/account/complete-profile");
   }
 
-  return NextResponse.redirect(new URL("/", request.url));
+  return redirectTo("/");
 }

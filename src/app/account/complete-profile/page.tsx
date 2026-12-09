@@ -5,8 +5,11 @@ import { redirect } from "next/navigation";
 import { authOptions } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import CompleteProfileForm from "@/components/CompleteProfileForm";
+import { connection } from "next/server";
 
 export default async function CompleteProfilePage() {
+  await connection();
+
   const session = await getServerSession(authOptions);
 
   if (!session?.user?.email) {
@@ -41,7 +44,7 @@ export default async function CompleteProfilePage() {
           </p>
 
           <h1 className="font-serif text-3xl font-light tracking-wide sm:text-4xl">
-            Complete Your ARABIAN PERFUMES Account
+            Complete Your Account
           </h1>
 
           <p className="mt-4 text-sm text-[#77736c]">

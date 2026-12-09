@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Product" ADD COLUMN     "createdVia" TEXT NOT NULL DEFAULT 'SOURCE_SYNC';

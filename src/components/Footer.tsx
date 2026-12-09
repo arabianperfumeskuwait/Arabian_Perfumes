@@ -191,7 +191,7 @@ export default function Footer() {
           <div className="text-center pt-16 md:pt-20">
             <a
               href="/"
-              className="inline-block font-serif text-2xl md:text-3xl tracking-[0.25em]"
+              className="inline-block font-serif text-xl md:text-3xl tracking-[0.25em]"
             >
               ARABIAN PERFUMES
             </a>

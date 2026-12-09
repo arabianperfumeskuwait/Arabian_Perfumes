@@ -4,181 +4,28 @@
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import ProductCard, { PerfumeProduct } from "@/components/ProductCard";
+import ProductCard from "@/components/ProductCard";
+import type { PerfumeProduct } from "@/components/ProductCard";
+import Link from "next/link";
 
-const products: PerfumeProduct[] = [
-  {
-    id: 1,
-    slug: "essence-elixir",
-    name: "Essence Elixir",
-    subtitle: "THE STANDARD COLLECTION",
-    price: 1399,
-    volume: "50ml",
-    image: "/images/Essence elixir 1.jpeg",
-    galleryImages: ["/images/Essence elixir.jpeg"],
-    stockStatus: "IN_STOCK",
-    storyTitle: "The Story of Essence Elixir",
-    story: "Essence Elixir is a luxurious fragrance that captures the essence of Arabian perfumery. With its rich and intense notes, it is a true masterpiece of fragrance.",
-    fragranceDetails: [
-      {
-        label: "Top Notes",
-        value: "Sandalwood, Amber, Musk",
-      },
-      {
-        label: "Heart Notes",
-        value: "Rose, Jasmine, Violet",
-      },
-      {
-        label: "Base Notes",
-        value: "Patchouli, Cedar, Vetiver",
-      },
-    ],
-  },
-  {
-    id: 2,
-    slug: "heritage-noir",
-    name: "Heritage Noir",
-    subtitle: "THE STANDARD COLLECTION",
-    price: 1399,
-    volume: "50ml",
-    image: "/images/Heritage noir 1.jpeg",
-    galleryImages: ["/images/Heritage noir 1.jpeg"],
-    stockStatus: "IN_STOCK",
-    storyTitle: "The Story of Heritage Noir",
-    story: "Heritage Noir is a fragrance that captures the essence of the night. With its aquatic and cedar lime notes, it is a true masterpiece of fragrance.",
-    fragranceDetails: [
-      {
-        label: "Top Notes",
-        value: "Aquatic, Cedar, Lime",
-      },
-      {
-        label: "Heart Notes",
-        value: "Leather, Amber, Musk",
-      },
-      {
-        label: "Base Notes",
-        value: "Patchouli, Cedar, Vetiver",
-      },
-    ],
-  },
-  {
-    id: 3,
-    slug: "dahab",
-    name: "Dahab",
-    subtitle: "THE STANDARD COLLECTION",
-    price: 1399,
-    volume: "50ml",
-    image: "/images/Dahab 1.jpeg",
-    galleryImages: ["/images/Dahab 1.jpeg"],
-    stockStatus: "IN_STOCK",
-    storyTitle: "The Story of Dahab",
-    story: "Dahab is a fragrance that captures the essence of the desert. With its royal and oud wood notes, it is a true masterpiece of fragrance.",
-    fragranceDetails: [
-      {
-        label: "Top Notes",
-        value: "Sandalwood, Amber, Musk",
-      },
-      {
-        label: "Heart Notes",
-        value: "Rose, Jasmine, Violet",
-      },
-      {
-        label: "Base Notes",
-        value: "Patchouli, Cedar, Vetiver",
-      },
-    ],
-  },
-  {
-    id: 4,
-    slug: "urban-legend",
-    name: "Urban Legend",
-    nameSub: "965",
-    subtitle: "THE STANDARD COLLECTION",
-    price: 1499,
-    volume: "50ml",
-    image: "/images/Urban legend 1.jpeg",
-    galleryImages: ["/images/Urban legend main.png"],
-    stockStatus: "IN_STOCK",
-    storyTitle: "The Story of Urban Legend",
-    story: "Urban Legend is a fragrance that captures the essence of the city. With its leather and mysterious notes, it is a true masterpiece of fragrance.",
-    fragranceDetails: [
-      {
-        label: "Top Notes",
-        value: "Sandalwood, Amber, Musk",
-      },
-      {
-        label: "Heart Notes",
-        value: "Rose, Jasmine, Violet",
-      },
-      {
-        label: "Base Notes",
-        value: "Patchouli, Cedar, Vetiver",
-      },
-    ],
-  },
-  {
-    id: 5,
-    slug: "velvety-vanille",
-    name: "Velvety Vanille",
-    subtitle: "THE STANDARD COLLECTION",
-    price: 1499,
-    volume: "50ml",
-    image: "/images/Velvety vanille 1.jpeg",
-    galleryImages: ["/images/Velvety vanille 1.jpeg"],
-    stockStatus: "IN_STOCK",
-    storyTitle: "The Story of Velvety Vanille",
-    story: "Velvety Vanille is a fragrance that captures the essence of luxury. With its velvety and amber notes, it is a true masterpiece of fragrance.",
-    fragranceDetails: [
-      {
-        label: "Top Notes",
-        value: "Sandalwood, Amber, Musk",
-      },
-      {
-        label: "Heart Notes",
-        value: "Rose, Jasmine, Violet",
-      },
-      {
-        label: "Base Notes",
-        value: "Patchouli, Cedar, Vetiver",
-      },
-    ],
-  },
-  {
-    id: 6,
-    slug: "blush-bomb",
-    name: "Blush Bomb",
-    subtitle: "THE STANDARD COLLECTION",
-    price: 1299,
-    volume: "50ml",
-    image: "/images/Blush bomb 1.jpeg",
-    galleryImages: ["/images/Blush bomb 1.jpeg"],
-    stockStatus: "IN_STOCK",
-    storyTitle: "The Story of Blush Bomb",
-    story: "Blush Bomb is a fragrance that captures the essence of joy. With its citrus and amber notes, it is a true masterpiece of fragrance.",
-    fragranceDetails: [
-      {
-        label: "Top Notes",
-        value: "Sandalwood, Amber, Musk",
-      },
-      {
-        label: "Heart Notes",
-        value: "Rose, Jasmine, Violet",
-      },
-      {
-        label: "Base Notes",
-        value: "Patchouli, Cedar, Vetiver",
-      },
-    ],
-  },
-];
-
-export default function StandardCollectionsPage() {
+export default function StandardCollectionsPage({
+  products,
+}: {
+  products: PerfumeProduct[];
+}) {
   return (
     <main className="min-h-screen bg-[#f7f5f0]">
       <Header />
 
-      <section className="bg-[#eeeae1] px-5 py-16 sm:py-20 md:py-28">
+      <section className="bg-[#eeeae1] px-5 py-8 sm:py-16 md:py-20">
         <div className="container-luxury">
+          <div className="mb-8 text-[9px] tracking-[0.16em] uppercase text-[#77736b]">
+            <Link href="/">Home</Link>
+            <span className="mx-2">/</span>
+            <Link href="/standard-collections">
+              Standard Collection
+            </Link>
+          </div>
 
           <div className="mb-14 text-center md:mb-20">
             <motion.p

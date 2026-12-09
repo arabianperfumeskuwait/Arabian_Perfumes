@@ -31,7 +31,7 @@ export default function ProductSizeSelector({
   return (
     <div className="mt-6">
       <p className="mb-2 text-lg text-[#171614]">
-        Weight:
+        Size:
       </p>
 
       <div className="flex gap-4">

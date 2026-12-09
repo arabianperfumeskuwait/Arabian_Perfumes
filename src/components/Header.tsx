@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Menu,
@@ -13,11 +13,32 @@ import {
   Headphones,
   ChevronRight,
   ChevronDown,
+  Bell,
 } from "lucide-react";
+import {
+  FaWhatsapp,
+  FaInstagram,
+  FaPhone,
+  FaEnvelope,
+} from "react-icons/fa";
 import AccountPanel from "@/components/AccountPanel";
+import { useWishlist } from "@/components/WishlistProvider";
 import Image from "next/image";
+import {
+  getCart,
+  removeFromCart,
+  updateCartQuantity,
+  subscribeToCart,
+  type CartItem,
+} from "@/lib/cart";
 
-type PanelType = "contact" | "account" | "wishlist" | "bag" | null;
+type PanelType =
+  | "contact"
+  | "account"
+  | "wishlist"
+  | "bag"
+  | "notifications"
+  | null;
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -26,6 +47,44 @@ export default function Header() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeDesktopMenu, setActiveDesktopMenu] = useState<string | null>(null);
   const [activeMobileMenu, setActiveMobileMenu] = useState<string | null>(null);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const {
+    items: wishlistItems,
+    count: wishlistCount,
+    removeFromWishlist,
+  } = useWishlist();
+
+  useEffect(() => {
+    setCartItems(getCart());
+
+    const unsubscribe = subscribeToCart(() => {
+      setCartItems(getCart());
+    });
+
+    const handleOpenBag = () => {
+      setMenuOpen(false);
+      setSearchOpen(false);
+      setActivePanel("bag");
+      setCartItems(getCart());
+    };
+
+    window.addEventListener("open-shopping-bag", handleOpenBag);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener("open-shopping-bag", handleOpenBag);
+    };
+  }, []);
+
+  const cartCount = cartItems.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
+
+  const cartSubtotal = cartItems.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
+  );
 
   const navigation = [
     {
@@ -90,9 +149,9 @@ export default function Header() {
   ];
 
   const categories = [
-    { label: "Oud", href: "/concentrated-oils" },
-    { label: "Amber", href: "/signature-collections" },
-    { label: "Musk", href: "/concentrated-oils" },
+    { label: "Standard Collection", href: "/standard-collections" },
+    { label: "Signature Collection", href: "/signature-collections" },
+    { label: "Concentrated Oils", href: "/concentrated-oils" },
     { label: "Rose", href: "/standard-collections" },
     { label: "Bakhoor", href: "/bakhoors" },
     { label: "Attars", href: "/attars" },
@@ -123,7 +182,7 @@ export default function Header() {
   return (
     <>
       {/* ANNOUNCEMENT BAR */}
-      
+
 
       {/* MAIN HEADER */}
       <header className="sticky top-0 z-50 bg-black backdrop-blur-md border-b border-[#ded9d0]">
@@ -199,7 +258,17 @@ export default function Header() {
             </a>
 
             {/* RIGHT ACTIONS */}
-            <div className="flex items-center gap-3 sm:gap-5 md:gap-6">
+            <div className="flex items-center text-white gap-3 sm:gap-5 md:gap-6">
+
+              {/* NOTIFICATION */}
+              <button
+                type="button"
+                onClick={() => openPanel("notifications")}
+                aria-label="Notification"
+                className="relative flex h-9 w-9 shrink-0 items-center justify-center text-white transition-colors hover:text-[#b59a69]"
+              >
+                <Bell size={19} strokeWidth={1.4} />
+              </button>
 
               {/* CONTACT */}
               <button
@@ -224,10 +293,16 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => openPanel("wishlist")}
-                aria-label="Wishlist"
-                className="hidden sm:flex"
+                aria-label={`Wishlist, ${wishlistCount} saved items`}
+                className="relative hidden sm:flex items-center justify-center"
               >
                 <Heart size={19} strokeWidth={1.4} />
+
+                {wishlistCount > 0 && (
+                  <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#b59a69] px-1 text-[9px] text-black">
+                    {wishlistCount}
+                  </span>
+                )}
               </button>
 
               {/* SHOPPING BAG */}
@@ -240,7 +315,7 @@ export default function Header() {
                 <ShoppingBag size={20} strokeWidth={1.4} />
 
                 <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#b59a69] text-[9px] text-black">
-                  0
+                  {cartCount}
                 </span>
               </button>
             </div>
@@ -332,7 +407,7 @@ export default function Header() {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="overflow-hidden border-t border-[#ded9d0]"
+              className="overflow-hidden border-t border-[#ded9d0] text-white"
             >
               <div className="container-luxury py-5 sm:py-7">
                 <div className="max-w-3xl mx-auto">
@@ -344,7 +419,7 @@ export default function Header() {
                       type="search"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search fragrances, notes, collections..."
+                      placeholder="Search"
                       className="flex-1 bg-transparent outline-none text-sm min-w-0"
                       autoFocus
                     />
@@ -370,7 +445,7 @@ export default function Header() {
 
                   {/* SEARCH RESULTS */}
                   <div className="pt-5">
-                    <p className="text-[9px] tracking-[0.18em] uppercase text-[#8a8378] mb-4">
+                    <p className="text-[9px] tracking-[0.18em] uppercase text-[#f7f5f0] mb-4">
                       {searchQuery ? "Search results" : "Explore"}
                     </p>
 
@@ -540,6 +615,15 @@ export default function Header() {
 
                   <button
                     type="button"
+                    onClick={() => openPanel("notifications")}
+                    className="flex items-center gap-3 text-left"
+                  >
+                    <Bell size={17} />
+                    NOTIFICATIONS
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => openPanel("wishlist")}
                     className="flex items-center gap-3 text-left"
                   >
@@ -602,6 +686,7 @@ export default function Header() {
                     {activePanel === "account" && "My Account"}
                     {activePanel === "wishlist" && "My Wishlist"}
                     {activePanel === "bag" && "My Bag"}
+                    {activePanel === "notifications" && "Notifications"}
                   </h2>
 
                   <button
@@ -616,31 +701,68 @@ export default function Header() {
                 {/* CONTACT PANEL */}
                 {activePanel === "contact" && (
                   <div className="py-8">
-                    <Headphones
-                      size={30}
-                      strokeWidth={1.2}
-                      className="mb-5"
-                    />
-
-                    <h3 className="heading-serif text-2xl mb-3">
+                    <h3 className="heading-serif mb-3 text-2xl">
                       We're here to assist.
                     </h3>
 
-                    <p className="text-sm text-[#77736b] leading-7 mb-7">
+                    <p className="mb-7 text-sm leading-7 text-[#77736b]">
                       Our fragrance specialists are here to help with your
                       fragrance discovery, orders and gifting enquiries.
                     </p>
 
-                    <div className="border border-[#ded9d0] p-5">
-                      <p className="text-[9px] tracking-[0.18em] uppercase mb-3">
-                        Customer assistance
-                      </p>
+                    <div className="space-y-3">
+                      {/* WHATSAPP */}
+                      <a
+                        href="https://wa.me/919216995123"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[#e5e2dc] bg-[#f5f5f4] text-[#29372f] transition-all duration-300 hover:border-[#9a8259] hover:bg-[#efede8]"
+                      >
+                        <FaWhatsapp size={23} />
+                        <span className="text-[10px] tracking-wide text-[#77736b]">
+                          WhatsApp
+                        </span>
+                      </a>
 
-                      <p className="text-sm leading-6">
-                        Customer contact details will be connected here once
-                        your official ARABIAN PERFUMES contact information is ready.
-                      </p>
+                      {/* CALL */}
+                      <a
+                        href="tel:+919216995123"
+                        className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[#e5e2dc] bg-[#f5f5f4] text-[#29372f] transition-all duration-300 hover:border-[#9a8259] hover:bg-[#efede8]"
+                      >
+                        <FaPhone size={21} className="-scale-x-100"/>
+                        <span className="text-[10px] tracking-wide text-[#77736b]">
+                          Call
+                        </span>
+                      </a>
+
+                      {/* EMAIL */}
+                      <a
+                        href="mailto:arabianperfumeskuwait@gmail.com"
+                        className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[#e5e2dc] bg-[#f5f5f4] text-[#29372f] transition-all duration-300 hover:border-[#9a8259] hover:bg-[#efede8]"
+                      >
+                        <FaEnvelope size={21} />
+                        <span className="text-[10px] tracking-wide text-[#77736b]">
+                          Email
+                        </span>
+                      </a>
+
+                      {/* Instagram */}
+                      <a
+                        href="https://www.instagram.com/arabianperfumeskwt"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[#e5e2dc] bg-[#f5f5f4] text-[#29372f] transition-all duration-300 hover:border-[#9a8259] hover:bg-[#efede8]"
+                      >
+                        <FaInstagram size={23} />
+                        <span className="text-[10px] tracking-wide text-[#77736b]">
+                          Instagram
+                        </span>
+                      </a>
                     </div>
+
+                    <p className="mt-6 text-center text-[10px] leading-6 text-[#999187]">
+                      We look forward to assisting you with your OUDÉ experience.
+                    </p>
                   </div>
                 )}
 
@@ -651,59 +773,283 @@ export default function Header() {
                   />
                 )}
 
-                {/* WISHLIST PANEL */}
-                {activePanel === "wishlist" && (
-                  <div className="py-8 text-center">
-                    <Heart
-                      size={32}
+                {/* NOTIFICATIONS PANEL */}
+                {activePanel === "notifications" && (
+                  <div className="py-5 text-center">
+                    <Bell
+                      size={25}
                       strokeWidth={1.2}
-                      className="mx-auto mb-5"
+                      className="mx-auto mb-3"
                     />
 
                     <h3 className="heading-serif text-2xl mb-3">
-                      Your wishlist
+                      Your notifications
                     </h3>
 
-                    <p className="text-sm text-[#77736b] leading-7 mb-7">
-                      Your favourite fragrances will appear here when you save
-                      them.
+                    <p className="text-[10px] text-[#77736b] leading-5 mb-7">
+                      You currently have no notifications. Updates about your
+                      orders and ARABIAN PERFUMES experience will appear here.
                     </p>
+                  </div>
+                )}
 
-                    <a
-                      href="#collections"
-                      onClick={() => setActivePanel(null)}
-                      className="inline-block border border-[#171614] px-7 py-4 text-[10px] tracking-[0.16em] uppercase hover:bg-[#171614] hover:text-white transition-colors"
-                    >
-                      Discover fragrances
-                    </a>
+                {/* WISHLIST PANEL */}
+                {activePanel === "wishlist" && (
+                  <div className="py-5">
+                    <div className="mb-6 flex items-center justify-between">
+                      <div>
+                        <h3 className="heading-serif text-2xl">
+                          Your wishlist
+                        </h3>
+
+                        <p className="mt-1 text-xs text-[#77736b]">
+                          {wishlistCount} {wishlistCount === 1 ? "saved fragrance" : "saved fragrances"}
+                        </p>
+                      </div>
+
+                      <Heart size={25} strokeWidth={1.2} />
+                    </div>
+
+                    {wishlistItems.length === 0 ? (
+                      <div className="py-8 text-center">
+                        <Heart
+                          size={30}
+                          strokeWidth={1.2}
+                          className="mx-auto mb-4"
+                        />
+
+                        <h3 className="heading-serif mb-3 text-2xl">
+                          Your wishlist is empty
+                        </h3>
+
+                        <p className="mb-7 text-sm leading-7 text-[#77736b]">
+                          Save your favourite fragrances and find them here whenever
+                          you need them.
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() => setActivePanel(null)}
+                          className="border border-[#171614] px-7 py-4 text-[10px] uppercase tracking-[0.16em] transition-colors hover:bg-[#171614] hover:text-white"
+                        >
+                          Discover fragrances
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="divide-y divide-[#ded9d0]">
+                          {wishlistItems.map((item) => (
+                            <div
+                              key={item.slug}
+                              className="flex gap-4 py-5"
+                            >
+                              <div className="h-28 w-24 shrink-0 overflow-hidden bg-[#e9e5dc]">
+                                {item.image && (
+                                  <img
+                                    src={item.image}
+                                    alt={item.name}
+                                    className="h-full w-full object-cover"
+                                  />
+                                )}
+                              </div>
+
+                              <div className="min-w-0 flex-1">
+                                <h4 className="heading-serif text-lg leading-tight">
+                                  {item.name}
+                                </h4>
+
+                                <p className="mt-2 text-xs text-[#77736b]">
+                                  {item.subtitle}
+                                </p>
+
+                                <p className="mt-2 text-sm text-[#9a8259]">
+                                  ₹{item.price.toLocaleString("en-IN")}
+                                </p>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    void removeFromWishlist(item.slug).catch((error) => {
+                                      console.error("Unable to remove wishlist item:", error);
+                                    });
+                                  }}
+                                  className="mt-3 text-[10px] uppercase tracking-wider text-[#8a8378] underline underline-offset-4 hover:text-black"
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="mt-6 border-t border-[#ded9d0] pt-5">
+                          <a
+                            href="/wishlist"
+                            onClick={() => setActivePanel(null)}
+                            className="flex w-full items-center justify-center bg-[#9a8259] px-6 py-4 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#7a6a49]"
+                          >
+                            View full wishlist
+                          </a>
+                        </div>
+                      </>
+                    )}
                   </div>
                 )}
 
                 {/* BAG PANEL */}
                 {activePanel === "bag" && (
-                  <div className="py-8 text-center">
-                    <ShoppingBag
-                      size={32}
-                      strokeWidth={1.2}
-                      className="mx-auto mb-5"
-                    />
+                  <div className="py-5">
+                    <div className="mb-6 flex items-center justify-between">
+                      <div>
+                        <h3 className="heading-serif text-2xl">
+                          Your shopping bag
+                        </h3>
+                        <p className="mt-1 text-xs text-[#77736b]">
+                          {cartCount} {cartCount === 1 ? "item" : "items"}
+                        </p>
+                      </div>
 
-                    <h3 className="heading-serif text-2xl mb-3">
-                      Your shopping bag
-                    </h3>
+                      <ShoppingBag
+                        size={25}
+                        strokeWidth={1.2}
+                      />
+                    </div>
 
-                    <p className="text-sm text-[#77736b] leading-7 mb-7">
-                      Your shopping bag is currently empty. Discover a fragrance
-                      to begin your ARABIAN PERFUMES experience.
-                    </p>
+                    {cartItems.length === 0 ? (
+                      <div className="py-8 text-center">
+                        <ShoppingBag
+                          size={25}
+                          strokeWidth={1.2}
+                          className="mx-auto mb-3"
+                        />
 
-                    <a
-                      href="#collections"
-                      onClick={() => setActivePanel(null)}
-                      className="inline-block bg-[#171614] text-white px-7 py-4 text-[10px] tracking-[0.16em] uppercase hover:bg-[#39352f] transition-colors"
-                    >
-                      Explore the collection
-                    </a>
+                        <h3 className="heading-serif mb-3 text-2xl">
+                          Your shopping bag is empty
+                        </h3>
+
+                        <p className="mb-7 text-sm leading-7 text-[#77736b]">
+                          Discover a fragrance to begin your ARABIAN PERFUMES experience.
+                        </p>
+
+                        <a
+                          href="#collections"
+                          onClick={() => setActivePanel(null)}
+                          className="inline-block bg-[#b59a69] px-7 py-4 text-[10px] uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#39352f]"
+                        >
+                          Explore the collection
+                        </a>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="divide-y divide-[#ded9d0]">
+                          {cartItems.map((item) => (
+                            <div
+                              key={`${item.slug}-${item.selectedSize}`}
+                              className="flex gap-4 py-5"
+                            >
+                              <div className="h-28 w-24 shrink-0 overflow-hidden bg-[#e9e5dc]">
+                                <img
+                                  src={item.image}
+                                  alt={item.name}
+                                  className="h-full w-full object-cover"
+                                />
+                              </div>
+
+                              <div className="min-w-0 flex-1">
+                                <h4 className="heading-serif text-lg leading-tight">
+                                  {item.name}
+                                </h4>
+
+                                <p className="mt-2 text-xs text-[#77736b]">
+                                  Size: {item.selectedSize}
+                                </p>
+
+                                <p className="mt-2 text-sm text-[#9a8259]">
+                                  ₹{item.price.toLocaleString("en-IN")}
+                                </p>
+
+                                <div className="mt-3 flex items-center justify-between">
+                                  <div className="flex h-8 items-center border border-[#ded9d0]">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        updateCartQuantity(
+                                          item.slug,
+                                          item.selectedSize,
+                                          item.quantity - 1
+                                        );
+                                      }}
+                                      className="flex h-full w-8 items-center justify-center"
+                                      aria-label={`Decrease ${item.name} quantity`}
+                                    >
+                                      −
+                                    </button>
+
+                                    <span className="min-w-7 text-center text-xs">
+                                      {item.quantity}
+                                    </span>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        updateCartQuantity(
+                                          item.slug,
+                                          item.selectedSize,
+                                          item.quantity + 1
+                                        );
+                                      }}
+                                      className="flex h-full w-8 items-center justify-center"
+                                      aria-label={`Increase ${item.name} quantity`}
+                                    >
+                                      +
+                                    </button>
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      removeFromCart(item.slug, item.selectedSize);
+                                    }}
+                                    className="text-[10px] uppercase tracking-wider text-[#8a8378] underline underline-offset-4 hover:text-black"
+                                  >
+                                    Remove
+                                  </button>
+                                </div>
+
+                                <p className="mt-3 text-right text-xs text-[#77736b]">
+                                  Total: ₹
+                                  {(item.price * item.quantity).toLocaleString("en-IN")}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="mt-6 border-t border-[#ded9d0] pt-5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm uppercase tracking-wider">
+                              Subtotal
+                            </span>
+
+                            <span className="text-lg text-[#9a8259]">
+                              ₹{cartSubtotal.toLocaleString("en-IN")}
+                            </span>
+                          </div>
+
+                          <p className="mt-3 text-xs leading-6 text-[#77736b]">
+                            Shipping and applicable charges will be calculated at checkout.
+                          </p>
+
+                          <a
+                            href="/cart"
+                            onClick={() => setActivePanel(null)}
+                            className="mt-6 flex w-full items-center justify-center bg-[#9a8259] px-6 py-4 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#7a6a49]"
+                          >
+                            Continue Shopping
+                          </a>
+                        </div>
+                      </>
+                    )}
                   </div>
                 )}
               </div>

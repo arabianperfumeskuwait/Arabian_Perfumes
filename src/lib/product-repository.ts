@@ -1,0 +1,288 @@
+
+import "server-only";
+
+import { prisma } from "@/lib/prisma";
+import type { PerfumeProduct } from "@/components/ProductCard";
+
+export type StoreCollection =
+  | "standard"
+  | "signature"
+  | "concentrated-oil"
+  | "bakhoor";
+
+export type StoreProduct = {
+  product: PerfumeProduct;
+  collection: StoreCollection;
+};
+
+const collectionSubtitles: Record<StoreCollection, string> = {
+  standard: "THE STANDARD COLLECTION",
+  signature: "THE SIGNATURE COLLECTION",
+  "concentrated-oil": "THE STANDARD COLLECTION",
+  bakhoor: "THE BAKHOOR COLLECTION",
+};
+
+function isStoreCollection(value: string): value is StoreCollection {
+  return [
+    "standard",
+    "signature",
+    "concentrated-oil",
+    "bakhoor",
+  ].includes(value);
+}
+
+function mapProduct(record: {
+  id: string;
+  slug: string;
+  name: string;
+  nameSub: string | null;
+  subtitle: string | null;
+  description: string;
+  shortDescription: string | null;
+  storyTitle: string | null;
+  story: string | null;
+  storyHighlight: string | null;
+  tagline: string | null;
+  character: string | null;
+  highlights: unknown;
+  mainAccords: unknown;
+  collection: string;
+  price: { toNumber(): number };
+  stockStatus: string;
+  images: {
+    url: string;
+    position: number;
+    isPrimary: boolean;
+  }[];
+  variants: {
+    size: string;
+  }[];
+  fragranceNotes: {
+    type: string;
+    name: string;
+    position: number;
+  }[];
+}): StoreProduct | null {
+  if (!isStoreCollection(record.collection)) return null;
+
+  const sortedImages = [...record.images].sort(
+    (a, b) => a.position - b.position,
+  );
+
+  const primaryImage =
+    sortedImages.find((image) => image.isPrimary) ??
+    sortedImages[0];
+
+  const galleryImages = sortedImages
+    .filter((image) => image.url !== primaryImage?.url)
+    .map((image) => image.url);
+
+  const highlights = Array.isArray(record.highlights)
+    ? record.highlights.filter(
+        (item): item is string => typeof item === "string",
+      )
+    : [];
+
+  const mainAccords = Array.isArray(record.mainAccords)
+    ? record.mainAccords.filter(
+        (item): item is NonNullable<PerfumeProduct["mainAccords"]>[number] => {
+          if (!item || typeof item !== "object") return false;
+
+          const accord = item as Record<string, unknown>;
+
+          return (
+            typeof accord.name === "string" &&
+            typeof accord.strength === "number" &&
+            typeof accord.color === "string" &&
+            (accord.textColor === undefined ||
+              typeof accord.textColor === "string")
+          );
+        },
+      )
+    : [];
+
+  const product: PerfumeProduct = {
+    id: record.id,
+    slug: record.slug,
+    name: record.name,
+    nameSub: record.nameSub ?? undefined,
+    subtitle:
+      record.subtitle ?? collectionSubtitles[record.collection],
+    price: record.price.toNumber(),
+    image: primaryImage?.url ?? "",
+    galleryImages,
+    stockStatus:
+      record.stockStatus === "OUT_OF_STOCK"
+        ? "OUT_OF_STOCK"
+        : "IN_STOCK",
+    volume: record.variants[0]?.size,
+    tagline: record.tagline ?? undefined,
+    description: record.description,
+    storyTitle: record.storyTitle ?? record.name,
+    story: record.story ?? undefined,
+    storyHighlight: record.storyHighlight ?? undefined,
+    character: record.character ?? undefined,
+    highlights,
+    fragranceDetails: record.fragranceNotes
+      .sort((a, b) => a.position - b.position)
+      .map((note) => ({
+        label: note.type,
+        value: note.name,
+      })),
+    mainAccords,
+  };
+
+  return {
+    product,
+    collection: record.collection,
+  };
+}
+
+const productRelations = {
+  images: {
+    orderBy: { position: "asc" as const },
+  },
+  variants: {
+    where: { isActive: true },
+    orderBy: { createdAt: "asc" as const },
+  },
+  fragranceNotes: {
+    orderBy: { position: "asc" as const },
+  },
+};
+
+export async function getProductBySlug(
+  slug: string,
+  expectedCollection?: StoreCollection,
+): Promise<StoreProduct | null> {
+  const record = await prisma.product.findFirst({
+    where: {
+      slug,
+      isPublished: true,
+      ...(expectedCollection
+        ? { collection: expectedCollection }
+        : {}),
+    },
+    include: productRelations,
+  });
+
+  if (!record) return null;
+
+  return mapProduct(record);
+}
+
+
+export async function getRelatedProductsFromOtherCollections(
+  currentSlug: string,
+  limit = 4,
+): Promise<PerfumeProduct[]> {
+  const collections: StoreCollection[] = [
+    "standard",
+    "signature",
+    "concentrated-oil",
+  ];
+
+  const records = await prisma.product.findMany({
+    where: {
+      collection: { in: collections },
+      slug: { not: currentSlug },
+      isPublished: true,
+    },
+    include: productRelations,
+    orderBy: [
+      { isFeatured: "desc" },
+      { createdAt: "asc" },
+    ],
+  });
+
+  const grouped: Record<StoreCollection, PerfumeProduct[]> = {
+    standard: [],
+    signature: [],
+    "concentrated-oil": [],
+    bakhoor: [],
+  };
+
+  for (const record of records) {
+    const entry = mapProduct(record);
+
+    if (entry) {
+      grouped[entry.collection].push({
+        ...entry.product,
+        collection: entry.collection,
+      });
+    }
+  }
+
+  const mixedProducts: PerfumeProduct[] = [];
+
+  // Round-robin selection ensures different collections appear.
+  while (mixedProducts.length < limit) {
+    let added = false;
+
+    for (const collection of collections) {
+      const product = grouped[collection].shift();
+
+      if (product) {
+        mixedProducts.push(product);
+        added = true;
+      }
+
+      if (mixedProducts.length >= limit) break;
+    }
+
+    if (!added) break;
+  }
+
+  return mixedProducts;
+}
+
+
+export async function getProductsByCollection(
+  collection: StoreCollection,
+): Promise<PerfumeProduct[]> {
+  const records = await prisma.product.findMany({
+    where: {
+      collection,
+      isPublished: true,
+    },
+    include: productRelations,
+    orderBy: [
+      { isFeatured: "desc" },
+      { createdAt: "asc" },
+    ],
+  });
+
+  return records
+    .map(mapProduct)
+    .filter(
+      (entry): entry is StoreProduct => entry !== null,
+    )
+    .map((entry) => entry.product);
+}
+
+export async function getRelatedProducts(
+  collection: StoreCollection,
+  currentSlug: string,
+  limit = 4,
+): Promise<PerfumeProduct[]> {
+  const records = await prisma.product.findMany({
+    where: {
+      collection,
+      slug: { not: currentSlug },
+      isPublished: true,
+    },
+    include: productRelations,
+    orderBy: [
+      { isFeatured: "desc" },
+      { createdAt: "asc" },
+    ],
+    take: limit,
+  });
+
+  return records
+    .map(mapProduct)
+    .filter(
+      (entry): entry is StoreProduct => entry !== null,
+    )
+    .map((entry) => entry.product);
+}

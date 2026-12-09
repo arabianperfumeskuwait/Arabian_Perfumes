@@ -36,7 +36,7 @@ prisma dev
 
 Interactive mode with keyboard shortcuts:
 - `q` - Quit
-- `h` - Show HTTP URL  
+- `h` - Show HTTP URL
 - `t` - Show TCP URLs
 
 ### Named instance

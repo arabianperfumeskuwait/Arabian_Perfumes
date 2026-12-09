@@ -1,12 +1,17 @@
 
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { Heart } from "lucide-react";
+
+import { useWishlist } from "@/components/WishlistProvider";
 
 export type PerfumeProduct = {
-  id: number;
+  id: string | number;
   slug: string;
+  collection?: "standard" | "signature" | "concentrated-oil" | "bakhoor";
   tagline?: string;
   description?: string;
   story?: string;
@@ -45,6 +50,11 @@ export default function ProductCard({
   onAddToBag,
   collection,
 }: ProductCardProps) {
+  const { isWishlisted, toggleWishlist } = useWishlist();
+  const [wishlistBusy, setWishlistBusy] = useState(false);
+
+  const saved = isWishlisted(product.slug);
+
   const productHref =
     collection === "signature" ||
     product.subtitle === "THE SIGNATURE COLLECTION"
@@ -56,54 +66,96 @@ export default function ProductCard({
           ? `/bakhoors/${product.slug}`
           : `/products/${product.slug}`;
 
+  const handleWishlistClick = async () => {
+    if (wishlistBusy) return;
+
+    setWishlistBusy(true);
+
+    try {
+      await toggleWishlist(product, collection ?? "standard");
+    } catch (error) {
+      console.error("Wishlist update failed:", error);
+    } finally {
+      setWishlistBusy(false);
+    }
+  };
+
   return (
-    <Link href={productHref} className="block">
-      <motion.article
-        initial={{ opacity: 0, y: 25 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.6 }}
-        className="group"
-      >
-        <div className="relative aspect-[4/5] overflow-hidden bg-[#e9e5dc]">
+    <motion.article
+      initial={{ opacity: 0, y: 25 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.6 }}
+      className="group"
+    >
+      {/* PRODUCT IMAGE */}
+      <div className="relative aspect-[4/5] overflow-hidden bg-[#e9e5dc]">
+        <Link href={productHref} className="block h-full w-full">
           <img
             src={product.image}
             alt={product.name}
+            draggable={false}
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+            onContextMenu={(e) => e.preventDefault()}
           />
+        </Link>
+
+        {/* WISHLIST BUTTON */}
+        <button
+          type="button"
+          onClick={handleWishlistClick}
+          disabled={wishlistBusy}
+          aria-label={
+            saved
+              ? `Remove ${product.name} from wishlist`
+              : `Add ${product.name} to wishlist`
+          }
+          aria-pressed={saved}
+          className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#f7f5f0]/95 text-[#171614] shadow-sm transition-all duration-300 hover:bg-white disabled:cursor-wait disabled:opacity-60"
+        >
+          <Heart
+            size={19}
+            strokeWidth={1.5}
+            className={`transition-all duration-300 ${
+              saved
+                ? "fill-[#b59a69] text-[#b59a69]"
+                : "fill-transparent hover:text-[#b59a69]"
+            }`}
+          />
+        </button>
+      </div>
+
+      {/* PRODUCT DETAILS */}
+      <Link href={productHref} className="block pb-2 pt-5">
+        <p className="mb-2 text-[8px] uppercase tracking-[0.16em] text-[#8a8378]">
+          {product.subtitle}
+        </p>
+
+        <div className="h-[48px]">
+          <h3 className="heading-serif mb-0 text-xl leading-tight md:text-2xl">
+            {product.name}
+          </h3>
+
+          {product.nameSub && (
+            <p className="mt-0 text-xs tracking-[0.2em] text-black">
+              {product.nameSub}
+            </p>
+          )}
         </div>
 
-        <div className="pb-2 pt-5">
-          <p className="mb-2 text-[8px] uppercase tracking-[0.16em] text-[#8a8378]">
-            {product.subtitle}
-          </p>
+        <div className="flex items-center justify-between">
+          <span className="text-xs tracking-wide">
+            ₹{product.price.toLocaleString("en-IN")}
+          </span>
 
-          <div className="h-[48px]">
-            <h3 className="heading-serif mb-0 text-xl leading-tight md:text-2xl">
-              {product.name}
-            </h3>
-
-            {product.nameSub && (
-              <p className="mt-0 text-xs tracking-[0.2em] text-black">
-                {product.nameSub}
-              </p>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between">
-            <span className="text-xs tracking-wide">
-              ₹{product.price.toLocaleString("en-IN")}
+          {product.volume && (
+            <span className="text-[9px] uppercase tracking-[0.13em] text-[#8a8378]">
+              {product.volume}
             </span>
-
-            {product.volume && (
-              <span className="text-[9px] uppercase tracking-[0.13em] text-[#8a8378]">
-                {product.volume}
-              </span>
-            )}
-          </div>
+          )}
         </div>
-      </motion.article>
-    </Link>
+      </Link>
+    </motion.article>
   );
 }
 

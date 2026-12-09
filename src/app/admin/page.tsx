@@ -1,7 +1,8 @@
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { isAdmin } from "@/lib/admin";
+import { getAdminAccess } from "@/lib/admin";
+import ProductsPinButton from "@/components/admin/ProductsPinButton";
 
 export const instant = false;
 
@@ -18,12 +19,23 @@ const adminSections = [
     href: "/admin/products/new",
     action: "Create Product",
   },
+  {
+    title: "Orders & Purchases",
+    description:
+      "View customer purchases, manage orders, check payments and track deliveries.",
+    href: "/admin/orders",
+    action: "Manage Orders",
+  },
 ];
 
 export default async function AdminPage() {
-  const authorized = await isAdmin();
+  const access = await getAdminAccess();
 
-  if (!authorized) {
+  if (access.status === "unauthenticated") {
+    redirect("/?callbackUrl=/admin");
+  }
+
+  if (access.status === "forbidden") {
     redirect("/");
   }
 
@@ -33,11 +45,13 @@ export default async function AdminPage() {
         <div className="mb-12 flex flex-col justify-between gap-5 border-b border-[#d8d1c4] pb-8 sm:flex-row sm:items-end">
           <div>
             <p className="mb-3 text-xs uppercase tracking-[0.35em] text-[#a58a5d]">
-              Oudé Administration
+              Arabian Perfumes Administration
             </p>
+
             <h1 className="font-serif text-4xl md:text-5xl">
               Admin Dashboard
             </h1>
+
             <p className="mt-3 text-sm text-[#77736c]">
               Manage your luxury perfume store.
             </p>
@@ -53,8 +67,9 @@ export default async function AdminPage() {
 
         <div className="mb-8">
           <h2 className="font-serif text-2xl">Store Management</h2>
+
           <p className="mt-2 text-sm text-[#77736c]">
-            Select an area to manage your catalogue.
+            Select an area to manage your catalogue and customer orders.
           </p>
         </div>
 
@@ -64,24 +79,33 @@ export default async function AdminPage() {
               key={section.title}
               className="border border-[#ded8cd] bg-white p-7 transition hover:border-[#b59a69]"
             >
-              <h3 className="font-serif text-2xl">{section.title}</h3>
+              <h3 className="font-serif text-2xl">
+                {section.title}
+              </h3>
 
               <p className="mt-3 min-h-12 text-sm leading-6 text-[#77736c]">
                 {section.description}
               </p>
 
-              <Link
-                href={section.href}
-                className="mt-7 inline-flex border border-[#171614] px-6 py-3 text-xs uppercase tracking-[0.2em] transition hover:bg-[#171614] hover:text-white"
-              >
-                {section.action}
-              </Link>
+              {section.title === "Products" ? (
+                <ProductsPinButton
+                  href={section.href}
+                  label={section.action}
+                />
+              ) : (
+                <Link
+                  href={section.href}
+                  className="mt-7 inline-flex border border-[#171614] bg-transparent px-6 py-3 text-xs uppercase tracking-[0.2em] transition hover:bg-[#171614] hover:text-white"
+                >
+                  {section.action}
+                </Link>
+              )}
             </div>
           ))}
         </div>
 
         <div className="mt-12 border-t border-[#d8d1c4] pt-6 text-xs text-[#999187]">
-          Oudé Admin Panel
+          Arabian Perfumes Admin Panel
         </div>
       </div>
     </main>

@@ -71,7 +71,7 @@ export default function Header() {
   return (
     <>
       {/* ANNOUNCEMENT BAR */}
-      
+
 
       {/* MAIN HEADER */}
       <header className="sticky top-0 z-50 bg-black backdrop-blur-md border-b border-[#ded9d0]">

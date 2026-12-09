@@ -1,15 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Header from "@/components/Header";
 import ProductCard, {
   ProductCarousel,
   type PerfumeProduct,
 } from "@/components/ProductCard";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import BestSellerPanel from "@/components/BestSellerPanel";
+import { addToCart } from "@/lib/cart";
 import Footer from "@/components/Footer";
 import ProductImageGallery from "@/components/ProductImageGallery";
+import { bestSellerProducts } from "@/data/bestSellerProducts";
+import { products as standardProducts } from "@/data/products";
+import GenderShopBanner from "@/components/GenderShopBanner";
 
 const products: PerfumeProduct[] = [
   {
@@ -44,7 +49,7 @@ const products: PerfumeProduct[] = [
       { label: "Top Notes", value: "Cedar, Lime, Sea Salt" },
       { label: "Middle Notes", value: "Sandalwood, Patchouli, Amber" },
       { label: "Base Notes", value: "Oud, Vanilla, Musk" },
-    ],  
+    ],
   },
   {
     id: 3,
@@ -235,26 +240,36 @@ export default function Home() {
   const [featuredQuantity, setFeaturedQuantity] = useState(1);
   const [descriptionOpen, setDescriptionOpen] = useState(false);
   const [featuredAdded, setFeaturedAdded] = useState(false);
+  const [selectedHotspotProduct, setSelectedHotspotProduct] =
+    useState<PerfumeProduct | null>(null);
+  const [hotspotSelectedSize, setHotspotSelectedSize] = useState("");
+  const [isBestSellerOpen, setIsBestSellerOpen] = useState(false);
 
   return (
     <main className="min-h-screen bg-[#f7f5f0]">
       <Header />
 
       {/* HERO CAMPAIGN */}
-      <section className="relative overflow-hidden bg-[#191612] text-white lg:min-h-[calc(100vh-110px)]">
+      <section className="relative min-h-[82vh] overflow-hidden bg-[#191612] text-white lg:min-h-[calc(100vh-110px)]">
 
         {/* Background Image */}
-        <div
-          className="absolute inset-x-0 top-0 h-[60vh] bg-cover bg-center lg:inset-0 lg:h-full"
-          style={{
-            backgroundImage: "url('/images/Dahab ingredients .png')",
-          }}
-        />
+        <div className="absolute inset-x-0 top-0 h-[82vh] overflow-hidden lg:inset-0 lg:h-full">
+          <video
+            className="absolute inset-0 h-full w-full object-cover object-top"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+          >
+            <source src="/videos/Hero.mp4" type="video/mp4" />
+          </video>
+        </div>
 
         {/* Image Overlay */}
-        <div className="absolute inset-x-0 top-0 h-[60vh] bg-black/25 lg:inset-0 lg:h-full lg:bg-black/35" />
+        <div className="absolute inset-x-0 top-0 h-[82vh] bg-black/25 lg:inset-0 lg:h-full lg:bg-black/35" />
 
-        <div className="absolute inset-x-0 top-0 h-[60vh] bg-gradient-to-b from-transparent via-transparent to-[#191612] lg:inset-0 lg:h-full lg:bg-gradient-to-r lg:from-black/65 lg:via-black/15 lg:to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-[82vh] bg-gradient-to-b from-transparent via-transparent to-[#191612] lg:inset-0 lg:h-full lg:bg-gradient-to-r lg:from-black/65 lg:via-black/15 lg:to-transparent" />
 
         {/* Hero Content */}
         <div className="relative z-10 container-luxury flex min-h-0 items-start pt-[60vh] lg:min-h-[calc(100vh-110px)] lg:items-center lg:pt-0">
@@ -266,35 +281,24 @@ export default function Home() {
             className="max-w-[650px] py-10 sm:py-14 lg:py-24"
           >
             <h1 className="heading-serif text-4xl sm:text-5xl md:text-7xl lg:text-[100px] leading-[0.98] mb-8">
-              DAHAB ISN'T
-              <br />
-              JUST A COLOR
-              <br />
-              <span className="italic text-[#96691C] font-bold text-5xl sm:text-6xl md:text-7xl lg:text-[60px]">IT'S A SCENT</span>
             </h1>
-
-            <p className="max-w-[390px] text-sm md:text-base text-white/75 leading-7 mb-10">
-              Meet DAHAB by Arabian Perfumes, named for the Arabic word for GOLD
-            </p>
 
             <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-5">
 
               {/* DISCOVER COLLECTION */}
-              <a
-                href="/standard-collections"
-                className="group inline-flex w-full sm:w-auto items-center justify-between sm:justify-center gap-3
-                  border border-white bg-transparent text-white
-                  px-4 sm:px-5 py-3
-                  text-[9px] sm:text-[10px] tracking-[0.12em] sm:tracking-[0.16em] uppercase
-                  transition-all duration-300
-                  hover:bg-white/30 hover:text-black hover:border-white/30"
-              >
-                <span>DISCOVER THE COLLECTION</span>
-                <ArrowRight
-                  size={15}
-                  className="shrink-0 transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </a>
+              <div className="absolute inset-0 z-20 flex items-center pt-125 justify-center">
+                <a
+                  href="/standard-collections"
+                  className="group inline-flex items-center justify-center gap-3
+                    border border-white bg-transparent text-white
+                    px-4 sm:px-5 py-3
+                    text-[9px] sm:text-[10px] tracking-[0.12em] sm:tracking-[0.16em] uppercase
+                    transition-all duration-300
+                    hover:bg-white/30 hover:text-black hover:border-white/30"
+                >
+                  <span>DISCOVER THE COLLECTION</span>
+                </a>
+              </div>
 
             </div>
 
@@ -310,16 +314,11 @@ export default function Home() {
 
         {/* Scroll Indicator */}
         <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="relative z-10 mt-0 pb-2 flex flex-col items-center gap-1
-            md:absolute md:bottom-8 md:left-1/2 md:mt-0 md:pb-0 md:-translate-x-1/2"
+          className="absolute bottom-4 translate-y-8 left-1/2 z-30 -translate-x-1/2"
         >
-          <span className="text-[8px] tracking-[0.25em] text-white/70">
-            DISCOVER
-          </span>
-
-          <ChevronDown size={16} className="text-white/70" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-black/30 bg-[#eeeae1] backdrop-blur-sm">
+            <ChevronDown size={16} className="text-black" />
+          </div>
         </motion.div>
       </section>
 
@@ -481,6 +480,7 @@ export default function Home() {
         </div>
       </section>
 
+     <BestSellerPanel products={standardProducts} />
 
       {/* PRODUCT OF THE WEEK */}
       <section className="bg-white text-[#26332c]">
@@ -516,7 +516,7 @@ export default function Home() {
             <p className="text-[9px] tracking-[0.16em] uppercase text-[#8a8378] mb-2">
               THE STANDARD COLLECTION
             </p>
-            
+
             <h3 className="heading-serif mb-4 text-2xl font-normal tracking-normal sm:text-3xl">
               ESSENCE ELIXIR
             </h3>
@@ -708,6 +708,13 @@ export default function Home() {
           </p>
         </div>
       )}
+
+      <GenderShopBanner
+        himImage="/images/for-him-banner.jpeg"
+        herImage="/images/for-her-banner.jpeg"
+        himHref="/collections/for-him"
+        herHref="/collections/for-her"
+      />
 
       <Footer />
     </main>
