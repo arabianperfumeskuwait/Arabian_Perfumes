@@ -181,7 +181,7 @@ export const products: PerfumeProduct[] = [
     price: 1499,
     image: "/images/Velvety vanille 1.jpeg",
     galleryImages: [
-      "/images/Velvety vanille Ingredients.jpeg",
+      "/images/Velvety vanille ingredients.jpeg",
       "/images/Velvety vanille box.jpeg"
     ],
     stockStatus: "IN_STOCK",
