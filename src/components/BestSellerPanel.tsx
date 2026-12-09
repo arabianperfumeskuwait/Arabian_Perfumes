@@ -11,7 +11,16 @@ interface BestSellerPanelProps {
   products: PerfumeProduct[];
 }
 
-const hotspots = [
+const desktopHotspots = [
+  { slug: "blush-bomb", left: "50.26%", top: "12.5%" },
+  { slug: "heritage-noir", left: "40.30%", top: "36.50%" },
+  { slug: "dahab", left: "59.82%", top: "36.55%" },
+  { slug: "velvety-vanille", left: "30.70%", top: "60.97%" },
+  { slug: "essence-elixir", left: "50.24%", top: "61.06%" },
+  { slug: "urban-legend", left: "69.66%", top: "60.98%" },
+];
+
+const mobileHotspots = [
   { slug: "blush-bomb", left: "50%", top: "15.5%" },
   { slug: "heritage-noir", left: "38.7%", top: "36%" },
   { slug: "dahab", left: "61.4%", top: "36%" },
@@ -136,26 +145,54 @@ export default function BestSellerPanel({
                   className="block h-64 w-full border-0 object-cover sm:h-80"
                 />
 
-                {hotspots.map((hotspot, index) => (
-                  <motion.button
-                    key={hotspot.slug}
-                    type="button"
-                    aria-label={`View ${hotspot.slug}`}
-                    onClick={() => handleHotspotClick(hotspot.slug)}
-                    className="absolute z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-white shadow-[0_0_0_7px_rgba(255,255,255,0.20),0_0_18px_12px_rgba(0,0,0,0.50)] sm:h-7 sm:w-7"
-                    style={{
-                      left: hotspot.left,
-                      top: hotspot.top,
-                    }}
-                    animate={{ scale: [1, 1.08, 1] }}
-                    transition={{
-                      duration: 2,
-                      repeat: Infinity,
-                      delay: index * 0.2,
-                      ease: "easeInOut",
-                    }}
-                  />
-                ))}
+                {/* Desktop Hotspots */}
+                <div className="hidden sm:block">
+                  {desktopHotspots.map((hotspot, index) => (
+                    <motion.button
+                      key={hotspot.slug}
+                      type="button"
+                      aria-label={`View ${hotspot.slug}`}
+                      onClick={() => handleHotspotClick(hotspot.slug)}
+                      className="absolute z-10 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-white shadow-[0_0_0_7px_rgba(255,255,255,0.20),0_0_18px_12px_rgba(0,0,0,0.50)]"
+                      style={{
+                        left: hotspot.left,
+                        top: hotspot.top,
+                      }}
+                      animate={{ scale: [1, 1.08, 1] }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        delay: index * 0.2,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  ))}
+                </div>
+
+                {/* Mobile Hotspots */}
+                <div className="block sm:hidden">
+                  {mobileHotspots.map((hotspot, index) => (
+                    <motion.button
+                      key={hotspot.slug}
+                      type="button"
+                      aria-label={`View ${hotspot.slug}`}
+                      onClick={() => handleHotspotClick(hotspot.slug)}
+                      className="absolute z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-white shadow-[0_0_0_7px_rgba(255,255,255,0.20),0_0_18px_12px_rgba(0,0,0,0.50)]"
+                      style={{
+                        left: hotspot.left,
+                        top: hotspot.top,
+                      }}
+                      animate={{ scale: [1, 1.08, 1] }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        delay: index * 0.2,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  ))}
+                </div>
+
               </div>
             </motion.div>
 
