@@ -1,0 +1,11 @@
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "VAPID_PUBLIC_KEY,GMAIL_USER"
+  SECRETS_SCAN_OMIT_PATHS = """\
+    .netlify/.next/cache/turbopack/**/*.sst,\
+    .netlify/.next/next-server.js.nft.json,\
+    .netlify/.next/standalone/node_modules/@prisma/client-runtime-utils/dist/index.js,\
+    .netlify/functions-internal/___netlify-server-handler/node_modules/@prisma/client-runtime-utils/dist/index.js,\
+    public/images/Essence elixir 1.jpeg,\
+    public/images/for-her-banner.jpeg,\
+    public/images/standard-fragrances-banner.jpeg\
+    """
