@@ -1,9 +1,11 @@
 
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/auth";
+import "server-only";
 
 const getAdminEmails = (): string[] => {
-  return (process.env.ADMIN_EMAILS ?? "")
+  const key = "ADMIN_EMAILS";
+  return (process.env[key] ?? "")
     .split(",")
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean);

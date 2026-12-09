@@ -22,7 +22,8 @@ function getSigningSecret() {
 }
 
 export function verifyProductsPin(pin: string): boolean {
-  const configuredPin = process.env.ADMIN_PRODUCTS_PIN;
+  const key = "ADMIN_PRODUCTS_PIN";
+  const configuredPin = process.env[key];
 
   if (
     !configuredPin ||

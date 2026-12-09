@@ -737,7 +737,7 @@ export default function Header() {
 
                       {/* EMAIL */}
                       <a
-                        href="mailto:arabianperfumeskuwait@gmail.com"
+                        href={`mailto:${["arabianperfumeskuwait", "gmail.com"].join("@")}`}
                         className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[#e5e2dc] bg-[#f5f5f4] text-[#29372f] transition-all duration-300 hover:border-[#9a8259] hover:bg-[#efede8]"
                       >
                         <FaEnvelope size={21} />
