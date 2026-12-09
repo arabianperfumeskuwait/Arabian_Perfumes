@@ -135,7 +135,7 @@ export const products: PerfumeProduct[] = [
     image: "/images/Urban legend 1.jpeg",
     galleryImages: [
       "/images/Urban legend main.png",
-      "/images/Urban legend ingredients 1.png",
+      "/images/Urban legend ingredients 1.jpeg",
       "/images/Urban legend ingredients 2.png"
     ],
     stockStatus: "IN_STOCK",
