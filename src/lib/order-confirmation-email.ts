@@ -5,6 +5,7 @@ type OrderEmailItem = {
   quantity: number;
   unitPrice: number | string;
   lineTotal: number | string;
+  imageUrl: string | null;
 };
 
 export type OrderConfirmationData = {
@@ -55,26 +56,63 @@ export function createOrderConfirmationEmail(order: OrderConfirmationData) {
   const currency = order.currency || "INR";
 
   const itemsHtml = order.items
-    .map(
-      (item) => `
+    .map((item) => {
+      const imageUrl = item.imageUrl
+        ? (() => {
+            try {
+              const url = new URL(item.imageUrl);
+              return url.protocol === "https:" ? url.href : null;
+            } catch {
+              return null;
+            }
+          })()
+        : null;
+
+      return `
         <tr>
           <td style="padding:14px 8px;border-bottom:1px solid #e9e3dc;">
-            <strong>${escapeHtml(item.productName)}</strong>
-            <br />
-            <span style="color:#8b8178;font-size:12px;">
-              Size: ${escapeHtml(item.selectedSize)}
-            </span>
+            <table style="width:100%;border-collapse:collapse;">
+              <tr>
+                <td style="width:76px;vertical-align:middle;padding-right:12px;">
+                  ${
+                    imageUrl
+                      ? `
+                        <img
+                          src="${escapeHtml(imageUrl)}"
+                          alt="${escapeHtml(item.productName)}"
+                          width="65"
+                          height="75"
+                          style="display:block;width:65px;height:75px;object-fit:cover;border:0;background:#f5f2ed;"
+                        />
+                      `
+                    : ""
+                  }
+                </td>
+
+                <td style="vertical-align:middle;">
+                  <strong style="font-size:13px;color:#29231f;">
+                    ${escapeHtml(item.productName)}
+                  </strong>
+                  <br />
+                  <span style="color:#8b8178;font-size:12px;">
+                    Size: ${escapeHtml(item.selectedSize)}
+                  </span>
+                </td>
+              </tr>
+            </table>
           </td>
-          <td style="padding:14px 8px;border-bottom:1px solid #e9e3dc;text-align:center;">
+
+          <td style="padding:14px 8px;border-bottom:1px solid #e9e3dc;text-align:center;vertical-align:middle;">
             ${item.quantity}
           </td>
-          <td style="padding:14px 8px;border-bottom:1px solid #e9e3dc;text-align:right;">
+
+          <td style="padding:14px 8px;border-bottom:1px solid #e9e3dc;text-align:right;vertical-align:middle;">
             ${formatPrice(item.lineTotal, currency)}
           </td>
         </tr>
-      `,
-    )
-    .join("");
+      `;
+    })
+  .join("");
 
   const address = [
     order.shippingAddressLine1,

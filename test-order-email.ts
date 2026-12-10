@@ -1,10 +1,18 @@
 
-import { prisma } from "./src/lib/prisma";
-import { sendOrderConfirmationEmail } from "./src/lib/order-email-notifications";
+import { loadEnvConfig } from "@next/env";
 
-const ORDER_ID = "cmxdud2wy000820334ryayujz";
+// Load Next.js environment variables before importing Prisma.
+loadEnvConfig(process.cwd());
+
+const ORDER_ID = "cmxgplkyl000008jt3k8g8eqz";
 
 async function main() {
+  // Import only after environment variables have loaded.
+  const { prisma } = await import("./src/lib/prisma");
+  const { sendOrderConfirmationEmail } = await import(
+    "./src/lib/order-email-notifications"
+  );
+
   try {
     const order = await prisma.order.findUnique({
       where: { id: ORDER_ID },
@@ -40,8 +48,7 @@ async function main() {
     console.log("Previous notification:", notification.status);
     console.log("Preparing manual resend...");
 
-    // Reopen the existing notification for one intentional resend.
-    await prisma.emailNotification.updateMany({
+    const reopened = await prisma.emailNotification.updateMany({
       where: {
         id: notification.id,
         status: "SENT",
@@ -53,6 +60,12 @@ async function main() {
         error: "Manual resend requested after email template update.",
       },
     });
+
+    if (reopened.count !== 1) {
+      throw new Error(
+        "Could not safely reopen the notification. It may have changed already.",
+      );
+    }
 
     await sendOrderConfirmationEmail(order.id);
 
@@ -75,6 +88,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error("RESEND FAILED:", error.message);
+  console.error("RESEND FAILED:", error);
   process.exitCode = 1;
 });

@@ -59,6 +59,25 @@ export async function sendOrderConfirmationEmail(orderId: string) {
       return;
     }
 
+    const siteUrl = (
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      "https://arabian-perfumes-olive.vercel.app"
+    ).replace(/\/+$/, "");
+
+    const getAbsoluteImageUrl = (imageUrl: string | null) => {
+      if (!imageUrl) return null;
+
+      try {
+        const url = new URL(imageUrl, `${siteUrl}/`);
+
+        if (url.protocol !== "https:") return null;
+
+        return url.toString();
+      } catch {
+        return null;
+      }
+      };
+
     try {
       const emailContent = createOrderConfirmationEmail({
         orderNumber: order.orderNumber,
@@ -86,6 +105,7 @@ export async function sendOrderConfirmationEmail(orderId: string) {
           quantity: item.quantity,
           unitPrice: item.unitPrice.toString(),
           lineTotal: item.lineTotal.toString(),
+          imageUrl: getAbsoluteImageUrl(item.productImage),
         })),
       });
 
