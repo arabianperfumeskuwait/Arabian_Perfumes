@@ -83,6 +83,22 @@ async function registerPushSubscription() {
   return subscription;
 }
 
+
+function isIphoneSafariBrowser() {
+  const userAgent = navigator.userAgent;
+
+  const isIOSDevice =
+    /iPhone|iPad|iPod/i.test(userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  const isSafariBrowser =
+    /Safari/i.test(userAgent) &&
+    !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(userAgent);
+
+  return isIOSDevice && isSafariBrowser;
+}
+
+
 type CompleteProfileFormProps = {
   email: string;
   firstName: string;
@@ -296,10 +312,21 @@ export default function CompleteProfileForm({
     setOtpLoading(true);
 
     try {
-      // Register this browser/device for push notifications first.
-      await registerPushSubscription();
+      const useInPageOtp = isIphoneSafariBrowser();
 
-      // Request the verification notification from the server.
+      // iPhone Safari normal tabs use the in-page OTP flow.
+      // Other browsers retain the existing push registration behaviour.
+      if (!useInPageOtp) {
+        try {
+          await registerPushSubscription();
+        } catch (pushError) {
+          console.warn(
+            "Push registration unavailable. Using in-page OTP fallback.",
+            pushError
+          );
+        }
+      }
+
       const response = await fetch("/api/account/phone/send-otp", {
         method: "POST",
         headers: {
@@ -315,20 +342,33 @@ export default function CompleteProfileForm({
 
       if (!response.ok) {
         throw new Error(
-          result.error || "Unable to send verification notification."
+          result.error || "Unable to create the verification code."
         );
       }
 
       setOtpSent(true);
       setOtp("");
-      setOtpMessage(
-        "Verification notification sent. Please check your registered device."
-      );
+      setCopyMessage("");
+  
+      if (useInPageOtp || result.delivery === "in_page") {
+        // Open the existing verification popup and retrieve the OTP.
+        setVerificationOpen(true);
+        await loadActiveOtp();
+
+        setOtpMessage(
+          "Your verification code is displayed in the verification window."
+        );
+      } else {
+        // Preserve the existing desktop and Android push experience.
+        setOtpMessage(
+          "Verification notification sent. Please check your registered device."
+        );
+      }
     } catch (error) {
       setOtpMessage(
         error instanceof Error
           ? error.message
-          : "Unable to send verification notification."
+          : "Unable to create the verification code."
       );
     } finally {
       setOtpLoading(false);
@@ -655,7 +695,7 @@ export default function CompleteProfileForm({
                 </p>
 
                 <p className="mb-4 text-xs leading-5 text-[#77736b]">
-                  Enter the six-digit code copied from your verification notification.
+                  Enter the six-digit code displayed in your verification window.
                 </p>
 
                 <label htmlFor="otp" className={labelClass}>

@@ -59,19 +59,11 @@ export async function POST(request: Request) {
       );
     }
 
+    // Push subscriptions are optional.
+    // Safari normal browser tabs can use the in-page OTP fallback.
     const subscriptions = await prisma.pushSubscription.findMany({
       where: { userId: user.id },
     });
-
-    if (subscriptions.length === 0) {
-      return NextResponse.json(
-        {
-          error:
-            "No registered notification device found. Enable notifications and try again.",
-        },
-        { status: 409 }
-      );
-    }
 
     const now = new Date();
     const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
@@ -123,76 +115,72 @@ export async function POST(request: Request) {
 
     verificationId = verification.id;
 
-    // Never include the OTP itself in the push notification.
-    // The customer opens the authenticated verification page to view it.
-    const payload = JSON.stringify({
-      title: "Arabian Perfumes",
-      body: "Your phone number verification is pending. Please visit your account to complete the verification process securely.",
-      icon: "/images/Logo.png",
-      badge: "/images/Logo.png",
-      tag: "arabian-perfumes-account-verification",
-      url: "/account/complete-profile?verification=1",
-    });
+    let successfulDeliveries = 0;
 
-    const results = await Promise.allSettled(
-      subscriptions.map(async (subscription) => {
-        await webpush.sendNotification(
-          {
-            endpoint: subscription.endpoint,
-            keys: {
-              p256dh: subscription.p256dh,
-              auth: subscription.auth,
+    if (subscriptions.length > 0) {
+      // Never include the OTP itself in the push notification.
+      const payload = JSON.stringify({
+        title: "Arabian Perfumes",
+        body: "Your phone number verification is pending. Please visit your account to complete the verification process securely.",
+        icon: "/images/Logo.png",
+        badge: "/images/Logo.png",
+        tag: "arabian-perfumes-account-verification",
+        url: "/account/complete-profile?verification=1",
+      });
+
+      const results = await Promise.allSettled(
+        subscriptions.map(async (subscription) => {
+          await webpush.sendNotification(
+            {
+              endpoint: subscription.endpoint,
+              keys: {
+                p256dh: subscription.p256dh,
+                auth: subscription.auth,
+              },
             },
-          },
-          payload
-        );
-      })
-    );
-
-    const successfulDeliveries = results.filter(
-      (result) => result.status === "fulfilled"
-    ).length;
-
-    const staleEndpoints = results.flatMap((result, index) => {
-      if (result.status !== "rejected") return [];
-
-      const statusCode = result.reason?.statusCode;
-
-      if (statusCode === 404 || statusCode === 410) {
-        return [subscriptions[index].endpoint];
-      }
-
-      console.error("Push delivery failed:", statusCode || result.reason);
-      return [];
-    });
-
-    if (staleEndpoints.length > 0) {
-      await prisma.pushSubscription.deleteMany({
-        where: {
-          endpoint: { in: staleEndpoints },
-        },
-      });
-    }
-
-    if (successfulDeliveries === 0) {
-      await prisma.phoneVerification.delete({
-        where: { id: verification.id },
-      });
-
-      verificationId = null;
-
-      return NextResponse.json(
-        {
-          error:
-            "Unable to deliver the notification. Please register this device again and retry.",
-        },
-        { status: 503 }
+            payload
+          );
+        })
       );
+
+      successfulDeliveries = results.filter(
+        (result) => result.status === "fulfilled"
+      ).length;
+
+      const staleEndpoints = results.flatMap((result, index) => {
+        if (result.status !== "rejected") return [];
+
+        const statusCode = result.reason?.statusCode;
+
+        if (statusCode === 404 || statusCode === 410) {
+          return [subscriptions[index].endpoint];
+        }
+
+        console.error("Push delivery failed:", statusCode || result.reason);
+        return [];
+      });
+
+      if (staleEndpoints.length > 0) {
+        await prisma.pushSubscription.deleteMany({
+          where: {
+            endpoint: { in: staleEndpoints },
+          },
+        });
+      }
     }
+
+    // Keep the OTP active even when push is unavailable.
+    // The authenticated verification page can retrieve it using
+    // /api/account/phone/active-otp.
+    verificationId = null;
 
     return NextResponse.json({
       success: true,
-      message: "Verification notification sent to your registered device.",
+      delivery: successfulDeliveries > 0 ? "push" : "in_page",
+      message:
+        successfulDeliveries > 0
+          ? "Verification notification sent to your registered device."
+          : "Verification code is ready. Please view it on the verification page.",
       expiresIn: OTP_EXPIRY_MINUTES * 60,
     });
   } catch (error) {
@@ -208,7 +196,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
-        error: "Unable to send the verification notification. Please try again.",
+        error: "Unable to create the verification code. Please try again.",
       },
       { status: 500 }
     );
