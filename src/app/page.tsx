@@ -255,14 +255,19 @@ export default function Home() {
       <section className="relative min-h-[82vh] overflow-hidden bg-[#191612] text-white lg:min-h-[calc(100vh-110px)]">
 
         {/* Background Image */}
-        <div className="absolute inset-x-0 top-0 h-[82vh] overflow-hidden lg:inset-0 lg:h-full">
+        <div className="absolute inset-x-0 top-0 h-[82vh] overflow-hidden lg:inset-0 lg:h-full pointer-events-none">
           <video
             className="absolute inset-0 h-full w-full object-cover object-top"
             autoPlay
             muted
             loop
             playsInline
+            controls={false}
+            disablePictureInPicture
+            disableRemotePlayback
             preload="auto"
+            aria-hidden="true"
+            tabIndex={-1}
           >
             <source src="/videos/Hero.mp4" type="video/mp4" />
           </video>
