@@ -316,7 +316,6 @@ export default function ProductForm({
             body: JSON.stringify({
               price,
               stockStatus: form.stockStatus,
-              gender: form.gender,
             }),
           },
         );
@@ -561,23 +560,28 @@ export default function ProductForm({
         </Field>
       </FormSection>
 
-      <Field label="Gender">
-        <select
-          className={inputClass}
-          value={form.gender}
-          onChange={(e) =>
-            updateField(
-              "gender",
-              e.target.value as "MEN" | "WOMEN" | "UNISEX" | "NONE",
-            )
-          }
-        >
-          <option value="NONE">Not Assigned</option>
-          <option value="MEN">Men</option>
-          <option value="WOMEN">Women</option>
-          <option value="UNISEX">Unisex</option>
-        </select>
-      </Field>
+      <fieldset
+        disabled={mode === "edit"}
+        className="disabled:cursor-not-allowed"
+      >
+        <Field label="Gender">
+          <select
+            className={inputClass}
+            value={form.gender}
+            onChange={(e) =>
+              updateField(
+                "gender",
+                e.target.value as "MEN" | "WOMEN" | "UNISEX" | "NONE",
+              )
+            }
+          >
+            <option value="NONE">Not Assigned</option>
+            <option value="MEN">Men</option>
+            <option value="WOMEN">Women</option>
+            <option value="UNISEX">Unisex</option>
+          </select>
+        </Field>
+      </fieldset>
 
       <FormSection title="02 / Brand Story">
         <div className="grid gap-5 md:grid-cols-2">
