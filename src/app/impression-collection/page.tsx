@@ -1,13 +1,13 @@
+import ImpressionCollectionsPage from "@/components/ImpressionCollections";
+import { impressionProducts } from "@/data/impression-products";
+import type { Metadata } from "next";
 
-import CategoryLandingPage from "@/components/CategoryLandingPage";
+export const metadata: Metadata = {
+  title: "Impression Collection | OUDÉ Luxury",
+  description:
+    "Discover the Impression Collection by OUDÉ Luxury.",
+};
 
-export default function ImpressionCollectionPage() {
-  return (
-    <CategoryLandingPage
-      title="Impression Collection"
-      eyebrow="ARABIAN PERFUMES"
-      description="Discover a collection inspired by memorable fragrance profiles and distinctive expressions of personal style."
-      message="Make an Impression"
-    />
-  );
+export default function Page() {
+  return <ImpressionCollectionsPage products={impressionProducts} />;
 }

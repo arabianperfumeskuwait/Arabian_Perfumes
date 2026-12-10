@@ -17,7 +17,9 @@ type StoreCollection =
   | "standard"
   | "signature"
   | "concentrated-oil"
-  | "bakhoor";
+  | "bakhoor"
+  | "impression"
+  | "collection";
 
 type WishlistProduct = Pick<
   PerfumeProduct,
@@ -97,6 +99,8 @@ function readLocalWishlist(): WishlistProduct[] {
           "signature",
           "concentrated-oil",
           "bakhoor",
+          "impression",
+          "collection",
         ].includes(item.collection)
           ? item.collection
           : "standard",

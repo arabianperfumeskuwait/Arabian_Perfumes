@@ -529,6 +529,8 @@ export default function ProductForm({
               <option value="signature">Signature</option>
               <option value="concentrated-oil">Concentrated Oils</option>
               <option value="bakhoor">Bakhoor</option>
+              <option value="impression">Impression Collection</option>
+              <option value="collection">Collection</option>
             </select>
           </Field>
         </div>

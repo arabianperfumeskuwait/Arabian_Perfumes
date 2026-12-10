@@ -43,7 +43,7 @@ export const concentratedOilProducts: PerfumeProduct[] = [
   {
     id: 202,
     slug: "oud-ali-qadar",
-    name: "Oud ali qadar",
+    name: "Oud Ali Qadar",
     storyTitle: "OUD ALI QADAR",
     subtitle: "THE STANDARD COLLECTION",
     price: 1099,
@@ -86,7 +86,7 @@ export const concentratedOilProducts: PerfumeProduct[] = [
   {
     id: 203,
     slug: "pure-musk",
-    name: "Pure musk",
+    name: "Pure Musk",
     storyTitle: "PURE MUSK",
     subtitle: "THE STANDARD COLLECTION",
     price: 1049,
@@ -130,7 +130,7 @@ export const concentratedOilProducts: PerfumeProduct[] = [
   {
     id: 204,
     slug: "silk-e-hayat",
-    name: "Silk e hayat",
+    name: "Silk E Hayat",
     storyTitle: "SILK-E-HAYAT",
     subtitle: "THE STANDARD COLLECTION",
     price: 1049,
@@ -174,7 +174,7 @@ export const concentratedOilProducts: PerfumeProduct[] = [
   {
     id: 205,
     slug: "oud-and-roses",
-    name: "Oud and roses",
+    name: "Oud And Roses",
     storyTitle: "OUD & ROSES",
     subtitle: "THE STANDARD COLLECTION",
     price: 899,
@@ -218,9 +218,7 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     subtitle: "THE STANDARD COLLECTION",
     price: 899,
     image: "/images/Sheikha box.jpeg",
-    galleryImages: [
-      "/images/Sheikha text.jpeg",
-    ],
+    galleryImages: [],
     stockStatus: "IN_STOCK",
     tagline: "Warmth wrapped in Arabian elegance",
     description:

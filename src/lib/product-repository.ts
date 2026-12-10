@@ -8,7 +8,9 @@ export type StoreCollection =
   | "standard"
   | "signature"
   | "concentrated-oil"
-  | "bakhoor";
+  | "bakhoor"
+  | "impression"
+  | "collection";
 
 export type StoreGender = "MEN" | "WOMEN";
 
@@ -22,6 +24,8 @@ const collectionSubtitles: Record<StoreCollection, string> = {
   signature: "THE SIGNATURE COLLECTION",
   "concentrated-oil": "THE STANDARD COLLECTION",
   bakhoor: "THE BAKHOOR COLLECTION",
+  impression: "THE IMPRESSION COLLECTION",
+  collection: "THE COLLECTION",
 };
 
 function isStoreCollection(value: string): value is StoreCollection {
@@ -30,6 +34,8 @@ function isStoreCollection(value: string): value is StoreCollection {
     "signature",
     "concentrated-oil",
     "bakhoor",
+    "impression",
+    "collection",
   ].includes(value);
 }
 
@@ -58,7 +64,11 @@ function mapProduct(record: {
     isPrimary: boolean;
   }[];
   variants: {
+    id: string;
     size: string;
+    price: { toNumber(): number };
+    stock: number;
+    sku: string | null;
   }[];
   fragranceNotes: {
     type: string;
@@ -119,6 +129,13 @@ function mapProduct(record: {
         ? "OUT_OF_STOCK"
         : "IN_STOCK",
     volume: record.variants[0]?.size,
+    variants: record.variants.map((variant) => ({
+      id: variant.id,
+      size: variant.size,
+      price: variant.price.toNumber(),
+      stock: variant.stock,
+      sku: variant.sku,
+    })),
     tagline: record.tagline ?? undefined,
     description: record.description,
     storyTitle: record.storyTitle ?? record.name,
@@ -183,6 +200,8 @@ export async function getRelatedProductsFromOtherCollections(
     "standard",
     "signature",
     "concentrated-oil",
+    "impression",
+    "collection",
   ];
 
   const records = await prisma.product.findMany({
@@ -203,6 +222,8 @@ export async function getRelatedProductsFromOtherCollections(
     signature: [],
     "concentrated-oil": [],
     bakhoor: [],
+    impression: [],
+    collection: [],
   };
 
   for (const record of records) {

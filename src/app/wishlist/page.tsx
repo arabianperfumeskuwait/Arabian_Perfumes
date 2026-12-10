@@ -10,6 +10,8 @@ const collectionRoutes = {
   signature: "/signature-collections",
   "concentrated-oil": "/concentrated-oils",
   bakhoor: "/bakhoors",
+  impression: "/impression-collection",
+  collection: "/collection",
 } as const;
 
 export default function WishlistPage() {

@@ -25,6 +25,8 @@ const collectionLabels: Record<string, string> = {
   signature: "Signature",
   "concentrated-oil": "Concentrated Oils",
   bakhoor: "Bakhoor",
+  impression: "Impression Collection",
+  collection: "Collection",
 };
 
 function formatPrice(price: number, currency: string) {
@@ -170,6 +172,8 @@ export default function ProductsTable({
               <option value="signature">Signature</option>
               <option value="concentrated-oil">Concentrated Oils</option>
               <option value="bakhoor">Bakhoor</option>
+              <option value="impression">Impression Collection</option>
+              <option value="collection">Collection</option>
             </select>
 
             <select

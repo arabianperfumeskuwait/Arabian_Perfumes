@@ -34,6 +34,8 @@ export async function GET(request: Request) {
       "signature",
       "concentrated-oil",
       "bakhoor",
+      "impression",
+      "collection",
     ];
 
     if (

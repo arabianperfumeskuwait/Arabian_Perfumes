@@ -11,7 +11,7 @@ import { useWishlist } from "@/components/WishlistProvider";
 export type PerfumeProduct = {
   id: string | number;
   slug: string;
-  collection?: "standard" | "signature" | "concentrated-oil" | "bakhoor";
+  collection?: "standard" | "signature" | "concentrated-oil" | "bakhoor" | "impression" | "collection";
   tagline?: string;
   description?: string;
   story?: string;
@@ -37,11 +37,18 @@ export type PerfumeProduct = {
     color: string;
     textColor?: string;
   }[];
+  variants?: {
+    id: string;
+    size: string;
+    price: number;
+    stock: number;
+    sku?: string | null;
+  }[];
 };
 
 type ProductCardProps = {
   product: PerfumeProduct;
-  collection?: "standard" | "signature" | "concentrated-oil" | "bakhoor";
+  collection?: "standard" | "signature" | "concentrated-oil" | "bakhoor" | "impression" | "collection";
 };
 
 export default function ProductCard({
@@ -62,7 +69,13 @@ export default function ProductCard({
         : collection === "bakhoor" ||
             product.subtitle === "THE BAKHOOR COLLECTION"
           ? `/bakhoors/${product.slug}`
-          : `/products/${product.slug}`;
+          : collection === "impression" ||
+              product.subtitle === "THE IMPRESSION COLLECTION"
+            ? `/impression-collection/${product.slug}`
+            : collection === "collection" ||
+                product.subtitle === "THE COLLECTION"
+              ? `/collection/${product.slug}`
+              : `/products/${product.slug}`;
 
   const handleWishlistClick = async () => {
     if (wishlistBusy) return;
@@ -162,7 +175,7 @@ export function ProductCarousel({
   collection,
 }: {
   products: PerfumeProduct[];
-  collection?: "standard" | "signature" | "concentrated-oil" | "bakhoor";
+  collection?: "standard" | "signature" | "concentrated-oil" | "bakhoor" | "impression" | "collection";
 }) {
   return (
     <div className="product-carousel flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden px-5 pb-5 sm:gap-5 md:grid md:grid-cols-4 md:overflow-visible md:px-0 md:pb-0">

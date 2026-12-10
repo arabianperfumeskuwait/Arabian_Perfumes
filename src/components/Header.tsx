@@ -118,7 +118,7 @@ export default function Header() {
     },
     {
       label: "COLLECTION",
-      href: "/collections",
+      href: "/collection",
       children: [],
     },
     {

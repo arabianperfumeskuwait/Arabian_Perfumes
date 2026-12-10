@@ -24,6 +24,22 @@ const getProductHref = (product: PerfumeProduct) => {
     return `/bakhoors/${product.slug}`;
   }
 
+  // NEW: THE COLLECTION
+  if (
+    product.collection === "collection" ||
+    product.subtitle === "THE COLLECTION"
+  ) {
+    return `/collection/${product.slug}`;
+  }
+
+  // Impression Collection
+  if (
+    product.collection === "impression" ||
+    product.subtitle === "THE IMPRESSION COLLECTION"
+  ) {
+    return `/impression-collection/${product.slug}`;
+  }
+
   return `/products/${product.slug}`;
 };
 

@@ -10,7 +10,9 @@ type CollectionType =
   | "standard"
   | "signature"
   | "concentrated-oil"
-  | "bakhoor";
+  | "bakhoor"
+  | "impression"
+  | "collection";
 
 type ProductPurchaseProps = {
   product: PerfumeProduct;
@@ -23,6 +25,8 @@ const collectionSizes: Record<CollectionType, string[]> = {
   signature: ["50ml"],
   "concentrated-oil": ["6ml"],
   bakhoor: ["20g"],
+  impression: ["30ml"],
+  collection: ["30ml"],
 };
 
 export default function ProductPurchase({
@@ -30,7 +34,10 @@ export default function ProductPurchase({
   collection,
   sizeOptions,
 }: ProductPurchaseProps) {
-  const sizes = sizeOptions ?? collectionSizes[collection];
+  const sizes =
+    sizeOptions?.length
+      ? sizeOptions
+      : collectionSizes[collection] ?? ["30ml"];
 
   const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);

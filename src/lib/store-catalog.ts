@@ -1,7 +1,7 @@
-
 import "server-only";
-
+import { impressionProducts } from "@/data/impression-products";
 import type { PerfumeProduct } from "@/components/ProductCard";
+
 import {
   getProductBySlug,
   type StoreCollection,
@@ -33,6 +33,8 @@ const defaultSizes: Record<StoreCollection, string> = {
   signature: "50ml",
   "concentrated-oil": "6ml",
   bakhoor: "20g",
+  impression: "30ml",
+  collection: "30ml",
 };
 
 export async function getStoreProduct(
@@ -46,7 +48,7 @@ export async function getStoreProduct(
     product: entry.product,
     collection: entry.collection,
     validSize:
-      entry.product.volume ?? defaultSizes[entry.collection],
+      entry.product.volume?.trim() || defaultSizes[entry.collection],
   };
 }
 
