@@ -74,10 +74,6 @@ export default function BestSellerPanel({
       <section className="bg-white px-5 py-10 text-[#26332c]">
         <div className="mx-auto max-w-5xl text-center">
 
-          <p className="mb-4 text-[10px] tracking-[0.2em] text-[#26332c]">
-            MADE IN DUBAI
-          </p>
-
           <h2 className="mb-8 text-xl font-light tracking-[0.2em] sm:text-2xl">
             STANDARD FRAGRANCES
           </h2>

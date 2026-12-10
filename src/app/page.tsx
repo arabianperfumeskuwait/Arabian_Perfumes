@@ -446,7 +446,7 @@ export default function Home() {
               viewport={{ once: true }}
               className="section-label mb-9 font-bold  text-[5px]"
             >
-              MADE IN THE KUWAIT
+              MADE IN KUWAIT
             </motion.p>
 
             <motion.p
