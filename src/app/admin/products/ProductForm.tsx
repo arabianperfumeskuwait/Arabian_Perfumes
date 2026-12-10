@@ -44,6 +44,7 @@ export type ProductFormData = {
   category: string;
   collection: string;
   fragranceType: string;
+  gender: "MEN" | "WOMEN" | "UNISEX" | "NONE";
   price: string;
   compareAtPrice: string;
   currency: string;
@@ -74,6 +75,7 @@ const emptyProduct: ProductFormData = {
   category: "PERFUME",
   collection: "standard",
   fragranceType: "",
+  gender: "NONE",
   price: "",
   compareAtPrice: "",
   currency: "INR",
@@ -314,6 +316,7 @@ export default function ProductForm({
             body: JSON.stringify({
               price,
               stockStatus: form.stockStatus,
+              gender: form.gender,
             }),
           },
         );
@@ -447,10 +450,7 @@ export default function ProductForm({
         </div>
       )}
 
-      <fieldset
-        disabled={mode === "edit"}
-        className="space-y-8 disabled:cursor-not-allowed"
-      >
+      <fieldset className="space-y-8">
       <FormSection title="01 / Basic Information">
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="Product Name" required>
@@ -561,6 +561,24 @@ export default function ProductForm({
         </Field>
       </FormSection>
 
+      <Field label="Gender">
+        <select
+          className={inputClass}
+          value={form.gender}
+          onChange={(e) =>
+            updateField(
+              "gender",
+              e.target.value as "MEN" | "WOMEN" | "UNISEX" | "NONE",
+            )
+          }
+        >
+          <option value="NONE">Not Assigned</option>
+          <option value="MEN">Men</option>
+          <option value="WOMEN">Women</option>
+          <option value="UNISEX">Unisex</option>
+        </select>
+      </Field>
+
       <FormSection title="02 / Brand Story">
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="Story Title">
@@ -625,7 +643,7 @@ export default function ProductForm({
 
         {mode === "edit" && (
           <p className="text-[10px] leading-5 text-[#9a8259]">
-            Only base price and stock status can be modified.
+            Only gender, base price and stock status can be modified.
           </p>
         )}
       </FormSection>

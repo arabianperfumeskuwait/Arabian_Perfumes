@@ -10,6 +10,8 @@ export type StoreCollection =
   | "concentrated-oil"
   | "bakhoor";
 
+export type StoreGender = "MEN" | "WOMEN";
+
 export type StoreProduct = {
   product: PerfumeProduct;
   collection: StoreCollection;
@@ -47,6 +49,7 @@ function mapProduct(record: {
   highlights: unknown;
   mainAccords: unknown;
   collection: string;
+  gender: string;
   price: { toNumber(): number };
   stockStatus: string;
   images: {
@@ -277,6 +280,31 @@ export async function getRelatedProducts(
       { createdAt: "asc" },
     ],
     take: limit,
+  });
+
+  return records
+    .map(mapProduct)
+    .filter(
+      (entry): entry is StoreProduct => entry !== null,
+    )
+    .map((entry) => entry.product);
+}
+
+export async function getProductsByGender(
+  gender: StoreGender,
+): Promise<PerfumeProduct[]> {
+  const records = await prisma.product.findMany({
+    where: {
+      gender: {
+        in: [gender, "UNISEX"],
+      },
+      isPublished: true,
+    },
+    include: productRelations,
+    orderBy: [
+      { isFeatured: "desc" },
+      { createdAt: "asc" },
+    ],
   });
 
   return records

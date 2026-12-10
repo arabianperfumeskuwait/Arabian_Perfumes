@@ -16,6 +16,7 @@ type ProductInput = {
   category: string;
   collection: string;
   fragranceType: string | null;
+  gender: "MEN" | "WOMEN" | "UNISEX";
   price: number;
   compareAtPrice: number | null;
   currency: string;
@@ -123,6 +124,22 @@ export function validateProductInput(
   const category = requiredString(input.category);
   const collection = requiredString(input.collection);
   const currency = requiredString(input.currency);
+  const allowedGenders = ["MEN", "WOMEN", "UNISEX", "NONE"] as const;
+
+  const gender =
+    input.gender === undefined || input.gender === null || input.gender === ""
+      ? "NONE"
+      : input.gender;
+
+  if (
+    typeof gender !== "string" ||
+    !allowedGenders.includes(gender as (typeof allowedGenders)[number])
+  ) {
+    return {
+      success: false,
+      error: "Invalid product gender. Select MEN, WOMEN or UNISEX.",
+    };
+  }
 
   if (!slug || !name) {
     return {
@@ -339,6 +356,7 @@ export function validateProductInput(
     category,
     collection,
     fragranceType: optionalString(input.fragranceType),
+    gender: gender as ProductInput["gender"],
     price,
     compareAtPrice,
     currency,

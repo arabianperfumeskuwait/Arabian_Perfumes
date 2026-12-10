@@ -115,6 +115,7 @@ model Product {
   category      String
   collection    String
   fragranceType String?
+  gender        String @default("NONE")
 
   price          Decimal  @db.Decimal(10, 2)
   compareAtPrice Decimal? @db.Decimal(10, 2)

@@ -75,6 +75,7 @@ export default async function EditProductPage({
     category: product.category,
     collection: product.collection,
     fragranceType: product.fragranceType ?? "",
+    gender: product.gender as "MEN" | "WOMEN" | "UNISEX",
     price: product.price.toString(),
     compareAtPrice: product.compareAtPrice?.toString() ?? "",
     currency: product.currency,

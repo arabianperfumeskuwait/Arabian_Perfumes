@@ -68,7 +68,7 @@ export default function GenderShopBanner({
             </p>
 
             <Link
-              href={herHref}
+              href="/products/velvety-vanille"
               className="inline-flex bg-[#eeeae1] px-5 py-2.5 text-[10px] tracking-[0.18em] text-white sm:px-8 sm:py-3"
             >
               BUY NOW
@@ -99,7 +99,7 @@ export default function GenderShopBanner({
             </p>
 
             <Link
-              href={himHref}
+              href="/products/heritage-noir"
               className="inline-flex bg-[#eeeae1] px-5 py-2.5 text-[10px] tracking-[0.18em] text-[#f7f5f0] sm:px-8 sm:py-3"
             >
               BUY NOW

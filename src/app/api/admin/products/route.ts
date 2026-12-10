@@ -181,6 +181,7 @@ export async function POST(request: Request) {
         category: data.category,
         collection: data.collection,
         fragranceType: data.fragranceType,
+        gender: data.gender,
 
         price: data.price,
         compareAtPrice: data.compareAtPrice,

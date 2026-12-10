@@ -153,7 +153,7 @@ export async function PATCH(
     const data = body as Record<string, unknown>;
 
     // Reject attempts to modify any other product fields.
-    const allowedFields = ["price", "stockStatus"];
+    const allowedFields = ["price", "stockStatus", "gender"];
 
     if (
       Object.keys(data).some(
@@ -202,11 +202,31 @@ export async function PATCH(
       );
     }
 
+    const allowedGenders = ["MEN", "WOMEN", "UNISEX"] as const;
+
+    if (
+      data.gender !== undefined &&
+      (
+        typeof data.gender !== "string" ||
+        !allowedGenders.includes(
+          data.gender as (typeof allowedGenders)[number],
+        )
+      )
+    ) {
+      return NextResponse.json(
+        { error: "Invalid product gender." },
+        { status: 400 },
+      );
+    }
+
     const updatedProduct = await prisma.product.update({
       where: { id },
       data: {
         price,
         stockStatus: data.stockStatus,
+        ...(data.gender !== undefined && {
+          gender: data.gender as "MEN" | "WOMEN" | "UNISEX",
+        }),
       },
       select: {
         id: true,
@@ -214,6 +234,7 @@ export async function PATCH(
         slug: true,
         price: true,
         stockStatus: true,
+        gender: true,
       },
     });
 
