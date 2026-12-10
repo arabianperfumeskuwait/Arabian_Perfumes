@@ -8,7 +8,7 @@ export const impressionProducts: PerfumeProduct[] = [
     name: "Tomford",
     nameSub: "",
     subtitle: "THE IMPRESSION COLLECTION",
-    storyTitle: "Fragrance Story",
+    storyTitle: "TOMFORD",
     price: 699,
 
     image: "/images/Tomford 1.jpeg",
@@ -19,8 +19,7 @@ export const impressionProducts: PerfumeProduct[] = [
 
     tagline: "",
     description: "",
-    story: `A tempting burst of black cherry, wrapped in velvety florals and finished with warm, addictive woods. 🍒
-      TOMFORD is an alluring fragrance that opens with the luscious sweetness of black cherry, cherry liqueur and bitter almond. Its heart unfolds into a captivating blend of tart griotte cherry syrup, elegant Turkish rose and intoxicating jasmine sambac.`,
+    story: "TOMFORD is an alluring fragrance that opens with the luscious sweetness of black cherry, cherry liqueur and bitter almond. Its heart unfolds into a captivating blend of tart griotte cherry syrup, elegant Turkish rose and intoxicating jasmine sambac.",
     storyHighlight: "",
     character: "",
     highlights: [],
@@ -46,7 +45,7 @@ export const impressionProducts: PerfumeProduct[] = [
     name: "Gucci Flora",
     nameSub: "",
     subtitle: "THE IMPRESSION COLLECTION",
-    storyTitle: "Fragrance Story",
+    storyTitle: "GUCCI FLORA",
     price: 699,
 
     image: "/images/Gucci flora 1.jpeg",
@@ -58,7 +57,7 @@ export const impressionProducts: PerfumeProduct[] = [
     tagline: "",
     description: "",
     story: `Where floral elegance meets irresistible sweetness.
-      A delicate burst of juicy fruits, wrapped in beautiful white florals and softened with a touch of sweet warmth. 🌸`,
+      A delicate burst of juicy fruits, wrapped in beautiful white florals and softened with a touch of sweet warmth.`,
     storyHighlight: "",
     character: "",
     highlights: [],
@@ -84,7 +83,7 @@ export const impressionProducts: PerfumeProduct[] = [
     name: "Dunhill Desire",
     nameSub: "",
     subtitle: "THE IMPRESSION COLLECTION",
-    storyTitle: "Fragrance Story",
+    storyTitle: "DUNHILL DESIRE",
     price: 699,
 
     image: "/images/Dunhill desire 1.jpeg",
@@ -122,7 +121,7 @@ export const impressionProducts: PerfumeProduct[] = [
     name: "Creed",
     nameSub: "",
     subtitle: "THE IMPRESSION COLLECTION",
-    storyTitle: "Fragrance Story",
+    storyTitle: "CREED",
     price: 699,
 
     image: "/images/Creed 1.jpeg",
@@ -133,7 +132,7 @@ export const impressionProducts: PerfumeProduct[] = [
 
     tagline: "",
     description: "",
-    story: `A vibrant burst of refreshing citrus, blended with juicy pineapple and a hint of spice, settling into a rich, sophisticated trail of woods and musk.🍍
+    story: `A vibrant burst of refreshing citrus, blended with juicy pineapple and a hint of spice, settling into a rich, sophisticated trail of woods and musk.
       CREED opens with an invigorating blend of Calabrian bergamot, Sicilian lemon and blackcurrant leaf accord, creating a crisp, refreshing and uplifting first impression.`,
     storyHighlight: "",
     character: "",
@@ -142,15 +141,15 @@ export const impressionProducts: PerfumeProduct[] = [
     fragranceDetails: [
       {
         label: "Top Notes",
-        value: "Calabrian Bergamot, Sicilian Lemon, Blackcurrant Leaf Accord",
+        value: "Calabrian Bergamot, Sicilian Lemon, Blackcurrant",
       },
       {
         label: "Heart Notes",
-        value: "Pineapple Accord, Pink Pepper, Jasmine Accord",
+        value: "Pineapple, Pink Pepper, Jasmine",
       },
       {
         label: "Base Notes",
-        value: "Birch, Patchouli, Musk Accord",
+        value: "Birch, Patchouli, Musk",
       },
     ],
   },
@@ -160,7 +159,7 @@ export const impressionProducts: PerfumeProduct[] = [
     name: "Bombshell",
     nameSub: "",
     subtitle: "THE IMPRESSION COLLECTION",
-    storyTitle: "Fragrance Story",
+    storyTitle: "BOMBSHELL",
     price: 699,
 
     image: "/images/Bombshell 1.jpeg",
@@ -198,7 +197,7 @@ export const impressionProducts: PerfumeProduct[] = [
     name: "Magic",
     nameSub: "",
     subtitle: "THE IMPRESSION COLLECTION",
-    storyTitle: "Fragrance Story",
+    storyTitle: "MAGIC",
     price: 699,
 
     image: "/images/Magic 1.jpeg",
@@ -209,7 +208,7 @@ export const impressionProducts: PerfumeProduct[] = [
 
     tagline: "",
     description: "",
-    story: `Mysterious, captivating and effortlessly enchanting — a fragrance that feels like pure magic. ✨
+    story: `Mysterious, captivating and effortlessly enchanting — a fragrance that feels like pure magic.
       MAGIC opens with the refreshing sensation of sea salt and crisp ozonic marine notes, capturing the essence of a cool ocean breeze.`,
     storyHighlight: "",
     character: "",
@@ -236,7 +235,7 @@ export const impressionProducts: PerfumeProduct[] = [
     name: "555",
     nameSub: "",
     subtitle: "THE IMPRESSION COLLECTION",
-    storyTitle: "Fragrance Story",
+    storyTitle: "555",
     price: 699,
 
     image: "/images/555 1.jpeg",

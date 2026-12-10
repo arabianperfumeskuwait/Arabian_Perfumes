@@ -160,18 +160,14 @@ export default async function ImpressionProductPage({
       )}
 
       {/* PRODUCT STORY */}
-      <section className="bg-[#f7f5f0] px-5 py-20 md:py-28">
+      <section className="bg-[#f7f5f0] px-5 py-0 md:py-28">
         <div className="container-luxury mx-auto max-w-4xl text-center">
-
-          <p className="section-label mb-5">
-            THE INSPIRATION
-          </p>
 
           <h2 className="heading-serif mb-8 text-3xl md:text-5xl">
             {product.storyTitle}
           </h2>
 
-          <p className="mx-auto max-w-2xl whitespace-pre-line text-sm leading-8 text-[#77736b]">
+          <p className="mx-auto max-w-2xl whitespace-pre-line text-sm mb-7 leading-8 text-[#77736b]">
             {product.story}
 
             {product.storyHighlight && (

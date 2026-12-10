@@ -34,7 +34,7 @@ const defaultSizes: Record<StoreCollection, string> = {
   "concentrated-oil": "6ml",
   bakhoor: "20g",
   impression: "30ml",
-  collection: "30ml",
+  collection: "50ml",
 };
 
 export async function getStoreProduct(

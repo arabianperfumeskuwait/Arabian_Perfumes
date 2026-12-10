@@ -8,20 +8,20 @@ export const collectionProducts: PerfumeProduct[] = [
     name: "Burooj",
     nameSub: "",
     subtitle: "THE COLLECTION",
-    storyTitle: "The Essence of Royalty",
-    price: 899,
+    storyTitle: "BUROOJ",
+    price: 1299,
 
     image: "/images/Burooj 1.jpeg",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
-    volume: "30ml",
+    volume: "50ml",
 
     tagline: "",
     description:
       "",
 
-    story: ` "The Fortress," is the new Extrait de Parfum from Arabian Perfumes KWT, an essence of timeless Arabian luxury.
+    story: ` "The Fortress," is the new Extrait de Parfum from Arabian Perfumes Kuwait, an essence of timeless Arabian luxury.
         Its notes are built like a fortress: a bold first impression on the outside, and a warm, deep core behind the walls.`,
 
     storyHighlight: "",
@@ -62,20 +62,20 @@ export const collectionProducts: PerfumeProduct[] = [
     name: "Hadaeq",
     nameSub: "",
     subtitle: "THE COLLECTION",
-    storyTitle: "A Floral Affair",
-    price: 899,
+    storyTitle: "HADAEQ",
+    price: 1299,
 
     image: "/images/Hadaeq 1.jpeg",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
-    volume: "30ml",
+    volume: "50ml",
 
     tagline: "",
     description:
       "",
 
-    story: `an Extrait de Parfum by Arabian Perfumes KWT, where vibrant citrus meets aromatic spices and deep woody notes. A fragrance that begins with a refreshing burst, develops into a warm, spicy heart and settles into a rich, distinctive finish.`,
+    story: `Extrait de Parfum by Arabian Perfumes Kuwait, where vibrant citrus meets aromatic spices and deep woody notes. A fragrance that begins with a refreshing burst, develops into a warm, spicy heart and settles into a rich, distinctive finish.`,
 
     storyHighlight: "",
 
@@ -110,20 +110,20 @@ export const collectionProducts: PerfumeProduct[] = [
     name: "Hareer",
     nameSub: "",
     subtitle: "THE COLLECTION",
-    storyTitle: "The Midnight Experience",
-    price: 999,
+    storyTitle: "HAREER",
+    price: 1299,
 
     image: "/images/hareer 1.jpeg",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
-    volume: "30ml",
+    volume: "50ml",
 
     tagline: "",
     description:
       "",
 
-    story: `a fragrance by Arabian Perfumes KWT, where creamy sweetness meets delicate florals and warm woods. A scent that unfolds gently, leaving behind a beautiful balance of softness, richness and warmth.`,
+    story: `A fragrance by Arabian Perfumes KWT, where creamy sweetness meets delicate florals and warm woods. A scent that unfolds gently, leaving behind a beautiful balance of softness, richness and warmth.`,
 
     storyHighlight: "",
 
@@ -133,15 +133,15 @@ export const collectionProducts: PerfumeProduct[] = [
     fragranceDetails: [
       {
         label: "Top Notes",
-        value: "Coconut powder and heliotrope create a soft, milky, powdery opening.",
+        value: "Coconut powder & heliotrope",
       },
       {
         label: "Heart Notes",
-        value: "Madagascar vanilla absolute brings a dark, rich sweetness.",
+        value: "Madagascar vanilla",
       },
       {
         label: "Base Notes",
-        value: "Palo santo wood (from Ecuador) adds woody structure, while white musks give a clean, airy finish",
+        value: "Palo santo wood & white musks",
       },
     ],
     mainAccords: [
@@ -159,20 +159,20 @@ export const collectionProducts: PerfumeProduct[] = [
     name: "Kunooz",
     nameSub: "",
     subtitle: "THE COLLECTION",
-    storyTitle: "The Freshness of Freedom",
-    price: 799,
+    storyTitle: "KUNOOZ",
+    price: 1299,
 
     image: "/images/Kunooz 1.jpeg",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
-    volume: "30ml",
+    volume: "50ml",
 
     tagline: "",
     description:
       "",
 
-    story: `"The Treasures," is the new Extrait de Parfum from Arabian Perfumes KWT. Bold. Enigmatic. Unforgettable. Its notes unfold like opening a chest, one layer at a time.`,
+    story: `"The Treasures," is the new Extrait de Parfum from Arabian Perfumes Kuwait. Bold. Enigmatic. Unforgettable. Its notes unfold like opening a chest, one layer at a time.`,
 
     storyHighlight: "",
 
@@ -210,20 +210,20 @@ export const collectionProducts: PerfumeProduct[] = [
     name: "Ritaj",
     nameSub: "",
     subtitle: "THE COLLECTION",
-    storyTitle: "The Freshness of Freedom",
-    price: 799,
+    storyTitle: "RITAJ",
+    price: 1299,
 
     image: "/images/Ritaj 1.jpeg",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
-    volume: "30ml",
+    volume: "50ml",
 
     tagline: "",
     description:
       "",
 
-    story: `"The Great Gate," is the new Extrait de Parfum from Arabian Perfumes KWT. Its notes open the way a gate does: slowly, then all at once.`,
+    story: `"The Great Gate," is the new Extrait de Parfum from Arabian Perfumes Kuwait. Its notes open the way a gate does: slowly, then all at once.`,
 
     storyHighlight: "",
 
@@ -233,11 +233,11 @@ export const collectionProducts: PerfumeProduct[] = [
     fragranceDetails: [
       {
         label: "Top Notes",
-        value: "Thai basil, Nepalese Timut pepper (with grapefruit-like freshness)",
+        value: "Thai basil & Nepalese Timut pepper",
       },
       {
         label: "Heart Notes",
-        value: "Akigalawood (a spicy, woody ingredient upcycled from patchouli), Haitian vetiver, Georgywood (a cedarwood-style molecule), and Petalia (a floral note)",
+        value: "Akigalawood, Haitian vetiver, Georgywood & Petalia",
       },
       {
         label: "Base Notes",
@@ -261,20 +261,20 @@ export const collectionProducts: PerfumeProduct[] = [
     name: "Zawaya",
     nameSub: "",
     subtitle: "THE COLLECTION",
-    storyTitle: "The Freshness of Freedom",
-    price: 799,
+    storyTitle: "ZAWAYA",
+    price: 1299,
 
     image: "/images/Zawaya 1.png",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
-    volume: "30ml",
+    volume: "50ml",
 
     tagline: "",
     description:
       "",
 
-    story: `"The Sanctuary," is the new Extrait de Parfum from Arabian Perfumes KWT. Bold. Enigmatic. Unforgettable. Its notes unfold like opening a chest, one layer at a time.`,
+    story: `"The Sanctuary," is the new Extrait de Parfum from Arabian Perfumes Kuwait. Bold. Enigmatic. Unforgettable. Its notes unfold like opening a chest, one layer at a time.`,
 
     storyHighlight: "",
 
