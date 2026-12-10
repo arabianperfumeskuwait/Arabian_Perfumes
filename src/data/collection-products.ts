@@ -225,7 +225,7 @@ export const collectionProducts: PerfumeProduct[] = [
 
     story: `"The Great Gate," is the new Extrait de Parfum from Arabian Perfumes KWT. Its notes open the way a gate does: slowly, then all at once.`,
 
-    storyHighlight: "A breath of fresh elegance.",
+    storyHighlight: "",
 
     character: "Fresh, Aquatic, Citrus",
     highlights: [],
