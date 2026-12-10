@@ -94,7 +94,6 @@ export default function Header() {
     },
     {
       label: "NEW ARRIVALS",
-      href: "/signature-collections",
       children: [
         { label: "Signature Collection", href: "/signature-collections" },
         { label: "Collection", href: "/collections" },

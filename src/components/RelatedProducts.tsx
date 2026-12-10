@@ -9,35 +9,41 @@ import type { PerfumeProduct } from "@/components/ProductCard";
 import { addToCart } from "@/lib/cart";
 
 const getProductHref = (product: PerfumeProduct) => {
-  if (product.collection === "signature" ||
-      product.subtitle === "THE SIGNATURE COLLECTION") {
+  const collection = product.collection;
+
+  if (
+    collection === "signature" ||
+    product.subtitle === "THE SIGNATURE COLLECTION"
+  ) {
     return `/signature-collections/${product.slug}`;
   }
 
-  if (product.collection === "concentrated-oil" ||
-      product.subtitle === "CONCENTRATED PERFUME OIL") {
+  if (
+    collection === "concentrated-oil" ||
+    product.subtitle === "CONCENTRATED PERFUME OIL"
+  ) {
     return `/concentrated-oils/${product.slug}`;
   }
 
-  if (product.collection === "bakhoor" ||
-      product.subtitle === "THE BAKHOOR COLLECTION") {
+  if (
+    collection === "bakhoor" ||
+    product.subtitle === "THE BAKHOOR COLLECTION"
+  ) {
     return `/bakhoors/${product.slug}`;
   }
 
-  // NEW: THE COLLECTION
   if (
-    product.collection === "collection" ||
-    product.subtitle === "THE COLLECTION"
-  ) {
-    return `/collection/${product.slug}`;
-  }
-
-  // Impression Collection
-  if (
-    product.collection === "impression" ||
+    collection === "impression" ||
     product.subtitle === "THE IMPRESSION COLLECTION"
   ) {
     return `/impression-collection/${product.slug}`;
+  }
+
+  if (
+    collection === "collection" ||
+    product.subtitle === "THE COLLECTION"
+  ) {
+    return `/collection/${product.slug}`;
   }
 
   return `/products/${product.slug}`;
@@ -52,6 +58,14 @@ const getProductSize = (product: PerfumeProduct) => {
 
   if (product.subtitle === "THE BAKHOOR COLLECTION") {
     return "20g";
+  }
+  
+  if (product.subtitle === "THE IMPRESSION COLLECTION") {
+    return "30ml";
+  }
+  
+  if (product.subtitle === "THE COLLECTION") {
+    return "50ml";
   }
 
   return "50ml";

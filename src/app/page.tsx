@@ -177,7 +177,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
   {
     id: 202,
     slug: "oud-ali-qadar",
-    name: "Oud ali qadar",
+    name: "Oud Ali Qadar",
     subtitle: "THE STANDARD COLLECTION",
     price: 799,
     image: "/images/Oud ali qadar 1.jpeg",
@@ -196,7 +196,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
   {
     id: 203,
     slug: "pure-musk",
-    name: "Pure musk",
+    name: "Pure Musk",
     subtitle: "THE STANDARD COLLECTION",
     price: 999,
     image: "/images/Pure musk 1.jpeg",
@@ -215,7 +215,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
   {
     id: 204,
     slug: "silk-e-hayat",
-    name: "Silk e hayat",
+    name: "Silk E Hayat",
     subtitle: "THE STANDARD COLLECTION",
     price: 799,
     image: "/images/Silk e hayat 1.jpeg",

@@ -5,6 +5,8 @@ import { products } from "../src/data/products";
 import { signatureProducts } from "../src/data/signature-products";
 import { concentratedOilProducts } from "../src/data/concentrated-oil-products";
 import { bakhoorProducts } from "../src/data/bakhoor-products";
+import { impressionProducts } from "@/data/impression-products";
+import { collectionProducts } from "@/data/collection-products";
 
 type CatalogueGroup = {
   collection: string;
@@ -27,6 +29,14 @@ const catalogues: CatalogueGroup[] = [
   {
     collection: "bakhoor",
     products: bakhoorProducts,
+  },
+  {
+    collection: "impression",
+    products: impressionProducts,
+  },
+  {
+    collection: "collection",
+    products: collectionProducts,
   },
 ];
 

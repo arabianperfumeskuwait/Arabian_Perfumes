@@ -5,6 +5,8 @@ import { products } from "../src/data/products";
 import { signatureProducts } from "../src/data/signature-products";
 import { concentratedOilProducts } from "../src/data/concentrated-oil-products";
 import { bakhoorProducts } from "../src/data/bakhoor-products";
+import { impressionProducts } from "@/data/impression-products";
+import { collectionProducts } from "@/data/collection-products";
 
 loadEnvConfig(process.cwd());
 
@@ -28,6 +30,16 @@ const sourceProducts = [
     ...product,
     collection: "bakhoor",
     category: "BAKHOOR",
+  })),
+  ...impressionProducts.map((product) => ({
+    ...product,
+    collection: "impression",
+    category: "PERFUME",
+  })),
+  ...collectionProducts.map((product) => ({
+    ...product,
+    collection: "collection",
+    category: "PERFUME",
   })),
 ];
 

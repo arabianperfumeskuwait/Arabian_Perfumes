@@ -6,6 +6,8 @@ import { products } from "../src/data/products";
 import { signatureProducts } from "../src/data/signature-products";
 import { concentratedOilProducts } from "../src/data/concentrated-oil-products";
 import { bakhoorProducts } from "../src/data/bakhoor-products";
+import { impressionProducts } from "@/data/impression-products";
+import { collectionProducts } from "@/data/collection-products";
 
 // Load .env files before initializing Prisma.
 loadEnvConfig(process.cwd());
@@ -15,6 +17,8 @@ const catalogues = [
   { collection: "signature", products: signatureProducts },
   { collection: "concentrated-oil", products: concentratedOilProducts },
   { collection: "bakhoor", products: bakhoorProducts },
+  { collection: "impression", products: impressionProducts }, // TODO: Add impression products when available
+  { collection: "collection", products: collectionProducts }, // TODO: Add collection products when available
 ];
 
 const sourceProducts = catalogues.flatMap((group) =>

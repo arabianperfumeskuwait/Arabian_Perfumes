@@ -60,19 +60,21 @@ export default function ProductCard({
 
   const saved = isWishlisted(product.slug);
 
+  const productCollection = product.collection ?? collection;
+
   const productHref =
-    collection === "signature" ||
+    productCollection === "signature" ||
     product.subtitle === "THE SIGNATURE COLLECTION"
       ? `/signature-collections/${product.slug}`
-      : collection === "concentrated-oil"
+      : productCollection === "concentrated-oil"
         ? `/concentrated-oils/${product.slug}`
-        : collection === "bakhoor" ||
+        : productCollection === "bakhoor" ||
             product.subtitle === "THE BAKHOOR COLLECTION"
           ? `/bakhoors/${product.slug}`
-          : collection === "impression" ||
+          : productCollection === "impression" ||
               product.subtitle === "THE IMPRESSION COLLECTION"
             ? `/impression-collection/${product.slug}`
-            : collection === "collection" ||
+            : productCollection === "collection" ||
                 product.subtitle === "THE COLLECTION"
               ? `/collection/${product.slug}`
               : `/products/${product.slug}`;
@@ -83,7 +85,7 @@ export default function ProductCard({
     setWishlistBusy(true);
 
     try {
-      await toggleWishlist(product, collection ?? "standard");
+      await toggleWishlist(product, productCollection ?? "standard");
     } catch (error) {
       console.error("Wishlist update failed:", error);
     } finally {

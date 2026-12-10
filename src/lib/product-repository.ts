@@ -281,7 +281,10 @@ export async function getProductsByCollection(
     .filter(
       (entry): entry is StoreProduct => entry !== null,
     )
-    .map((entry) => entry.product);
+    .map((entry) => ({
+      ...entry.product,
+      collection: entry.collection,
+    }));
 }
 
 export async function getRelatedProducts(
@@ -308,7 +311,10 @@ export async function getRelatedProducts(
     .filter(
       (entry): entry is StoreProduct => entry !== null,
     )
-    .map((entry) => entry.product);
+    .map((entry) => ({
+      ...entry.product,
+      collection: entry.collection,
+    }));
 }
 
 export async function getProductsByGender(
@@ -333,5 +339,8 @@ export async function getProductsByGender(
     .filter(
       (entry): entry is StoreProduct => entry !== null,
     )
-    .map((entry) => entry.product);
+    .map((entry) => ({
+      ...entry.product,
+      collection: entry.collection,
+    }));
 }

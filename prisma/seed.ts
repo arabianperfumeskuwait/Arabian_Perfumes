@@ -7,6 +7,8 @@ import { products } from "../src/data/products";
 import { signatureProducts } from "../src/data/signature-products";
 import { concentratedOilProducts } from "../src/data/concentrated-oil-products";
 import { bakhoorProducts } from "../src/data/bakhoor-products";
+import { impressionProducts } from "@/data/impression-products";
+import { collectionProducts } from "@/data/collection-products";
 
 dotenv.config({ path: ".env.local" });
 
@@ -35,6 +37,14 @@ const catalogue = [
   ...bakhoorProducts.map((product) => ({
     product,
     collection: "bakhoor",
+  })),
+  ...impressionProducts.map((product) => ({
+    product,
+    collection: "impression",
+  })),
+  ...collectionProducts.map((product) => ({
+    product,
+    collection: "collection",
   })),
 ];
 
@@ -86,7 +96,9 @@ async function seed() {
         highlights,
         mainAccords,
 
-        category: collection === "bakhoor" ? "BAKHOOR" : "PERFUME",
+        category:
+          (collection === "bakhoor" ? "BAKHOOR" : "PERFUME") +
+          (collection === "collection" ? " COLLECTION" : ""),
         collection,
         price: product.price,
         currency: "INR",
@@ -108,9 +120,13 @@ async function seed() {
             size: product.volume ?? (
               collection === "bakhoor"
                 ? "20g"
-                : collection === "concentrated-oil"
-                  ? "6ml"
-                  : "50ml"
+                : collection === "impression"
+                  ? "30ml"
+                  : collection === "collection"
+                    ? "50ml"
+                    : collection === "concentrated-oil"
+                      ? "6ml"
+                      : "50ml"
             ),
             price: product.price,
             stock: 0,

@@ -7,7 +7,9 @@ type CollectionType =
   | "standard"
   | "signature"
   | "concentrated-oil"
-  | "bakhoor";
+  | "bakhoor"
+  | "impression"
+  | "collection";
 
 type ProductSizeSelectorProps = {
   collection: CollectionType;
@@ -19,6 +21,8 @@ const collectionSizes: Record<CollectionType, string[]> = {
   signature: ["50ml"],
   "concentrated-oil": ["6ml"],
   bakhoor: ["20g"],
+  impression: ["30ml"],
+  collection: ["50ml"],
 };
 
 export default function ProductSizeSelector({
