@@ -427,3 +427,32 @@ model WishlistItem {
   @@index([userId, createdAt])
   @@index([productId])
 }
+
+model Lead {
+  id              String    @id @default(cuid())
+
+  name            String
+  phone           String
+  email           String?
+  interest        String?
+  source          String    @default("MANUAL")
+
+  // HOT or COLD
+  temperature     String    @default("COLD")
+
+  // NEW, CONTACTED, FOLLOW_UP, CONVERTED, LOST
+  status          String    @default("NEW")
+
+  notes           String?   @db.Text
+  nextFollowUp    DateTime?
+  lastContactedAt DateTime?
+  convertedAt     DateTime?
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([temperature, status])
+  @@index([phone])
+  @@index([createdAt])
+  @@index([nextFollowUp])
+}

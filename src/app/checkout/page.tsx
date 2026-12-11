@@ -4,6 +4,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Country, State, City } from "country-state-city";
+
+import { getCountryByCode } from "countries-cities-ar";
+import { getCitiesByCountry } from "arabic-geo-search";
+
 import {
   ArrowLeft,
   Check,
@@ -17,6 +22,88 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { clearCart, getCart, subscribeToCart, type CartItem } from "@/lib/cart";
+
+type ArabicLocationRecord = {
+  name?: string;
+  nameEn?: string;
+  nameAr?: string | null;
+};
+
+function normalizeLocationName(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\b(governorate|province|region|emirate|municipality)\b/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function getArabicCountryName(countryCode: string) {
+  return getCountryByCode(countryCode)?.nameAr || "";
+}
+
+const GCC_COUNTRY_CODES = new Set([
+  "DZ", // Algeria
+  "BH", // Bahrain
+  "TD", // Chad
+  "KM", // Comoros
+  "DJ", // Djibouti
+  "EG", // Egypt
+  "IQ", // Iraq
+  "JO", // Jordan
+  "KW", // Kuwait
+  "LB", // Lebanon
+  "LY", // Libya
+  "MR", // Mauritania
+  "MA", // Morocco
+  "OM", // Oman
+  "PS", // Palestine
+  "QA", // Qatar
+  "SA", // Saudi Arabia
+  "SO", // Somalia
+  "SD", // Sudan
+  "SY", // Syria
+  "TN", // Tunisia
+  "AE", // UAE
+  "YE", // Yemen
+]);
+
+function getCountryDisplayName(
+  countryCode: string,
+  englishName: string
+) {
+  if (!GCC_COUNTRY_CODES.has(countryCode)) {
+    return englishName;
+  }
+
+  const arabicName = getCountryByCode(countryCode)?.nameAr;
+
+  return arabicName
+    ? `${englishName} — ${arabicName}`
+    : englishName;
+}
+
+function getArabicDivisionName(countryCode: string, englishName: string) {
+  const country = getCountryByCode(countryCode) as
+    | { cities?: ArabicLocationRecord[] }
+    | undefined;
+  const match = country?.cities?.find((item) =>
+    normalizeLocationName(item.name ?? item.nameEn ?? "") ===
+    normalizeLocationName(englishName)
+  );
+  return match?.nameAr || "";
+}
+
+function getArabicCityName(countryCode: string, englishName: string) {
+  const records = getCitiesByCountry(countryCode) as ArabicLocationRecord[];
+  const match = records.find((item) =>
+    normalizeLocationName(item.nameEn ?? item.name ?? "") ===
+    normalizeLocationName(englishName)
+  );
+  return match?.nameAr || "";
+}
+
 
 type Address = {
   id: string;
@@ -111,6 +198,28 @@ export default function CheckoutPage() {
   const [selectedAddress, setSelectedAddress] = useState("");
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [addressForm, setAddressForm] = useState(initialAddress);
+  const selectedCountry = Country.getAllCountries().find(
+    (item) => item.name === addressForm.country
+  );
+
+  const stateOptions = selectedCountry
+    ? State.getStatesOfCountry(selectedCountry.isoCode)
+    : [];
+
+  const selectedState = stateOptions.find(
+    (item) => item.name === addressForm.state
+  );
+
+  const cityOptions =
+    selectedCountry && selectedState
+      ? City.getCitiesOfState(
+          selectedCountry.isoCode,
+          selectedState.isoCode
+        )
+      : [];
+
+  const [pinLookupLoading, setPinLookupLoading] = useState(false);
+  const [pinLookupError, setPinLookupError] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("RAZORPAY");
   const [marketingConsent, setMarketingConsent] = useState(false);
 
@@ -168,6 +277,60 @@ export default function CheckoutPage() {
       return list.find((address) => address.isDefault)?.id || list[0]?.id || "";
     });
   }, []);
+
+  const handlePostalCodeChange = async (value: string) => {
+    const postalCode = value.replace(/\D/g, "").slice(0, 6);
+
+    setAddressForm((current) => ({
+      ...current,
+      postalCode,
+      ...(postalCode.length !== 6
+        ? { city: "", state: "" }
+        : {}),
+    }));
+
+    setPinLookupError("");
+
+    if (postalCode.length !== 6) {
+      setPinLookupLoading(false);
+      return;
+    }
+
+    setPinLookupLoading(true);
+
+    try {
+      const response = await fetch(
+        `/api/postal-code/${postalCode}`,
+        { cache: "no-store" },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to find PIN code.");
+      }
+
+      // Ignore a response if the customer has changed the PIN meanwhile.
+      setAddressForm((current) => {
+        if (current.postalCode !== postalCode) return current;
+
+        return {
+          ...current,
+          city: data.city,
+          state: data.state,
+          country: data.country,
+        };
+      });
+    } catch (error) {
+      setPinLookupError(
+        error instanceof Error
+          ? error.message
+          : "Unable to find PIN code.",
+      );
+    } finally {
+      setPinLookupLoading(false);
+    }
+  };
 
   useEffect(() => {
     setCartItems(getCart());
@@ -624,9 +787,9 @@ export default function CheckoutPage() {
                           ["addressLine1", "Address Line 1"],
                           ["addressLine2", "Address Line 2 (Optional)"],
                           ["landmark", "Landmark (Optional)"],
-                          ["city", "City"],
-                          ["state", "State"],
                           ["postalCode", "Postal Code"],
+                          ["state", "State"],
+                          ["city", "City"],
                           ["country", "Country"],
                         ] as const
                       ).map(([field, label]) => (
@@ -643,22 +806,150 @@ export default function CheckoutPage() {
                           <span className="mb-2 block text-[9px] uppercase tracking-widest text-[#77736b]">
                             {label}
                           </span>
-                          <input
-                            required={
-                              ![
-                                "addressLine2",
-                                "landmark",
-                              ].includes(field)
-                            }
-                            value={addressForm[field]}
-                            onChange={(event) =>
-                              setAddressForm((current) => ({
-                                ...current,
-                                [field]: event.target.value,
-                              }))
-                            }
-                            className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
-                          />
+                          {field === "country" ? (
+                            <select
+                              value={addressForm.country}
+                              onChange={(event) => {
+                                setAddressForm((current) => ({
+                                  ...current,
+                                  country: event.target.value,
+                                  state: "",
+                                  city: "",
+                                  postalCode: "",
+                                }));
+                                setPinLookupError("");
+                                setPinLookupLoading(false);
+                              }}
+                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
+                              autoComplete="country-name"
+                              required
+                            >
+                              <option value="">Select country</option>
+                              {Country.getAllCountries()
+                                .sort((a, b) => a.name.localeCompare(b.name))
+                                .map((item) => (
+                                  <option key={item.isoCode} value={item.name}>
+                                    {item.name}
+                                  </option>
+                                ))}
+                            </select>
+                          ) : field === "state" ? (
+                            <select
+                              value={addressForm.state}
+                              onChange={(event) =>
+                                setAddressForm((current) => ({
+                                  ...current,
+                                  state: event.target.value,
+                                  city: "",
+                                }))
+                              }
+                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
+                              autoComplete="address-level1"
+                              required
+                              disabled={!selectedCountry}
+                            >
+                              <option value="">
+                                {selectedCountry ? "Select state / province" : "Select country first"}
+                              </option>
+                              {addressForm.state &&
+                                !stateOptions.some((item) => item.name === addressForm.state) && (
+                                  <option value={addressForm.state}>{addressForm.state}</option>
+                                )}
+                              {stateOptions.map((item) => (
+                                <option key={item.isoCode} value={item.name}>
+                                  {item.name}{selectedCountry && getArabicDivisionName(selectedCountry.isoCode, item.name)
+                                    ? ` — ${getArabicDivisionName(selectedCountry.isoCode, item.name)}`
+                                    : ""}
+                                </option>
+                              ))}
+                            </select>
+                          ) : field === "city" ? (
+                            <select
+                              value={addressForm.city}
+                              onChange={(event) =>
+                                setAddressForm((current) => ({
+                                  ...current,
+                                  city: event.target.value,
+                                }))
+                              }
+                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
+                              autoComplete="address-level2"
+                              required
+                              disabled={!selectedState}
+                            >
+                              <option value="">
+                                {selectedState
+                                  ? `Select city in ${selectedState.name}`
+                                  : "Select state first"}
+                              </option>
+                              {addressForm.city &&
+                                !cityOptions.some((item) => item.name === addressForm.city) && (
+                                  <option value={addressForm.city}>{addressForm.city}</option>
+                                )}
+                              {cityOptions.map((item, index) => {
+                                const arabicName = selectedCountry
+                                  ? getArabicCityName(selectedCountry.isoCode, item.name)
+                                  : "";
+                                return (
+                                  <option key={`${item.name}-${index}`} value={item.name}>
+                                    {item.name}{arabicName ? ` — ${arabicName}` : ""}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                          ) : (
+                            <input
+                              required={
+                                ![
+                                  "addressLine2",
+                                  "landmark",
+                                ].includes(field)
+                              }
+                              value={addressForm[field]}
+                              maxLength={field === "postalCode" ? 6 : undefined}
+                              inputMode={field === "postalCode" ? "numeric" : "text"}
+                              onChange={(event) => {
+                                if (field === "postalCode") {
+                                  void handlePostalCodeChange(event.target.value);
+                                  return;
+                                }
+
+                                setAddressForm((current) => ({
+                                  ...current,
+                                  [field]: event.target.value,
+                                }));
+                              }}
+                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
+                            />
+                          )}
+
+                          {field === "postalCode" && (
+                            <div className="mt-2 text-xs">
+                              {pinLookupLoading && (
+                                <p className="text-[#9a8259]">
+                                  Looking up city and state...
+                                </p>
+                              )}
+
+                              {pinLookupError && (
+                                <p className="text-red-600">
+                                  {pinLookupError}
+                                </p>
+                              )}
+
+                              {!pinLookupLoading &&
+                                !pinLookupError &&
+                                addressForm.postalCode.length === 6 &&
+                                addressForm.city &&
+                                addressForm.state && (
+                                  <p className="text-green-700">
+                                    <Check size={13} className="mr-1 inline" />
+                                    Location found: {addressForm.city}, {addressForm.state}
+                                  </p>
+                                )}
+                            </div>
+                          )}
+
                         </label>
                       ))}
 
@@ -702,9 +993,9 @@ export default function CheckoutPage() {
                           addressForm.fullName,
                           addressForm.phone,
                           addressForm.addressLine1,
+                          addressForm.postalCode,
                           addressForm.city,
                           addressForm.state,
-                          addressForm.postalCode,
                           addressForm.country,
                         ];
 

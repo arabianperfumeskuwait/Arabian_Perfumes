@@ -1,7 +1,98 @@
 
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Country, State, City } from "country-state-city";
+
+import { getCountryByCode } from "countries-cities-ar";
+import { getCitiesByCountry } from "arabic-geo-search";
+
+import countries from "i18n-iso-countries";
+import en from "i18n-iso-countries/langs/en.json";
+
+type ArabicLocationRecord = {
+  name?: string;
+  nameEn?: string;
+  nameAr?: string | null;
+};
+
+function normalizeLocationName(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\b(governorate|province|region|emirate|municipality)\b/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+const GCC_COUNTRY_CODES = new Set([
+  "DZ", // Algeria
+  "BH", // Bahrain
+  "TD", // Chad
+  "KM", // Comoros
+  "DJ", // Djibouti
+  "EG", // Egypt
+  "IQ", // Iraq
+  "JO", // Jordan
+  "KW", // Kuwait
+  "LB", // Lebanon
+  "LY", // Libya
+  "MR", // Mauritania
+  "MA", // Morocco
+  "OM", // Oman
+  "PS", // Palestine
+  "QA", // Qatar
+  "SA", // Saudi Arabia
+  "SO", // Somalia
+  "SD", // Sudan
+  "SY", // Syria
+  "TN", // Tunisia
+  "AE", // UAE
+  "YE", // Yemen
+]);
+
+function getCountryDisplayName(
+  countryCode: string,
+  englishName: string
+) {
+  if (!GCC_COUNTRY_CODES.has(countryCode)) {
+    return englishName;
+  }
+
+  const arabicName = getCountryByCode(countryCode)?.nameAr;
+
+  return arabicName
+    ? `${englishName} — ${arabicName}`
+    : englishName;
+}
+
+function getArabicDivisionName(countryCode: string, englishName: string) {
+  const country = getCountryByCode(countryCode) as
+    | { cities?: ArabicLocationRecord[] }
+    | undefined;
+  const match = country?.cities?.find((item) =>
+    normalizeLocationName(item.name ?? item.nameEn ?? "") ===
+    normalizeLocationName(englishName)
+  );
+  return match?.nameAr || "";
+}
+
+function getArabicCityName(countryCode: string, englishName: string) {
+  const records = getCitiesByCountry(countryCode) as ArabicLocationRecord[];
+  const match = records.find((item) =>
+    normalizeLocationName(item.nameEn ?? item.name ?? "") ===
+    normalizeLocationName(englishName)
+  );
+  return match?.nameAr || "";
+}
+
+
+countries.registerLocale(en);
+
+const countryOptions = Object.entries(
+  countries.getNames("en", { select: "official" })
+).sort(([, nameA], [, nameB]) => nameA.localeCompare(nameB));
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -141,11 +232,84 @@ export default function CompleteProfileForm({
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
   const [postalCode, setPostalCode] = useState("");
+  const [pinLookupLoading, setPinLookupLoading] = useState(false);
+  const [pinLookupError, setPinLookupError] = useState("");
+  const pinLookupSequence = useRef(0);
 
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [status, setStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const selectedCountry = Country.getAllCountries().find(
+    (item) => item.name === country
+  );
+
+  const stateOptions = selectedCountry
+    ? State.getStatesOfCountry(selectedCountry.isoCode)
+    : [];
+
+  const selectedState = stateOptions.find(
+    (item) => item.name === state
+  );
+
+  const cityOptions =
+    selectedCountry && selectedState
+      ? City.getCitiesOfState(
+          selectedCountry.isoCode,
+          selectedState.isoCode
+        )
+      : [];
+
+  async function handlePostalCodeChange(value: string) {
+    const nextPostalCode = value.replace(/\\D/g, "").slice(0, 6);
+    const requestId = ++pinLookupSequence.current;
+
+    setPostalCode(nextPostalCode);
+    setPinLookupError("");
+
+    if (nextPostalCode.length !== 6) {
+      setCity("");
+      setState("");
+      setPinLookupLoading(false);
+      return;
+    }
+
+    setCity("");
+    setState("");
+    setPinLookupLoading(true);
+
+    try {
+      const response = await fetch(`/api/postal-code/${nextPostalCode}`, {
+        method: "GET",
+        cache: "no-store",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to find this PIN code.");
+      }
+
+      // Ignore stale responses if the PIN code has changed.
+      if (pinLookupSequence.current !== requestId) return;
+
+      setCity(result.city);
+      setState(result.state);
+      setCountry(result.country || "India");
+    } catch (error) {
+      if (pinLookupSequence.current !== requestId) return;
+
+      setPinLookupError(
+        error instanceof Error
+          ? error.message
+          : "Unable to look up this PIN code. Please try again."
+      );
+    } finally {
+      if (pinLookupSequence.current === requestId) {
+        setPinLookupLoading(false);
+      }
+    }
+  }
 
   const loadActiveOtp = useCallback(async () => {
     setOtpRetrievalLoading(true);
@@ -831,49 +995,28 @@ export default function CompleteProfileForm({
               Country *
             </label>
 
-            <input
+            <select
               id="country"
               value={country}
-              onChange={(event) => setCountry(event.target.value)}
+              onChange={(event) => {
+                setCountry(event.target.value);
+                setState("");
+                setCity("");
+                setPostalCode("");
+                setPinLookupError("");
+              }}
               className={inputClass}
               autoComplete="country-name"
-              maxLength={100}
               required
-            />
-          </div>
+            >
+              <option value="">Select your country</option>
 
-          {/* STATE */}
-          <div>
-            <label htmlFor="state" className={labelClass}>
-              State / Province *
-            </label>
-
-            <input
-              id="state"
-              value={state}
-              onChange={(event) => setState(event.target.value)}
-              className={inputClass}
-              autoComplete="address-level1"
-              maxLength={100}
-              required
-            />
-          </div>
-
-          {/* CITY */}
-          <div>
-            <label htmlFor="city" className={labelClass}>
-              City *
-            </label>
-
-            <input
-              id="city"
-              value={city}
-              onChange={(event) => setCity(event.target.value)}
-              className={inputClass}
-              autoComplete="address-level2"
-              maxLength={100}
-              required
-            />
+              {countryOptions.map(([code, name]) => (
+                <option key={code} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* POSTAL CODE */}
@@ -884,13 +1027,114 @@ export default function CompleteProfileForm({
 
             <input
               id="postalCode"
+              type="text"
+              inputMode="numeric"
               value={postalCode}
-              onChange={(event) => setPostalCode(event.target.value)}
+              onChange={(event) => handlePostalCodeChange(event.target.value)}
               className={inputClass}
               autoComplete="postal-code"
-              maxLength={20}
+              maxLength={6}
+              placeholder="Enter 6-digit PIN code"
               required
             />
+
+            <div className="mt-2 min-h-5 text-xs" aria-live="polite">
+              {pinLookupLoading && (
+                <p className="text-[#9a8053]">
+                  Looking up city and state...
+                </p>
+              )}
+
+              {pinLookupError && (
+                <p className="text-red-600">{pinLookupError}</p>
+              )}
+
+              {!pinLookupLoading &&
+                !pinLookupError &&
+                postalCode.length === 6 &&
+                city &&
+                state && (
+                  <p className="text-[#567c61]">
+                    Location found: {city}, {state}
+                  </p>
+                )}
+            </div>
+          </div>
+
+          {/* STATE */}
+          <div>
+            <label htmlFor="state" className={labelClass}>
+              State / Province *
+            </label>
+
+            <select
+              id="state"
+              value={state}
+              onChange={(event) => {
+                setState(event.target.value);
+                setCity("");
+              }}
+              className={inputClass}
+              autoComplete="address-level1"
+              required
+            >
+              <option value="">Select state / province</option>
+
+              {state && !stateOptions.some((item) => item.name === state) && (
+                <option value={state}>{state}</option>
+              )}
+
+              {stateOptions.map((item) => {
+                const arabicName = selectedCountry
+                  ? getArabicDivisionName(selectedCountry.isoCode, item.name)
+                  : "";
+                return (
+                  <option key={item.isoCode} value={item.name}>
+                    {item.name}{arabicName ? ` — ${arabicName}` : ""}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+
+          {/* CITY */}
+          <div>
+            <label htmlFor="city" className={labelClass}>
+              City *
+            </label>
+
+            <select
+              id="city"
+              value={city}
+              onChange={(event) => setCity(event.target.value)}
+              className={inputClass}
+              autoComplete="address-level2"
+              required
+              disabled={!selectedState}
+            >
+              <option value="">
+                {selectedState
+                  ? `Select city in ${selectedState.name}`
+                  : "Select state first"}
+              </option>
+
+              {cityOptions.map((item, index) => {
+                const arabicName = selectedCountry
+                  ? getArabicCityName(selectedCountry.isoCode, item.name)
+                  : "";
+                return (
+                  <option key={`${item.name}-${index}`} value={item.name}>
+                    {item.name}{arabicName ? ` — ${arabicName}` : ""}
+                  </option>
+                );
+              })}
+            </select>
+
+            {selectedState && cityOptions.length === 0 && (
+              <p className="mt-2 text-xs text-[#99938a]">
+                No cities are available for this state in the location database.
+              </p>
+            )}
           </div>
         </div>
       </section>
