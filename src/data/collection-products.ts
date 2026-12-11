@@ -11,7 +11,7 @@ export const collectionProducts: PerfumeProduct[] = [
     storyTitle: "BUROOJ",
     price: 1299,
 
-    image: "/images/Burooj 1.jpeg",
+    image: "/images/optimized/Burooj 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
@@ -65,7 +65,7 @@ export const collectionProducts: PerfumeProduct[] = [
     storyTitle: "HADAEQ",
     price: 1299,
 
-    image: "/images/Hadaeq 1.jpeg",
+    image: "/images/optimized/Hadaeq 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
@@ -113,7 +113,7 @@ export const collectionProducts: PerfumeProduct[] = [
     storyTitle: "HAREER",
     price: 1299,
 
-    image: "/images/hareer 1.jpeg",
+    image: "/images/optimized/hareer 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
@@ -162,7 +162,7 @@ export const collectionProducts: PerfumeProduct[] = [
     storyTitle: "KUNOOZ",
     price: 1299,
 
-    image: "/images/Kunooz 1.jpeg",
+    image: "/images/optimized/Kunooz 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
@@ -213,7 +213,7 @@ export const collectionProducts: PerfumeProduct[] = [
     storyTitle: "RITAJ",
     price: 1299,
 
-    image: "/images/Ritaj 1.jpeg",
+    image: "/images/optimized/Ritaj 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",

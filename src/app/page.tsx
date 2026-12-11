@@ -24,11 +24,11 @@ const products: PerfumeProduct[] = [
     name: "Essence Elixir",
     subtitle: "THE STANDARD COLLECTION",
     price: 1399,
-    image: "/images/Essence elixir 1.jpeg",
+    image: "/images/optimized/Essence elixir 1.webp",
     stockStatus: "IN_STOCK",
     volume: "50ml",
     storyTitle: "The Story of Essence Elixir",
-    galleryImages: ["/images/Essence elixir main.jpeg"],
+    galleryImages: ["/images/optimized/Essence elixir main.webp"],
     fragranceDetails: [
       { label: "Top Notes", value: "Sandalwood, Cedar, Amber" },
       { label: "Middle Notes", value: "Rose, Jasmine, Lavender" },
@@ -41,11 +41,11 @@ const products: PerfumeProduct[] = [
     name: "Heritage Noir",
     subtitle: "THE STANDARD COLLECTION",
     price: 1399,
-    image: "/images/Heritage noir 1.jpeg",
+    image: "/images/optimized/Heritage noir 1.webp",
     stockStatus: "IN_STOCK",
     volume: "50ml",
     storyTitle: "The Story of Heritage Noir",
-    galleryImages: ["/images/Heritage noir 1.jpeg"],
+    galleryImages: ["/images/optimized/Heritage noir 1.webp"],
     fragranceDetails: [
       { label: "Top Notes", value: "Cedar, Lime, Sea Salt" },
       { label: "Middle Notes", value: "Sandalwood, Patchouli, Amber" },
@@ -58,7 +58,7 @@ const products: PerfumeProduct[] = [
     name: "Dahab",
     subtitle: "THE STANDARD COLLECTION",
     price: 1399,
-    image: "/images/Dahab 1.jpeg",
+    image: "/images/optimized/Dahab 1.webp",
     stockStatus: "IN_STOCK",
     volume: "50ml",
     storyTitle: "The Story of Dahab",
@@ -78,11 +78,11 @@ const products: PerfumeProduct[] = [
     nameSub: "965",
     subtitle: "THE STANDARD COLLECTION",
     price: 1499,
-    image: "/images/Urban legend 1.jpeg",
+    image: "/images/optimized/Urban legend 1.webp",
     stockStatus: "IN_STOCK",
     volume: "50ml",
     storyTitle: "The Story of Urban Legend",
-    galleryImages: ["/images/Urban legend 1.jpeg"],
+    galleryImages: ["/images/optimized/Urban legend 1.webp"],
     fragranceDetails: [
       { label: "Top Notes", value: "Sandalwood, Cedar, Amber" },
       { label: "Middle Notes", value: "Rose, Jasmine, Lavender" },
@@ -105,7 +105,6 @@ const signatureProducts: PerfumeProduct[] = [
     storyTitle: "The Story of Addiction",
     galleryImages: [
       "/images/optimized/Addiction 1.webp",
-      "/images/Addiction 2.png",
     ],
     fragranceDetails: [
       { label: "Top Notes", value: "Saffron, Bergamot, Cardamom" },
@@ -125,7 +124,6 @@ const signatureProducts: PerfumeProduct[] = [
     storyTitle: "The Story of Oud Absolute",
     galleryImages: [
       "/images/optimized/Oud Absolute 1.webp",
-      "/images/Oud Absolute 2.png",
     ],
     fragranceDetails: [
       { label: "Top Notes", value: "Citrus, Pink Pepper, Saffron" },
@@ -161,13 +159,13 @@ const concentratedOilProducts: PerfumeProduct[] = [
     name: "Oud Al Amiri",
     subtitle: "THE STANDARD COLLECTION",
     price: 899,
-    image: "/images/Oud al amiri 1.jpeg",
+    image: "/images/optimized/Oud al amiri 1.webp",
     stockStatus: "IN_STOCK",
     volume: "6ml",
     storyTitle: "The Essence of Royal Oud",
     galleryImages: [
-      "/images/Oud al amiri box.jpeg",
-      "/images/Oud al amiri text.jpeg",
+      "/images/optimized/Oud al amiri box.webp",
+      "/images/optimized/Oud al amiri text.webp",
     ],
     fragranceDetails: [
       { label: "Top Notes", value: "Saffron, Spices" },
@@ -186,7 +184,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
     volume: "6ml",
     storyTitle: "The Essence of Oud ali qadar",
     galleryImages: [
-      "/images/Oud ali qadar box.jpeg",
+      "/images/optimized/Oud ali qadar box.webp",
     ],
     fragranceDetails: [
       { label: "Top Notes", value: "White Musk, Citrus" },
@@ -205,7 +203,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
     volume: "6ml",
     storyTitle: "The Essence of Arabian Royalty",
     galleryImages: [
-      "/images/Pure musk box.jpeg",
+      "/images/optimized/Pure musk box.webp",
     ],
     fragranceDetails: [
       { label: "Top Notes", value: "Cardamom, Saffron" },
@@ -224,7 +222,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
     volume: "6ml",
     storyTitle: "The Essence of Royal Amber",
     galleryImages: [
-      "/images/Silk e hayat box.jpeg",
+      "/images/optimized/Silk e hayat box.webp",
     ],
     fragranceDetails: [
       { label: "Top Notes", value: "Citrus, Pink Pepper, Saffron" },

@@ -8,7 +8,7 @@ export const bakhoorProducts: PerfumeProduct[] = [
     storyTitle: "The Essence of Royalty",
     subtitle: "THE BAKHOOR COLLECTION",
     price: 899,
-    image: "/images/Bakhoor 1.jpeg",
+    image: "/images/optimized/Bakhoor 1.webp",
     galleryImages: [
       "/images/optimized/Bakhoor.webp"
     ],

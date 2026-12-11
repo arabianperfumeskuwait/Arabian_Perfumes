@@ -11,7 +11,7 @@ export const impressionProducts: PerfumeProduct[] = [
     storyTitle: "TOMFORD",
     price: 699,
 
-    image: "/images/Tomford 1.jpeg",
+    image: "/images/optimized/Tomford 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
@@ -48,7 +48,7 @@ export const impressionProducts: PerfumeProduct[] = [
     storyTitle: "GUCCI FLORA",
     price: 699,
 
-    image: "/images/Gucci flora 1.jpeg",
+    image: "/images/optimized/Gucci flora 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
@@ -86,7 +86,7 @@ export const impressionProducts: PerfumeProduct[] = [
     storyTitle: "DUNHILL DESIRE",
     price: 699,
 
-    image: "/images/Dunhill desire 1.jpeg",
+    image: "/images/optimized/Dunhill desire 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
@@ -124,7 +124,7 @@ export const impressionProducts: PerfumeProduct[] = [
     storyTitle: "CREED",
     price: 699,
 
-    image: "/images/Creed 1.jpeg",
+    image: "/images/optimized/Creed 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
@@ -162,7 +162,7 @@ export const impressionProducts: PerfumeProduct[] = [
     storyTitle: "BOMBSHELL",
     price: 699,
 
-    image: "/images/Bombshell 1.jpeg",
+    image: "/images/optimized/Bombshell 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
@@ -200,7 +200,7 @@ export const impressionProducts: PerfumeProduct[] = [
     storyTitle: "MAGIC",
     price: 699,
 
-    image: "/images/Magic 1.jpeg",
+    image: "/images/optimized/Magic 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",
@@ -238,7 +238,7 @@ export const impressionProducts: PerfumeProduct[] = [
     storyTitle: "555",
     price: 699,
 
-    image: "/images/555 1.jpeg",
+    image: "/images/optimized/555 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",

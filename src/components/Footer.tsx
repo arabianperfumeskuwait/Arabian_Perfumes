@@ -131,7 +131,7 @@ export default function Footer() {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5 mb-12">
             <div className="text-xs flex items-center gap-2">
               <img
-                src="/images/india-flag.jpg"
+                src="/images/optimized/india-flag.webp"
                 alt="India"
                 className="w-4 h-3 object-cover"
               />

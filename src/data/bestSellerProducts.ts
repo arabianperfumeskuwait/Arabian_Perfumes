@@ -9,8 +9,8 @@ export const bestSellerProducts: PerfumeProduct[] = [
     storyTitle: "Remembered Scent",
     subtitle: "THE STANDARD COLLECTION",
     price: 1399,
-    image: "/images/Essence elixir 1.jpeg",
-    galleryImages: ["/images/Essence elixir main.jpeg", "/images/Essence elixir ingredients.jpeg"],
+    image: "/images/optimized/Essence elixir 1.webp",
+    galleryImages: ["/images/optimized/Essence elixir main.webp", "/images/optimized/Essence elixir ingredients.webp"],
     stockStatus: "IN_STOCK",
     tagline: "",
     description:
@@ -47,10 +47,10 @@ export const bestSellerProducts: PerfumeProduct[] = [
     storyTitle: "Confident Scent",
     subtitle: "THE STANDARD COLLECTION",
     price: 1399,
-    image: "/images/Heritage noir 1.jpeg",
+    image: "/images/optimized/Heritage noir 1.webp",
     galleryImages: [
-      "/images/Heritage noir main.jpeg",
-      "/images/Heritage noir ingredients.jpeg"
+      "/images/optimized/Heritage noir main.webp",
+      "/images/optimized/Heritage noir ingredients.webp"
     ],
     stockStatus: "IN_STOCK",
     tagline: "",
@@ -88,7 +88,7 @@ export const bestSellerProducts: PerfumeProduct[] = [
     storyTitle: "Legendary Scent",
     subtitle: "THE STANDARD COLLECTION",
     price: 1399,
-    image: "/images/Dahab 1.jpeg",
+    image: "/images/optimized/Dahab 1.webp",
     galleryImages: [
       "/images/optimized/Dahab main .webp",
       "/images/optimized/Dahab ingredients .webp",
@@ -132,10 +132,10 @@ export const bestSellerProducts: PerfumeProduct[] = [
     storyTitle: "Kuwaiti Scent",
     subtitle: "THE STANDARD COLLECTION",
     price: 1499,
-    image: "/images/Urban legend 1.jpeg",
+    image: "/images/optimized/Urban legend 1.webp",
     galleryImages: [
       "/images/optimized/Urban legend main.webp",
-      "/images/Urban legend ingredients.jpeg",
+      "/images/optimized/Urban legend Ingredients 1.webp",
       "/images/optimized/Urban legend ingredients 2.webp"
     ],
     stockStatus: "IN_STOCK",
@@ -179,10 +179,10 @@ export const bestSellerProducts: PerfumeProduct[] = [
     storyTitle: "Vanille Scent",
     subtitle: "THE STANDARD COLLECTION",
     price: 1499,
-    image: "/images/Velvety vanille 1.jpeg",
+    image: "/images/optimized/Velvety vanille 1.webp",
     galleryImages: [
-      "/images/Velvety vanille ingredients.jpeg",
-      "/images/Velvety vanille box.jpeg"
+      "/images/optimized/Velvety vanille ingredients.webp",
+      "/images/optimized/Velvety vanille box.webp"
     ],
     stockStatus: "IN_STOCK",
     tagline: "",
@@ -224,10 +224,10 @@ export const bestSellerProducts: PerfumeProduct[] = [
     storyTitle: "Blush Scent",
     subtitle: "THE STANDARD COLLECTION",
     price: 1299,
-    image: "/images/Blush bomb 1.jpeg",
+    image: "/images/optimized/Blush bomb 1.webp",
     galleryImages: [
-      "/images/Blush bomb main.jpeg",
-      "/images/Blush bomb Ingredients.jpeg"
+      "/images/optimized/Blush bomb main.webp",
+      "/images/optimized/Blush Bomb Ingredients.webp"
     ],
     stockStatus: "IN_STOCK",
     tagline: "",

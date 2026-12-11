@@ -22,11 +22,11 @@ const desktopHotspots = [
 
 const mobileHotspots = [
   { slug: "blush-bomb", left: "50%", top: "15.5%" },
-  { slug: "heritage-noir", left: "37.5%", top: "36%" },
-  { slug: "dahab", left: "62.5%", top: "36%" },
-  { slug: "velvety-vanille", left: "25.5%", top: "59%" },
+  { slug: "heritage-noir", left: "38.7%", top: "36%" },
+  { slug: "dahab", left: "61.2%", top: "36%" },
+  { slug: "velvety-vanille", left: "28%", top: "59%" },
   { slug: "essence-elixir", left: "50%", top: "59%" },
-  { slug: "urban-legend", left: "74.5%", top: "59%" },
+  { slug: "urban-legend", left: "72%", top: "59%" },
 ];
 
 const fixedBannerHotspots = [
