@@ -27,6 +27,8 @@
     "next-auth": "^4.24.15",
     "nodemailer": "^7.0.13",
     "pg": "^8.23.1",
+    "postal-code-checker": "^2.4.0",
+    "postalcode-global": "^3.0.0",
     "prisma": "^7.10.1",
     "razorpay": "^2.9.8",
     "react": "19.3.0",

@@ -52,6 +52,15 @@ const GCC_COUNTRY_CODES = new Set([
   "YE", // Yemen
 ]);
 
+// Local Kuwait postal-code fallback for postal codes not covered by the
+// external lookup provider. Extend this map with verified Ministry data.
+const KUWAIT_POSTAL_LOCATIONS: Record<
+  string,
+  { city: string; state: string }
+> = {
+  "20001": { city: "Salmiya", state: "Hawalli" },
+};
+
 function getCountryDisplayName(
   countryCode: string,
   englishName: string
@@ -261,48 +270,66 @@ export default function CompleteProfileForm({
       : [];
 
   async function handlePostalCodeChange(value: string) {
-    const nextPostalCode = value.replace(/\\D/g, "").slice(0, 6);
+    const nextPostalCode = value.trim().toUpperCase();
     const requestId = ++pinLookupSequence.current;
+    const selectedCountryCode = selectedCountry?.isoCode;
 
-    setPostalCode(nextPostalCode);
     setPinLookupError("");
 
-    if (nextPostalCode.length !== 6) {
-      setCity("");
-      setState("");
+    if (!selectedCountryCode || nextPostalCode.length < 3) {
       setPinLookupLoading(false);
       return;
     }
 
-    setCity("");
-    setState("");
+    // Kuwait is not reliably covered by the external postal lookup provider.
+    // Resolve verified local entries first and leave unknown codes editable.
+    if (selectedCountryCode === "KW") {
+      const kuwaitLocation = KUWAIT_POSTAL_LOCATIONS[nextPostalCode];
+
+      if (kuwaitLocation) {
+        setState(kuwaitLocation.state);
+        setCity(kuwaitLocation.city);
+        setPinLookupError("");
+      } else {
+        setPinLookupError(
+          "Kuwait postal code not found in the local lookup data. Please select your state and city manually."
+        );
+      }
+
+      setPinLookupLoading(false);
+      return;
+    }
+
     setPinLookupLoading(true);
 
     try {
-      const response = await fetch(`/api/postal-code/${nextPostalCode}`, {
-        method: "GET",
-        cache: "no-store",
-      });
+      const response = await fetch(
+        `/api/postal-code/${encodeURIComponent(nextPostalCode)}?country=${selectedCountryCode}`,
+        {
+          method: "GET",
+          cache: "no-store",
+        },
+      );
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || "Unable to find this PIN code.");
+        throw new Error(
+          result.error || "Unable to find this postal code.",
+        );
       }
 
-      // Ignore stale responses if the PIN code has changed.
       if (pinLookupSequence.current !== requestId) return;
 
       setCity(result.city);
       setState(result.state);
-      setCountry(result.country || "India");
     } catch (error) {
       if (pinLookupSequence.current !== requestId) return;
 
       setPinLookupError(
         error instanceof Error
           ? error.message
-          : "Unable to look up this PIN code. Please try again."
+          : "Unable to look up this postal code.",
       );
     } finally {
       if (pinLookupSequence.current === requestId) {
@@ -1028,13 +1055,30 @@ export default function CompleteProfileForm({
             <input
               id="postalCode"
               type="text"
-              inputMode="numeric"
+              inputMode="text"
               value={postalCode}
-              onChange={(event) => handlePostalCodeChange(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value
+                  .toUpperCase()
+                  .replace(/\s+/g, " ")
+                  .slice(0, 16);
+
+                pinLookupSequence.current += 1;
+                setPostalCode(value);
+                setCity("");
+                setState("");
+                setPinLookupError("");
+                setPinLookupLoading(false);
+              }}
+              onBlur={() => {
+                if (postalCode.trim()) {
+                  void handlePostalCodeChange(postalCode);
+                }
+              }}
               className={inputClass}
               autoComplete="postal-code"
-              maxLength={6}
-              placeholder="Enter 6-digit PIN code"
+              maxLength={16}
+              placeholder="Enter postal code"
               required
             />
 
@@ -1051,7 +1095,7 @@ export default function CompleteProfileForm({
 
               {!pinLookupLoading &&
                 !pinLookupError &&
-                postalCode.length === 6 &&
+                postalCode.trim().length >= 3 &&
                 city &&
                 state && (
                   <p className="text-[#567c61]">
@@ -1085,9 +1129,10 @@ export default function CompleteProfileForm({
               )}
 
               {stateOptions.map((item) => {
-                const arabicName = selectedCountry
-                  ? getArabicDivisionName(selectedCountry.isoCode, item.name)
-                  : "";
+                const arabicName =
+                  selectedCountry && selectedCountry.isoCode !== "IN"
+                    ? getArabicDivisionName(selectedCountry.isoCode, item.name)
+                    : "";
                 return (
                   <option key={item.isoCode} value={item.name}>
                     {item.name}{arabicName ? ` — ${arabicName}` : ""}
@@ -1110,27 +1155,35 @@ export default function CompleteProfileForm({
               className={inputClass}
               autoComplete="address-level2"
               required
-              disabled={!selectedState}
+              disabled={!state}
             >
               <option value="">
-                {selectedState
-                  ? `Select city in ${selectedState.name}`
+                {state
+                  ? `Select city in ${state}`
                   : "Select state first"}
               </option>
 
+              {city &&
+                !cityOptions.some((item) => item.name === city) && (
+                  <option value={city}>{city}</option>
+                )}
+
               {cityOptions.map((item, index) => {
-                const arabicName = selectedCountry
-                  ? getArabicCityName(selectedCountry.isoCode, item.name)
-                  : "";
+                const arabicName =
+                  selectedCountry && selectedCountry.isoCode !== "IN"
+                    ? getArabicCityName(selectedCountry.isoCode, item.name)
+                    : "";
+
                 return (
                   <option key={`${item.name}-${index}`} value={item.name}>
-                    {item.name}{arabicName ? ` — ${arabicName}` : ""}
+                    {item.name}
+                    {arabicName ? ` — ${arabicName}` : ""}
                   </option>
                 );
               })}
             </select>
 
-            {selectedState && cityOptions.length === 0 && (
+            {state && cityOptions.length === 0 && (
               <p className="mt-2 text-xs text-[#99938a]">
                 No cities are available for this state in the location database.
               </p>
