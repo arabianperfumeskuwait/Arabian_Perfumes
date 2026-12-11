@@ -10,7 +10,7 @@ export const bakhoorProducts: PerfumeProduct[] = [
     price: 899,
     image: "/images/Bakhoor 1.jpeg",
     galleryImages: [
-      "/images/Bakhoor.jpeg"
+      "/images/optimized/Bakhoor.webp"
     ],
     stockStatus: "IN_STOCK",
     tagline: "",

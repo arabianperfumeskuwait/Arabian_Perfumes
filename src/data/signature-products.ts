@@ -9,7 +9,7 @@ export const signatureProducts: PerfumeProduct[] = [
     storyTitle: "The Royal Scent",
     subtitle: "THE SIGNATURE COLLECTION",
     price: 1799,
-    image: "/images/Addiction 1.png",
+    image: "/images/optimized/Addiction 1.webp",
     galleryImages: [
     ],
     stockStatus: "IN_STOCK",
@@ -38,7 +38,7 @@ export const signatureProducts: PerfumeProduct[] = [
     storyTitle: "The Amber Scent",
     subtitle: "THE SIGNATURE COLLECTION",
     price: 1799,
-    image: "/images/Oud Absolute 1.png",
+    image: "/images/optimized/Oud Absolute 1.webp",
     galleryImages: [
     ],
     stockStatus: "IN_STOCK",
@@ -67,7 +67,7 @@ export const signatureProducts: PerfumeProduct[] = [
     storyTitle: "The Midnight Scent",
     subtitle: "THE SIGNATURE COLLECTION",
     price: 1799,
-    image: "/images/Seduction 1.png",
+    image: "/images/optimized/Seduction 1.webp",
     galleryImages: [
     ],
     stockStatus: "IN_STOCK",

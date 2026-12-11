@@ -81,7 +81,7 @@ export default function BestSellerPanel({
           {/* Banner with hotspots */}
           <div className="relative w-full overflow-hidden bg-[#eee2ca]">
             <img
-              src="/images/standard-fragrances-banner.jpeg"
+              src="/images/optimized/standard-fragrances-banner.webp"
               alt="Arabian Perfumes Standard Fragrances"
               className="h-44 w-full object-cover sm:h-64"
             />
@@ -136,7 +136,7 @@ export default function BestSellerPanel({
             >
               <div className="relative w-full overflow-hidden bg-[#eee2ca]">
                 <img
-                  src="/images/standard-fragrances-banner.jpeg"
+                  src="/images/optimized/standard-fragrances-banner.webp"
                   alt="Arabian Perfumes Standard Fragrances"
                   className="block h-64 w-full border-0 object-cover sm:h-80"
                 />

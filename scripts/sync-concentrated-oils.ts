@@ -43,7 +43,7 @@ const products = [
     storyTitle: "OUD ALI QADAR",
     subtitle: "THE STANDARD COLLECTION",
     price: 1099,
-    image: "/images/Oud ali qadar 1.jpeg",
+    image: "/images/optimized/Oud ali qadar 1.webp",
     gallery: [
       "/images/Oud ali qadar main.jpeg",
       "/images/Oud ali qadar box.jpeg",
@@ -79,7 +79,7 @@ const products = [
     storyTitle: "PURE MUSK",
     subtitle: "THE STANDARD COLLECTION",
     price: 1049,
-    image: "/images/Pure musk 1.jpeg",
+    image: "/images/optimized/Pure musk 1.webp",
     gallery: [
       "/images/Pure musk main .jpeg",
       "/images/Pure musk box.jpeg",
@@ -116,7 +116,7 @@ const products = [
     storyTitle: "SILK-E-HAYAT",
     subtitle: "THE STANDARD COLLECTION",
     price: 1049,
-    image: "/images/Silk e hayat 1.jpeg",
+    image: "/images/optimized/Silk e hayat 1.webp",
     gallery: [
       "/images/Silk e hayat main.jpeg",
       "/images/Silk e hayat box.jpeg",
@@ -154,7 +154,7 @@ const products = [
     storyTitle: "OUD & ROSES",
     subtitle: "THE STANDARD COLLECTION",
     price: 899,
-    image: "/images/Oud and roses 1.jpeg",
+    image: "/images/optimized/Oud and roses 1.webp",
     gallery: [
       "/images/Oud and roses main.jpeg",
       "/images/Oud and roses text.jpeg",

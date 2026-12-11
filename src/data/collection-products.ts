@@ -264,7 +264,7 @@ export const collectionProducts: PerfumeProduct[] = [
     storyTitle: "ZAWAYA",
     price: 1299,
 
-    image: "/images/Zawaya 1.png",
+    image: "/images/optimized/Zawaya 1.webp",
     galleryImages: [],
 
     stockStatus: "IN_STOCK",

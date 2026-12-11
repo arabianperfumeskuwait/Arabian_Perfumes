@@ -90,9 +90,9 @@ export const products: PerfumeProduct[] = [
     price: 1399,
     image: "/images/Dahab 1.jpeg",
     galleryImages: [
-      "/images/Dahab main .png",
-      "/images/Dahab ingredients .png",
-      "/images/Dahab box.png"
+      "/images/optimized/Dahab main .webp",
+      "/images/optimized/Dahab ingredients .webp",
+      "/images/optimized/Dahab box.webp"
     ],
     stockStatus: "IN_STOCK",
     tagline: "",
@@ -134,9 +134,9 @@ export const products: PerfumeProduct[] = [
     price: 1499,
     image: "/images/Urban legend 1.jpeg",
     galleryImages: [
-      "/images/Urban legend main.png",
+      "/images/optimized/Urban legend main.webp",
       "/images/Urban legend ingredients.jpeg",
-      "/images/Urban legend ingredients 2.png"
+      "/images/optimized/Urban legend ingredients 2.webp"
     ],
     stockStatus: "IN_STOCK",
     tagline: "",

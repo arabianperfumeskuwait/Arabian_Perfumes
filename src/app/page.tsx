@@ -1,20 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import Header from "@/components/Header";
-import ProductCard, {
+import {
   ProductCarousel,
   type PerfumeProduct,
 } from "@/components/ProductCard";
+import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import BestSellerPanel from "@/components/BestSellerPanel";
 import { addToCart } from "@/lib/cart";
 import Footer from "@/components/Footer";
 import ProductImageGallery from "@/components/ProductImageGallery";
-import { bestSellerProducts } from "@/data/bestSellerProducts";
 import { products as standardProducts } from "@/data/products";
 import GenderShopBanner from "@/components/GenderShopBanner";
+import HeroVideo from "@/components/HeroVideo";
 
 const products: PerfumeProduct[] = [
   {
@@ -62,7 +63,7 @@ const products: PerfumeProduct[] = [
     volume: "50ml",
     storyTitle: "The Story of Dahab",
     galleryImages: [
-      "/images/Dahab main .png",
+      "/images/optimized/Dahab main .webp",
     ],
     fragranceDetails: [
       { label: "Top Notes", value: "Sandalwood, Cedar, Amber" },
@@ -98,12 +99,12 @@ const signatureProducts: PerfumeProduct[] = [
     name: "Addiction",
     subtitle: "THE SIGNATURE COLLECTION",
     price: 1799,
-    image: "/images/Addiction 1.png",
+    image: "/images/optimized/Addiction 1.webp",
     stockStatus: "IN_STOCK",
     volume: "50ml",
     storyTitle: "The Story of Addiction",
     galleryImages: [
-      "/images/Addiction 1.png",
+      "/images/optimized/Addiction 1.webp",
       "/images/Addiction 2.png",
     ],
     fragranceDetails: [
@@ -118,12 +119,12 @@ const signatureProducts: PerfumeProduct[] = [
     name: "Oud Absolute",
     subtitle: "THE SIGNATURE COLLECTION",
     price: 1799,
-    image: "/images/Oud Absolute 1.png",
+    image: "/images/optimized/Oud Absolute 1.webp",
     stockStatus: "IN_STOCK",
     volume: "50ml",
     storyTitle: "The Story of Oud Absolute",
     galleryImages: [
-      "/images/Oud Absolute 1.png",
+      "/images/optimized/Oud Absolute 1.webp",
       "/images/Oud Absolute 2.png",
     ],
     fragranceDetails: [
@@ -138,12 +139,12 @@ const signatureProducts: PerfumeProduct[] = [
     name: "Seduction",
     subtitle: "THE SIGNATURE COLLECTION",
     price: 1799,
-    image: "/images/Seduction 1.png",
+    image: "/images/optimized/Seduction 1.webp",
     stockStatus: "IN_STOCK",
     volume: "50ml",
     storyTitle: "The Story of Seduction",
     galleryImages: [
-      "/images/Seduction 1.png",
+      "/images/optimized/Seduction 1.webp",
     ],
     fragranceDetails: [
       { label: "Top Notes", value: "Black Pepper, Bergamot, Cinnamon" },
@@ -180,7 +181,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
     name: "Oud Ali Qadar",
     subtitle: "THE STANDARD COLLECTION",
     price: 799,
-    image: "/images/Oud ali qadar 1.jpeg",
+    image: "/images/optimized/Oud ali qadar 1.webp",
     stockStatus: "IN_STOCK",
     volume: "6ml",
     storyTitle: "The Essence of Oud ali qadar",
@@ -199,7 +200,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
     name: "Pure Musk",
     subtitle: "THE STANDARD COLLECTION",
     price: 999,
-    image: "/images/Pure musk 1.jpeg",
+    image: "/images/optimized/Pure musk 1.webp",
     stockStatus: "IN_STOCK",
     volume: "6ml",
     storyTitle: "The Essence of Arabian Royalty",
@@ -218,7 +219,7 @@ const concentratedOilProducts: PerfumeProduct[] = [
     name: "Silk E Hayat",
     subtitle: "THE STANDARD COLLECTION",
     price: 799,
-    image: "/images/Silk e hayat 1.jpeg",
+    image: "/images/optimized/Silk e hayat 1.webp",
     stockStatus: "IN_STOCK",
     volume: "6ml",
     storyTitle: "The Essence of Royal Amber",
@@ -234,16 +235,12 @@ const concentratedOilProducts: PerfumeProduct[] = [
 ];
 
 export default function Home() {
-  const [bagCount, setBagCount] = useState(0);
-  const [addedProduct, setAddedProduct] = useState("");
+  const [bagCount] = useState(0);
+  const [addedProduct] = useState("");
   const [featuredSize, setFeaturedSize] = useState("");
   const [featuredQuantity, setFeaturedQuantity] = useState(1);
   const [descriptionOpen, setDescriptionOpen] = useState(false);
   const [featuredAdded, setFeaturedAdded] = useState(false);
-  const [selectedHotspotProduct, setSelectedHotspotProduct] =
-    useState<PerfumeProduct | null>(null);
-  const [hotspotSelectedSize, setHotspotSelectedSize] = useState("");
-  const [isBestSellerOpen, setIsBestSellerOpen] = useState(false);
 
   const isAvailable = products[0].stockStatus === "IN_STOCK";
 
@@ -254,23 +251,9 @@ export default function Home() {
       {/* HERO CAMPAIGN */}
       <section className="relative min-h-[82vh] overflow-hidden bg-[#191612] text-white lg:min-h-[calc(100vh-110px)]">
 
-        {/* Background Image */}
-        <div className="absolute inset-x-0 top-0 h-[82vh] overflow-hidden lg:inset-0 lg:h-full pointer-events-none">
-          <video
-            className="absolute inset-0 h-full w-full object-cover object-top"
-            autoPlay
-            muted
-            loop
-            playsInline
-            controls={false}
-            disablePictureInPicture
-            disableRemotePlayback
-            preload="auto"
-            aria-hidden="true"
-            tabIndex={-1}
-          >
-            <source src="/videos/Hero.mp4" type="video/mp4" />
-          </video>
+        {/* Optimized Responsive Hero Video */}
+        <div className="absolute inset-x-0 top-0 h-[82vh] overflow-hidden pointer-events-none lg:inset-0 lg:h-full">
+          <HeroVideo />
         </div>
 
         {/* Image Overlay */}
@@ -370,10 +353,10 @@ export default function Home() {
 
           {/* View All */}
           <div className="text-center mt-14">
-            <a href="/standard-collections" className="button-luxury">
+            <Link href="/standard-collections" className="button-luxury">
               EXPLORE ALL FRAGRANCES
               <ArrowRight size={15} />
-            </a>
+            </Link>
           </div>
 
         </div>
@@ -478,10 +461,10 @@ export default function Home() {
 
           {/* View All */}
           <div className="text-center mt-14">
-            <a href="/signature-collections" className="button-luxury">
+            <Link href="/signature-collections" className="button-luxury">
               EXPLORE ALL FRAGRANCES
               <ArrowRight size={15} />
-            </a>
+            </Link>
           </div>
 
         </div>
@@ -698,10 +681,10 @@ export default function Home() {
 
           {/* View All */}
           <div className="text-center mt-14">
-            <a href="/concentrated-oils" className="button-luxury">
+            <Link href="/concentrated-oils" className="button-luxury">
               EXPLORE ALL FRAGRANCES
               <ArrowRight size={15} />
-            </a>
+            </Link>
           </div>
 
         </div>
@@ -725,8 +708,8 @@ export default function Home() {
       )}
 
       <GenderShopBanner
-        himImage="/images/for-him-banner.jpeg"
-        herImage="/images/for-her-banner.jpeg"
+        himImage="/images/optimized/for-him-banner.webp"
+        herImage="/images/optimized/for-her-banner.webp"
         himHref="/collections/for-him"
         herHref="/collections/for-her"
       />

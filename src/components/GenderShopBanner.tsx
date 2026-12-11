@@ -13,8 +13,8 @@ interface GenderShopBannerProps {
 }
 
 export default function GenderShopBanner({
-  himImage = "/images/for-him-banner.jpeg",
-  herImage = "/images/for-her-banner.jpeg",
+  himImage = "/images/optimized/for-him-banner.webp",
+  herImage = "/images/optimized/for-her-banner.webp",
   himHref = "/collections/for-him",
   herHref = "/collections/for-her",
 }: GenderShopBannerProps) {
