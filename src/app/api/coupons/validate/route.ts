@@ -50,39 +50,74 @@ export async function POST(request: Request) {
       );
     }
 
-    // WELCOME10 can only be redeemed once per signed-in customer.
-    if (code === "WELCOME10") {
-      const user = await getCheckoutUser();
+    // Every coupon can only be redeemed once per signed-in customer.
+    const user = await getCheckoutUser();
 
-      if (!user) {
-        return NextResponse.json(
+    if (!user) {
+      return NextResponse.json(
+        { error: "Please sign in to use this coupon." },
+        { status: 401 },
+      );
+    }
+
+    const previousRedemption = await prisma.couponRedemption.findUnique({
+      where: {
+        couponId_userId: {
+          couponId: coupon.id,
+          userId: user.id,
+        },
+      },
+    });
+
+    if (
+      previousRedemption &&
+      previousRedemption.status !== "RELEASED"
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `You have already used the ${coupon.code} coupon.`,
+        },
+        { status: 400 },
+      );
+    }
+
+    // Check older orders created before coupon redemption tracking
+    // was implemented for every coupon.
+    const previousOrder = await prisma.order.findFirst({
+      where: {
+        userId: user.id,
+        discountCode: coupon.code,
+        OR: [
+          { paymentStatus: "PAID" },
           {
-            success: false,
-            message: "Please sign in to use the WELCOME10 coupon.",
-          },
-          { status: 401 },
-        );
-      }
-
-      const previousRedemption =
-        await prisma.couponRedemption.findUnique({
-          where: {
-            couponId_userId: {
-              couponId: coupon.id,
-              userId: user.id,
+            paymentMethod: "COD",
+            status: {
+              in: [
+                "CONFIRMED",
+                "PROCESSING",
+                "PACKED",
+                "SHIPPED",
+                "OUT_FOR_DELIVERY",
+                "DELIVERED",
+              ],
             },
           },
-        });
-
-      if (
-        previousRedemption &&
-        previousRedemption.status !== "RELEASED"
-      ) {
-        return NextResponse.json(
-          { error: "You have already used the WELCOME10 coupon." },
-          { status: 400 },
-        );
-      }
+        ],
+      },
+      select: {
+        id: true,
+      },
+    });
+    
+    if (previousOrder) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `You have already used the ${coupon.code} coupon.`,
+        },
+        { status: 400 },
+      );
     }
 
     const now = new Date();

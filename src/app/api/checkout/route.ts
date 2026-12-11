@@ -163,8 +163,8 @@ export async function POST(request: Request) {
     // happen in one database transaction.
     const result = await prisma.$transaction(async (tx) => {
       let discountPaise = 0;
-      let welcomeCouponId: string | null = null;
-      let welcomeRedemptionId: string | null = null;
+      let couponId: string | null = null;
+      let previousRedemptionId: string | null = null;
 
       if (normalizedCouponCode) {
         const coupon = await tx.coupon.findUnique({
@@ -177,31 +177,63 @@ export async function POST(request: Request) {
           } as const;
         }
 
-        if (normalizedCouponCode === "WELCOME10") {
-          const previousRedemption = await tx.couponRedemption.findUnique({
-            where: {
-              couponId_userId: {
-                couponId: coupon.id,
-                userId: user.id,
-              },
+        const previousRedemption = await tx.couponRedemption.findUnique({
+          where: {
+            couponId_userId: {
+              couponId: coupon.id,
+              userId: user.id,
             },
-          });
+          },
+        });
 
-          if (
-            previousRedemption &&
-            previousRedemption.status !== "RELEASED"
-          ) {
-            return {
-              error: "You have already used the WELCOME10 coupon.",
-            } as const;
-          }
-
-          if (previousRedemption) {
-            welcomeRedemptionId = previousRedemption.id;
-          }
-
-          welcomeCouponId = coupon.id;
+        if (
+          previousRedemption &&
+          previousRedemption.status !== "RELEASED"
+        ) {
+          return {
+            error: `You have already used the ${coupon.code} coupon.`,
+          } as const;
         }
+
+        // Also check historical orders created before redemption
+        // tracking was implemented for every coupon.
+        const previousOrder = await tx.order.findFirst({
+          where: {
+            userId: user.id,
+            discountCode: coupon.code,
+            OR: [
+              { paymentStatus: "PAID" },
+              {
+                paymentMethod: "COD",
+                status: {
+                  in: [
+                    "CONFIRMED",
+                    "PROCESSING",
+                    "PACKED",
+                    "SHIPPED",
+                    "OUT_FOR_DELIVERY",
+                    "DELIVERED",
+                  ],
+                },
+              },
+            ],
+          },
+          select: {
+            id: true,
+          },
+        });
+
+        if (previousOrder) {
+          return {
+            error: `You have already used the ${coupon.code} coupon.`,
+          } as const;
+        }
+
+        if (previousRedemption) {
+          previousRedemptionId = previousRedemption.id;
+        }
+        
+        couponId = coupon.id;
 
         if (!coupon.isActive) {
           return {
@@ -386,24 +418,24 @@ export async function POST(request: Request) {
         },
       });
 
-      if (welcomeCouponId) {
+      if (couponId) {
         const redemptionData = {
           orderId: order.id,
           status: paymentMethod === "COD" ? "REDEEMED" : "RESERVED",
           redeemedAt: paymentMethod === "COD" ? new Date() : null,
         };
 
-        if (welcomeRedemptionId) {
+        if (previousRedemptionId) {
           await tx.couponRedemption.update({
             where: {
-              id: welcomeRedemptionId,
+              id: previousRedemptionId,
             },
             data: redemptionData,
           });
         } else {
           await tx.couponRedemption.create({
             data: {
-              couponId: welcomeCouponId,
+              couponId,
               userId: user.id,
               ...redemptionData,
             },
