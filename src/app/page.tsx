@@ -340,9 +340,7 @@ export default function Home() {
 
             <p className="text-sm text-[#77736b] max-w-lg mx-auto leading-7">
               A collection of exceptional fragrances. Each fragrance tells a story
-              through its ingredients, its character and
-              <br />
-              its long lasting impression.
+              through its ingredients, its character and its long lasting impression.
             </p>
           </div>
 
