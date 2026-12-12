@@ -33,9 +33,9 @@ const fixedBannerHotspots = [
   { slug: "blush-bomb", left: "50.20%", top: "11.5%" },
   { slug: "heritage-noir", left: "40.25%", top: "33.50%" },
   { slug: "dahab", left: "59.8%", top: "33.55%" },
-  { slug: "velvety-vanille", left: "30.70%", top: "60.97%" },
-  { slug: "essence-elixir", left: "50.0%", top: "60.06%" },
-  { slug: "urban-legend", left: "69.40%", top: "60.98%" },
+  { slug: "velvety-vanille", left: "30.70%", top: "58.97%" },
+  { slug: "essence-elixir", left: "50.0%", top: "58.06%" },
+  { slug: "urban-legend", left: "69.40%", top: "58.98%" },
 ];
 
 export default function BestSellerPanel({
