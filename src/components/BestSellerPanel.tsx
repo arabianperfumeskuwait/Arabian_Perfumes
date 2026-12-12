@@ -22,7 +22,7 @@ const desktopHotspots = [
 
 const mobileHotspots = [
   { slug: "blush-bomb", left: "50%", top: "15.5%" },
-  { slug: "heritage-noir", left: "38.7%", top: "36%" },
+  { slug: "heritage-noir", left: "30.7%", top: "36%" },
   { slug: "dahab", left: "61.3%", top: "36%" },
   { slug: "velvety-vanille", left: "28%", top: "59%" },
   { slug: "essence-elixir", left: "50%", top: "59%" },
@@ -33,9 +33,9 @@ const fixedBannerHotspots = [
   { slug: "blush-bomb", left: "50.20%", top: "11.5%" },
   { slug: "heritage-noir", left: "40.25%", top: "33.50%" },
   { slug: "dahab", left: "59.8%", top: "33.55%" },
-  { slug: "velvety-vanille", left: "30.70%", top: "56%" },
-  { slug: "essence-elixir", left: "50.0%", top: "56%" },
-  { slug: "urban-legend", left: "69.40%", top: "56%" },
+  { slug: "velvety-vanille", left: "30.70%", top: "57%" },
+  { slug: "essence-elixir", left: "50.0%", top: "57%" },
+  { slug: "urban-legend", left: "69.40%", top: "57%" },
 ];
 
 export default function BestSellerPanel({
