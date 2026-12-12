@@ -23,19 +23,19 @@ const desktopHotspots = [
 const mobileHotspots = [
   { slug: "blush-bomb", left: "50%", top: "15.5%" },
   { slug: "heritage-noir", left: "38.7%", top: "36%" },
-  { slug: "dahab", left: "61.2%", top: "36%" },
+  { slug: "dahab", left: "61.3%", top: "36%" },
   { slug: "velvety-vanille", left: "28%", top: "59%" },
   { slug: "essence-elixir", left: "50%", top: "59%" },
   { slug: "urban-legend", left: "72%", top: "59%" },
 ];
 
 const fixedBannerHotspots = [
-  { slug: "blush-bomb", left: "50.26%", top: "12.5%" },
-  { slug: "heritage-noir", left: "40.30%", top: "36.50%" },
-  { slug: "dahab", left: "59.82%", top: "36.55%" },
+  { slug: "blush-bomb", left: "50.20%", top: "11.5%" },
+  { slug: "heritage-noir", left: "40.25%", top: "33.50%" },
+  { slug: "dahab", left: "59.8%", top: "33.55%" },
   { slug: "velvety-vanille", left: "30.70%", top: "60.97%" },
-  { slug: "essence-elixir", left: "50.24%", top: "61.06%" },
-  { slug: "urban-legend", left: "69.66%", top: "60.98%" },
+  { slug: "essence-elixir", left: "50.0%", top: "60.06%" },
+  { slug: "urban-legend", left: "69.40%", top: "60.98%" },
 ];
 
 export default function BestSellerPanel({
@@ -96,6 +96,16 @@ export default function BestSellerPanel({
                 style={{
                   left: hotspot.left,
                   top: hotspot.top,
+                  width: "20px",
+                  height: "20px",
+                  padding: 0,
+                  border: "1px solid rgba(255,255,255,0.4)",
+                  borderRadius: "50%",
+                  backgroundColor: "#ffffff",
+                  appearance: "none",
+                  WebkitAppearance: "none",
+                  boxShadow:
+                    "0 0 0 5px rgba(255,255,255,0.2), 0 0 12px 5px rgba(0,0,0,0.25)",
                 }}
                 animate={{ scale: [1, 1.08, 1] }}
                 transition={{
@@ -153,6 +163,16 @@ export default function BestSellerPanel({
                       style={{
                         left: hotspot.left,
                         top: hotspot.top,
+                        width: "20px",
+                        height: "20px",
+                        padding: 0,
+                        border: "1px solid rgba(255,255,255,0.4)",
+                        borderRadius: "50%",
+                        backgroundColor: "#ffffff",
+                        appearance: "none",
+                        WebkitAppearance: "none",
+                        boxShadow:
+                          "0 0 0 5px rgba(255,255,255,0.2), 0 0 12px 5px rgba(0,0,0,0.25)",
                       }}
                       animate={{ scale: [1, 1.08, 1] }}
                       transition={{
@@ -177,6 +197,16 @@ export default function BestSellerPanel({
                       style={{
                         left: hotspot.left,
                         top: hotspot.top,
+                        width: "20px",
+                        height: "20px",
+                        padding: 0,
+                        border: "1px solid rgba(255,255,255,0.4)",
+                        borderRadius: "50%",
+                        backgroundColor: "#ffffff",
+                        appearance: "none",
+                        WebkitAppearance: "none",
+                        boxShadow:
+                          "0 0 0 5px rgba(255,255,255,0.2), 0 0 12px 5px rgba(0,0,0,0.25)",
                       }}
                       animate={{ scale: [1, 1.08, 1] }}
                       transition={{
