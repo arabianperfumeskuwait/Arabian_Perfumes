@@ -13,6 +13,7 @@ type ProductImageInput = {
 };
 
 type ProductVariantInput = {
+  id?: string;
   size: string;
   price: string;
   stock: string;
@@ -137,6 +138,13 @@ export default function ProductForm({
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  const derivedStockStatus = form.variants.some(
+    (variant) =>
+      variant.isActive && Number(variant.stock) > 0,
+  )
+    ? "IN_STOCK"
+    : "OUT_OF_STOCK";
 
   function updateField<K extends keyof ProductFormData>(
     field: K,
@@ -289,18 +297,64 @@ export default function ProductForm({
         return;
       }
 
-      if (
-        !["IN_STOCK", "OUT_OF_STOCK", "PRE_ORDER"].includes(
-          form.stockStatus,
-        )
-      ) {
-        setError("Select a valid stock status.");
-        return;
-      }
-
       if (!form.id) {
         setError("Product ID is missing. Unable to update product.");
         return;
+      }
+
+      if (form.variants.length === 0) {
+        setError("Add at least one product variant.");
+        return;
+      }
+
+      const seenSizes = new Set<string>();
+      const seenSkus = new Set<string>();
+
+      for (let index = 0; index < form.variants.length; index++) {
+        const variant = form.variants[index];
+        const size = variant.size.trim();
+        const variantPrice = Number(variant.price);
+        const stock = Number(variant.stock);
+
+        if (
+          !size ||
+          variant.price.trim() === "" ||
+          !Number.isFinite(variantPrice) ||
+          variantPrice < 0
+        ) {
+          setError(`Enter a valid size and price for variant ${index + 1}.`);
+          return;
+        }
+
+        if (
+          variant.stock.trim() === "" ||
+          !Number.isInteger(stock) ||
+          stock < 0
+        ) {
+          setError(`Enter a valid stock quantity for variant ${index + 1}.`);
+          return;
+        }
+
+        const normalizedSize = size.toLowerCase();
+
+        if (seenSizes.has(normalizedSize)) {
+          setError(`Duplicate variant size: ${size}.`);
+          return;
+        }
+
+        seenSizes.add(normalizedSize);
+
+        const sku = variant.sku.trim();
+        if (sku) {
+          const normalizedSku = sku.toLowerCase();
+
+          if (seenSkus.has(normalizedSku)) {
+            setError(`Duplicate variant SKU: ${sku}.`);
+            return;
+          }
+
+          seenSkus.add(normalizedSku);
+        }
       }
 
       setSaving(true);
@@ -315,7 +369,15 @@ export default function ProductForm({
             },
             body: JSON.stringify({
               price,
-              stockStatus: form.stockStatus,
+              gender: form.gender,
+              variants: form.variants.map((variant) => ({
+                ...(variant.id ? { id: variant.id } : {}),
+                size: variant.size.trim(),
+                price: Number(variant.price),
+                stock: Number(variant.stock),
+                sku: variant.sku.trim() || null,
+                isActive: variant.isActive,
+              })),
             }),
           },
         );
@@ -634,24 +696,24 @@ export default function ProductForm({
             />
           </Field>
 
-          <Field label="Stock Status">
-            <select
-              className={inputClass}
-              value={form.stockStatus}
-              onChange={(e) =>
-                updateField("stockStatus", e.target.value)
+          <Field label="Automatically Calculated Stock Status">
+            <input
+              className={`${inputClass} cursor-not-allowed`}
+              value={
+                derivedStockStatus === "IN_STOCK"
+                  ? "In Stock"
+                  : "Out of Stock"
               }
-            >
-              <option value="IN_STOCK">In Stock</option>
-              <option value="OUT_OF_STOCK">Out of Stock</option>
-              <option value="PRE_ORDER">Pre Order</option>
-            </select>
+              readOnly
+            />
           </Field>
         </div>
 
         {mode === "edit" && (
           <p className="text-[10px] leading-5 text-[#9a8259]">
-            Only gender, base price and stock status can be modified.
+            You can update the base price and individual variant sizes,
+            prices, stock quantities and SKUs. Product stock status is
+            calculated automatically from active variants.
           </p>
         )}
       </FormSection>
@@ -723,6 +785,7 @@ export default function ProductForm({
           + Add Image
         </button>
       </FormSection>
+      </fieldset>
 
       <FormSection title="05 / Product Variants">
         <p className="text-xs text-[#77736c]">
@@ -731,7 +794,7 @@ export default function ProductForm({
 
         {form.variants.map((variant, index) => (
           <div
-            key={index}
+            key={variant.id ?? `new-${index}`}
             className="grid gap-4 border border-[#e4ded3] bg-[#faf9f6] p-4 md:grid-cols-2"
           >
             <Field label="Size">
@@ -810,6 +873,10 @@ export default function ProductForm({
         </button>
       </FormSection>
 
+      <fieldset
+        disabled={mode === "edit"}
+        className="space-y-8 disabled:cursor-not-allowed"
+      >
       <FormSection title="06 / Fragrance Notes">
         {(["TOP", "MIDDLE", "BASE"] as const).map((type) => (
           <div key={type} className="space-y-3">

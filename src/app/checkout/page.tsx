@@ -122,6 +122,7 @@ type Address = {
   addressLine1: string;
   addressLine2: string | null;
   landmark: string | null;
+  area: string | null;
   city: string;
   state: string;
   postalCode: string;
@@ -168,6 +169,7 @@ const initialAddress = {
   addressLine1: "",
   addressLine2: "",
   landmark: "",
+  area: "",
   city: "",
   state: "",
   postalCode: "",
@@ -245,6 +247,8 @@ export default function CheckoutPage() {
 
   const idempotencyKey = useRef<string>("");
   const pinLookupSequence = useRef(0);
+  const pinLookupTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [areaOptions, setAreaOptions] = useState<string[]>([]);
 
   const subtotal = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -311,6 +315,7 @@ export default function CheckoutPage() {
 
           return {
             ...current,
+            area: "",
             city: kuwaitLocation.city,
             state: kuwaitLocation.state,
           };
@@ -344,11 +349,21 @@ export default function CheckoutPage() {
 
       if (pinLookupSequence.current !== requestId) return;
 
+      const areas = Array.isArray(data.areas)
+        ? data.areas.filter(
+            (item: unknown): item is string =>
+              typeof item === "string" && item.trim().length > 0,
+          )
+        : [];
+
+      setAreaOptions(areas);
+
       setAddressForm((current) => {
         if (current.postalCode !== postalCode) return current;
 
         return {
           ...current,
+          area: "",
           city: data.city,
           state: data.state,
         };
@@ -783,6 +798,7 @@ export default function CheckoutPage() {
                           {address.addressLine2 &&
                             `, ${address.addressLine2}`}
                           {address.landmark && `, ${address.landmark}`}
+                          {address.area && `, ${address.area}`}
                           <br />
                           {address.city}, {address.state} - {address.postalCode}
                           <br />
@@ -823,10 +839,11 @@ export default function CheckoutPage() {
                           ["addressLine1", "Address Line 1"],
                           ["addressLine2", "Address Line 2 (Optional)"],
                           ["landmark", "Landmark (Optional)"],
+                          ["country", "Country"],
                           ["postalCode", "Postal Code"],
                           ["state", "State"],
                           ["city", "City"],
-                          ["country", "Country"],
+                          ["area", "Area / Locality"],
                         ] as const
                       ).map(([field, label]) => (
                         <label
@@ -834,7 +851,8 @@ export default function CheckoutPage() {
                           className={`block ${
                             field === "addressLine1" ||
                             field === "addressLine2" ||
-                            field === "landmark"
+                            field === "landmark" ||
+                            field === "area"
                               ? "sm:col-span-2"
                               : ""
                           }`}
@@ -851,12 +869,14 @@ export default function CheckoutPage() {
                                   country: event.target.value,
                                   state: "",
                                   city: "",
+                                  area: "",
                                   postalCode: "",
                                 }));
+                                setAreaOptions([]);
                                 setPinLookupError("");
                                 setPinLookupLoading(false);
                               }}
-                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
+                              className="h-[50px] w-full rounded-lg border border-[#ded9d0] bg-white px-4 text-sm text-[#171614] outline-none transition-colors duration-200 placeholder:text-[#aaa49a] hover:border-[#c9c0b2] focus:border-[#b59a69] focus:ring-1 focus:ring-[#b59a69]/20 disabled:cursor-not-allowed disabled:bg-[#f7f5f0] disabled:opacity-70"
                               autoComplete="country-name"
                               required
                             >
@@ -872,14 +892,16 @@ export default function CheckoutPage() {
                           ) : field === "state" ? (
                             <select
                               value={addressForm.state}
-                              onChange={(event) =>
+                              onChange={(event) => {
                                 setAddressForm((current) => ({
                                   ...current,
                                   state: event.target.value,
                                   city: "",
-                                }))
-                              }
-                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
+                                  area: "",
+                                }));
+                                setAreaOptions([]);
+                              }}
+                              className="h-[50px] w-full rounded-xl border border-[#ded9d0] bg-[#f7f5f0] px-4 text-sm text-[#171614] outline-none transition-colors duration-200 placeholder:text-[#aaa49a] hover:border-[#c9c0b2] focus:border-[#b59a69] focus:ring-1 focus:ring-[#b59a69]/20 disabled:cursor-not-allowed disabled:bg-[#f7f5f0] disabled:opacity-70"
                               autoComplete="address-level1"
                               required
                               disabled={!selectedCountry}
@@ -905,13 +927,15 @@ export default function CheckoutPage() {
                           ) : field === "city" ? (
                             <select
                               value={addressForm.city}
-                              onChange={(event) =>
+                              onChange={(event) => {
                                 setAddressForm((current) => ({
                                   ...current,
                                   city: event.target.value,
-                                }))
-                              }
-                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
+                                  area: "",
+                                }));
+                                setAreaOptions([]);
+                              }}
+                              className={"h-[50px] w-full rounded-lg border border-[#ded9d0] bg-white px-4 text-sm text-[#171614] outline-none transition-colors duration-200 placeholder:text-[#aaa49a] hover:border-[#c9c0b2] focus:border-[#b59a69] focus:ring-1 focus:ring-[#b59a69]/20 disabled:cursor-not-allowed disabled:bg-[#f7f5f0] disabled:opacity-70"}
                               autoComplete="address-level2"
                               required
                               disabled={!addressForm.state}
@@ -937,12 +961,46 @@ export default function CheckoutPage() {
                                 );
                               })}
                             </select>
-                          ) : (
+                            ) : field === "area" ? (
+                              <>
+                                <select
+                                  value={addressForm.area}
+                                  onChange={(event) =>
+                                    setAddressForm((current) => ({
+                                      ...current,
+                                      area: event.target.value,
+                                    }))
+                                  }
+                                  className={"h-[50px] w-full rounded-lg border border-[#ded9d0] bg-white px-4 text-sm text-[#171614] outline-none transition-colors duration-200 placeholder:text-[#aaa49a] hover:border-[#c9c0b2] focus:border-[#b59a69] focus:ring-1 focus:ring-[#b59a69]/20 disabled:cursor-not-allowed disabled:bg-[#f7f5f0] disabled:opacity-70"}
+                                  autoComplete="address-level3"
+                                  disabled={areaOptions.length === 0}
+                                >
+                                  <option value="">
+                                    {areaOptions.length > 0
+                                      ? "Select area / locality"
+                                      : "No locality list available"}
+                                  </option>
+
+                                  {areaOptions.map((item) => (
+                                    <option key={item} value={item}>
+                                      {item}
+                                    </option>
+                                  ))}
+                                </select>
+
+                                {areaOptions.length === 0 && (
+                                  <p className="mt-2 text-xs text-[#77736b]">
+                                    Enter your locality in Address Line 2 if it is not available in the list.
+                                  </p>
+                                )}
+                              </>
+                            ) : (
                             <input
                               required={
                                 ![
                                   "addressLine2",
                                   "landmark",
+                                  "area",
                                 ].includes(field)
                               }
                               value={addressForm[field]}
@@ -957,15 +1015,27 @@ export default function CheckoutPage() {
 
                                   pinLookupSequence.current += 1;
 
+                                  if (pinLookupTimer.current) {
+                                    clearTimeout(pinLookupTimer.current);
+                                  }
+
                                   setAddressForm((current) => ({
                                     ...current,
                                     postalCode: value,
                                     city: "",
                                     state: "",
+                                    area: "",
                                   }));
-
+                                  setAreaOptions([]);
                                   setPinLookupError("");
                                   setPinLookupLoading(false);
+
+                                  if (selectedCountry && value.replace(/\s/g, "").length >= 3) {
+                                    pinLookupTimer.current = setTimeout(() => {
+                                      void handlePostalCodeChange(value);
+                                    }, 500);
+                                  }
+
                                   return;
                                 }
 
@@ -979,7 +1049,7 @@ export default function CheckoutPage() {
                                   void handlePostalCodeChange(addressForm.postalCode);
                                 }
                               }}
-                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
+                              className="h-[50px] w-full rounded-lg border border-[#ded9d0] bg-white px-4 text-sm text-[#171614] outline-none transition-colors duration-200 placeholder:text-[#aaa49a] hover:border-[#c9c0b2] focus:border-[#b59a69] focus:ring-1 focus:ring-[#b59a69]/20 disabled:cursor-not-allowed disabled:bg-[#f7f5f0] disabled:opacity-70"
                             />
                           )}
 
@@ -1025,7 +1095,7 @@ export default function CheckoutPage() {
                               label: event.target.value as Address["label"],
                             }))
                           }
-                          className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
+                          className="h-[50px] w-full rounded-lg border border-[#ded9d0] bg-[#f7f5f0] px-4 text-sm text-[#171614] outline-none transition-colors duration-200 placeholder:text-[#aaa49a] hover:border-[#c9c0b2] focus:border-[#b59a69] focus:ring-1 focus:ring-[#b59a69]/20 disabled:cursor-not-allowed disabled:bg-[#f7f5f0] disabled:opacity-70"
                         >
                           <option>Home</option>
                           <option>Office</option>
@@ -1103,7 +1173,7 @@ export default function CheckoutPage() {
                         }
                       }}
                       disabled={submitting}
-                      className="mt-6 bg-[#171614] px-7 py-4 text-[10px] uppercase tracking-widest text-white transition-colors hover:bg-[#9a8259] disabled:opacity-50"
+                      className="mt-6 rounded-lg bg-[#171614] px-7 py-4 text-[10px] uppercase tracking-widest text-white transition-colors hover:bg-[#9a8259] disabled:opacity-50"
                     >
                       Save Address
                     </button>

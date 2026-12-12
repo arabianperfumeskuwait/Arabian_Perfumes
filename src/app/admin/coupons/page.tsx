@@ -347,7 +347,7 @@ export default function CouponsPage() {
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               <label className="text-xs uppercase tracking-wider text-[#77736c]">
-                Coupon Code *
+                Coupon Code <span className="text-red-500">*</span>
                 <input
                   required
                   minLength={3}
@@ -365,7 +365,7 @@ export default function CouponsPage() {
               </label>
 
               <label className="text-xs uppercase tracking-wider text-[#77736c]">
-                Discount Type *
+                Discount Type <span className="text-red-500">*</span>
                 <select
                   value={form.discountType}
                   onChange={(event) =>
@@ -384,7 +384,7 @@ export default function CouponsPage() {
               </label>
 
               <label className="text-xs uppercase tracking-wider text-[#77736c]">
-                Discount Value *
+                Discount Value <span className="text-red-500">*</span>
                 <input
                   required
                   type="number"

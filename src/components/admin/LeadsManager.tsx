@@ -248,7 +248,7 @@ export default function LeadsManager({ temperature }: Props) {
 
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="text-xs uppercase tracking-wider text-[#77736c]">
-                Customer Name *
+                Customer Name <span className="text-red-500">*</span>
                 <input
                   required
                   value={form.name}
@@ -261,7 +261,7 @@ export default function LeadsManager({ temperature }: Props) {
               </label>
 
               <label className="text-xs uppercase tracking-wider text-[#77736c]">
-                Phone Number *
+                Phone Number <span className="text-red-500">*</span>
                 <input
                   required
                   value={form.phone}

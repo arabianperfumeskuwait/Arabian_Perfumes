@@ -244,7 +244,9 @@ export default function CompleteProfileForm({
   const [pinLookupLoading, setPinLookupLoading] = useState(false);
   const [pinLookupError, setPinLookupError] = useState("");
   const pinLookupSequence = useRef(0);
-
+  const pinLookupTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [area, setArea] = useState("");
+  const [areaOptions, setAreaOptions] = useState<string[]>([]);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [status, setStatus] = useState("");
@@ -287,6 +289,7 @@ export default function CompleteProfileForm({
       const kuwaitLocation = KUWAIT_POSTAL_LOCATIONS[nextPostalCode];
 
       if (kuwaitLocation) {
+        setArea("");
         setState(kuwaitLocation.state);
         setCity(kuwaitLocation.city);
         setPinLookupError("");
@@ -321,6 +324,15 @@ export default function CompleteProfileForm({
 
       if (pinLookupSequence.current !== requestId) return;
 
+      const areas = Array.isArray(result.areas)
+        ? result.areas.filter(
+            (item: unknown): item is string =>
+              typeof item === "string" && item.trim().length > 0,
+          )
+        : [];
+
+      setAreaOptions(areas);
+      setArea("");
       setCity(result.city);
       setState(result.state);
     } catch (error) {
@@ -641,6 +653,7 @@ export default function CompleteProfileForm({
           addressLine1,
           addressLine2,
           landmark,
+          area,
           country,
           state,
           city,
@@ -707,7 +720,7 @@ export default function CompleteProfileForm({
         </p>
 
         <p className="mt-5 text-[11px] text-[#99938a]">
-          Fields marked with * are required.
+          Fields marked with <span className="text-red-500">*</span> are required.
         </p>
       </div>
 
@@ -729,7 +742,7 @@ export default function CompleteProfileForm({
           {/* TITLE */}
           <div>
             <label htmlFor="title" className={labelClass}>
-              Title *
+              Title <span className="text-red-500">*</span>
             </label>
 
             <select
@@ -751,7 +764,7 @@ export default function CompleteProfileForm({
           {/* EMAIL */}
           <div>
             <label htmlFor="email" className={labelClass}>
-              Email Address *
+              Email Address <span className="text-red-500">*</span>
             </label>
 
             <input
@@ -770,7 +783,7 @@ export default function CompleteProfileForm({
           {/* FIRST NAME */}
           <div>
             <label htmlFor="firstName" className={labelClass}>
-              First Name *
+              First Name <span className="text-red-500">*</span>
             </label>
 
             <input
@@ -788,7 +801,7 @@ export default function CompleteProfileForm({
           {/* LAST NAME */}
           <div>
             <label htmlFor="lastName" className={labelClass}>
-              Last Name *
+              Last Name <span className="text-red-500">*</span>
             </label>
 
             <input
@@ -807,7 +820,7 @@ export default function CompleteProfileForm({
           <div className="sm:col-span-2">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="phone" className={`${labelClass} mb-0`}>
-                Phone Number *
+                Phone Number <span className="text-red-500">*</span>
               </label>
 
               {phoneVerified && (
@@ -869,7 +882,7 @@ export default function CompleteProfileForm({
                 type="button"
                 onClick={handleSendOtp}
                 disabled={otpLoading || verifyLoading}
-                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-[#b59a69] px-6 text-[11px] font-medium uppercase tracking-[0.15em] text-[#92784d] transition-colors duration-200 hover:bg-[#b59a69] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-[#b59a69] px-6 text-[11px] font-medium uppercase tracking-[0.15em] text-[#92784d] transition-colors duration-200 hover:bg-[#b59a69] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {otpLoading
                   ? "Sending OTP..."
@@ -890,7 +903,7 @@ export default function CompleteProfileForm({
                 </p>
 
                 <label htmlFor="otp" className={labelClass}>
-                  Enter 6-Digit OTP *
+                  Enter 6-Digit OTP <span className="text-red-500">*</span>
                 </label>
 
                 <div className="flex flex-col gap-3 sm:flex-row">
@@ -967,7 +980,7 @@ export default function CompleteProfileForm({
           {/* ADDRESS LINE 1 */}
           <div className="sm:col-span-2">
             <label htmlFor="addressLine1" className={labelClass}>
-              Address Line 1 *
+              Address Line 1 <span className="text-red-500">*</span>
             </label>
 
             <input
@@ -1002,7 +1015,7 @@ export default function CompleteProfileForm({
           {/* LANDMARK */}
           <div className="sm:col-span-2">
             <label htmlFor="landmark" className={labelClass}>
-              Landmark *
+              Landmark <span className="text-red-500">*</span>
             </label>
 
             <input
@@ -1019,7 +1032,7 @@ export default function CompleteProfileForm({
           {/* COUNTRY */}
           <div>
             <label htmlFor="country" className={labelClass}>
-              Country *
+              Country <span className="text-red-500">*</span>
             </label>
 
             <select
@@ -1027,6 +1040,8 @@ export default function CompleteProfileForm({
               value={country}
               onChange={(event) => {
                 setCountry(event.target.value);
+                setArea("");
+                setAreaOptions([]);
                 setState("");
                 setCity("");
                 setPostalCode("");
@@ -1049,7 +1064,7 @@ export default function CompleteProfileForm({
           {/* POSTAL CODE */}
           <div>
             <label htmlFor="postalCode" className={labelClass}>
-              Postal Code *
+              Postal Code <span className="text-red-500">*</span>
             </label>
 
             <input
@@ -1064,11 +1079,24 @@ export default function CompleteProfileForm({
                   .slice(0, 16);
 
                 pinLookupSequence.current += 1;
+
+                if (pinLookupTimer.current) {
+                  clearTimeout(pinLookupTimer.current);
+                }
+
                 setPostalCode(value);
+                setArea("");
+                setAreaOptions([]);
                 setCity("");
                 setState("");
                 setPinLookupError("");
                 setPinLookupLoading(false);
+
+                if (selectedCountry && value.replace(/\s/g, "").length >= 3) {
+                  pinLookupTimer.current = setTimeout(() => {
+                    void handlePostalCodeChange(value);
+                  }, 500);
+                }
               }}
               onBlur={() => {
                 if (postalCode.trim()) {
@@ -1108,7 +1136,7 @@ export default function CompleteProfileForm({
           {/* STATE */}
           <div>
             <label htmlFor="state" className={labelClass}>
-              State / Province *
+              State / Province <span className="text-red-500">*</span>
             </label>
 
             <select
@@ -1117,6 +1145,8 @@ export default function CompleteProfileForm({
               onChange={(event) => {
                 setState(event.target.value);
                 setCity("");
+                setArea("");
+                setAreaOptions([]);
               }}
               className={inputClass}
               autoComplete="address-level1"
@@ -1145,13 +1175,17 @@ export default function CompleteProfileForm({
           {/* CITY */}
           <div>
             <label htmlFor="city" className={labelClass}>
-              City *
+              City <span className="text-red-500">*</span>
             </label>
 
             <select
               id="city"
               value={city}
-              onChange={(event) => setCity(event.target.value)}
+              onChange={(event) => {
+                setCity(event.target.value);
+                setArea("");
+                setAreaOptions([]);
+              }}
               className={inputClass}
               autoComplete="address-level2"
               required
@@ -1186,6 +1220,41 @@ export default function CompleteProfileForm({
             {state && cityOptions.length === 0 && (
               <p className="mt-2 text-xs text-[#99938a]">
                 No cities are available for this state in the location database.
+              </p>
+            )}
+          </div>
+
+          {/* AREA / LOCALITY */}
+          <div>
+            <label htmlFor="area" className={labelClass}>
+              Area / Locality <span className="text-red-500">*</span>
+            </label>
+
+            <select
+              id="area"
+              value={area}
+              onChange={(event) => setArea(event.target.value)}
+              className={inputClass}
+              autoComplete="address-level3"
+              required
+              disabled={areaOptions.length === 0}
+            >
+              <option value="">
+                {areaOptions.length > 0
+                  ? "Select area / locality"
+                  : "No locality list available"}
+              </option>
+
+              {areaOptions.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+
+            {areaOptions.length === 0 && (
+              <p className="mt-2 text-xs text-[#99938a]">
+                If your locality is not listed, enter it in Address Line 2.
               </p>
             )}
           </div>
@@ -1245,7 +1314,7 @@ export default function CompleteProfileForm({
               >
                 ARABIAN PERFUMES Privacy Policy
               </a>
-              . *
+              . <span className="text-red-500">*</span>
             </span>
           </label>
         </div>
