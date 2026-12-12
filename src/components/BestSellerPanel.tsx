@@ -24,9 +24,9 @@ const mobileHotspots = [
   { slug: "blush-bomb", left: "50%", top: "15.5%" },
   { slug: "heritage-noir", left: "37.5%", top: "35.5%" },
   { slug: "dahab", left: "62.5%", top: "35.5%" },
-  { slug: "velvety-vanille", left: "26.5%", top: "59%" },
+  { slug: "velvety-vanille", left: "27%", top: "59%" },
   { slug: "essence-elixir", left: "50%", top: "59%" },
-  { slug: "urban-legend", left: "73.5%", top: "59%" },
+  { slug: "urban-legend", left: "73%", top: "59%" },
 ];
 
 const fixedBannerHotspots = [
