@@ -22,7 +22,7 @@ const desktopHotspots = [
 
 const mobileHotspots = [
   { slug: "blush-bomb", left: "50%", top: "15.5%" },
-  { slug: "heritage-noir", left: "30.7%", top: "36%" },
+  { slug: "heritage-noir", left: "35%", top: "36%" },
   { slug: "dahab", left: "61.3%", top: "36%" },
   { slug: "velvety-vanille", left: "28%", top: "59%" },
   { slug: "essence-elixir", left: "50%", top: "59%" },
