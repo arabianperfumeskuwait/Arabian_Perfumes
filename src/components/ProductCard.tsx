@@ -24,6 +24,7 @@ export type PerfumeProduct = {
   subtitle: string;
   price: number;
   image: string;
+  accordsImage?: string;
   galleryImages: string[];
   stockStatus: "IN_STOCK" | "OUT_OF_STOCK";
   volume?: string;

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { PICKUP_LOCATIONS } from "@/lib/pickup-locations";
 import { validateCart } from "@/lib/store-catalog";
 import {
   generateOrderNumber,
@@ -18,6 +19,7 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       shippingFeePaise: getShippingFeePaise(),
+      pickupLocations: PICKUP_LOCATIONS,
       currency: "INR",
     });
   } catch (error) {
@@ -46,6 +48,8 @@ export async function POST(request: Request) {
     const {
       items,
       addressId,
+      fulfilmentMethod = "DELIVERY",
+      pickupLocationId,
       paymentMethod,
       idempotencyKey,
       marketingConsent,
@@ -66,9 +70,27 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!["DELIVERY", "SELF_PICKUP"].includes(fulfilmentMethod)) {
+      return NextResponse.json(
+        { error: "Please select a valid fulfilment method." },
+        { status: 400 },
+      );
+    }
+
     if (typeof addressId !== "string" || !addressId) {
       return NextResponse.json(
-        { error: "Please select a delivery address." },
+        { error: fulfilmentMethod === "SELF_PICKUP" ? "Please select a saved contact." : "Please select a delivery address." },
+        { status: 400 },
+      );
+    }
+
+    const pickupLocation = fulfilmentMethod === "SELF_PICKUP"
+      ? PICKUP_LOCATIONS.find((location) => location.id === pickupLocationId)
+      : null;
+
+    if (fulfilmentMethod === "SELF_PICKUP" && !pickupLocation) {
+      return NextResponse.json(
+        { error: "Please select a valid pickup location. Pickup locations may not have been configured yet." },
         { status: 400 },
       );
     }
@@ -107,7 +129,7 @@ export async function POST(request: Request) {
 
     if (!address) {
       return NextResponse.json(
-        { error: "The selected delivery address was not found." },
+        { error: fulfilmentMethod === "SELF_PICKUP" ? "The selected contact was not found." : "The selected delivery address was not found." },
         { status: 404 },
       );
     }
@@ -144,7 +166,7 @@ export async function POST(request: Request) {
       });
     }
 
-    const shippingPaise = getShippingFeePaise();
+    const shippingPaise = fulfilmentMethod === "SELF_PICKUP" ? 0 : getShippingFeePaise();
     const subtotalPaise = validated.subtotalPaise;
 
     if (
@@ -370,16 +392,16 @@ export async function POST(request: Request) {
           discountCode: normalizedCouponCode,
           shippingAmount: paiseToRupees(shippingPaise),
           totalAmount: paiseToRupees(totalPaise),
-          shippingMethod: "STANDARD",
+          shippingMethod: fulfilmentMethod === "SELF_PICKUP" ? "SELF_PICKUP" : "STANDARD",
           shippingFullName: address.fullName,
           shippingPhone: address.phone,
-          shippingAddressLine1: address.addressLine1,
-          shippingAddressLine2: address.addressLine2,
-          shippingLandmark: address.landmark,
-          shippingCity: address.city,
-          shippingState: address.state,
-          shippingPostalCode: address.postalCode,
-          shippingCountry: address.country,
+          shippingAddressLine1: pickupLocation ? pickupLocation.name : address.addressLine1,
+          shippingAddressLine2: pickupLocation ? pickupLocation.address : address.addressLine2,
+          shippingLandmark: pickupLocation ? "SELF_PICKUP" : address.landmark,
+          shippingCity: pickupLocation ? pickupLocation.city : address.city,
+          shippingState: pickupLocation ? pickupLocation.state : address.state,
+          shippingPostalCode: pickupLocation ? pickupLocation.postalCode : address.postalCode,
+          shippingCountry: pickupLocation ? pickupLocation.country : address.country,
           idempotencyKey,
           items: {
             create: validated.items.map((item) => ({
@@ -495,6 +517,8 @@ export async function POST(request: Request) {
           orderNumber: order.orderNumber,
           customerId: user.id,
           couponCode: normalizedCouponCode ?? "",
+          fulfilmentMethod,
+          pickupLocation: pickupLocation?.name ?? "",
         },
       });
 

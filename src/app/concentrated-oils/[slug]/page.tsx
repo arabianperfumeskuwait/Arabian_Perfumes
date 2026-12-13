@@ -220,11 +220,14 @@ async function ProductContent({ params }: ProductPageProps) {
             {/* PRODUCT IMAGE - LEFT */}
             <div className="flex min-w-0 items-center justify-center">
               <div className="flex h-[270px] w-full items-center justify-center sm:h-[380px] md:h-[480px]">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="h-full w-full object-contain"
-                />
+                {product.accordsImage && (
+                  <img
+                    src={product.accordsImage}
+                    alt={`${product.name} Main Accords`}
+                    className="max-h-[50%] max-w-[50%] object-contain"
+                    loading="lazy"
+                  />
+                )}
               </div>
             </div>
 

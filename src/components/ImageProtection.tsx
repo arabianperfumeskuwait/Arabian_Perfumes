@@ -5,24 +5,82 @@ import { useEffect } from "react";
 
 export default function ImageProtection() {
   useEffect(() => {
-    const preventContextMenu = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest("img")) {
-        e.preventDefault();
+    const isImageTarget = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Element)) return false;
+
+      return Boolean(
+        target.closest(
+          "img, picture, svg image, [role='img']"
+        )
+      );
+    };
+
+    const preventImageContextMenu = (event: Event) => {
+      if (isImageTarget(event.target)) {
+        event.preventDefault();
       }
     };
 
-    const preventDrag = (e: DragEvent) => {
-      if ((e.target as HTMLElement).closest("img")) {
-        e.preventDefault();
+    const preventImageDrag = (event: DragEvent) => {
+      if (isImageTarget(event.target)) {
+        event.preventDefault();
       }
     };
 
-    document.addEventListener("contextmenu", preventContextMenu);
-    document.addEventListener("dragstart", preventDrag);
+    const preventImageSelection = (event: Event) => {
+      if (isImageTarget(event.target)) {
+        event.preventDefault();
+      }
+    };
+
+    document.addEventListener(
+      "contextmenu",
+      preventImageContextMenu,
+      true
+    );
+
+    document.addEventListener(
+      "dragstart",
+      preventImageDrag,
+      true
+    );
+
+    document.addEventListener(
+      "selectstart",
+      preventImageSelection,
+      true
+    );
+
+    document.addEventListener(
+      "copy",
+      preventImageSelection,
+      true
+    );
 
     return () => {
-      document.removeEventListener("contextmenu", preventContextMenu);
-      document.removeEventListener("dragstart", preventDrag);
+      document.removeEventListener(
+        "contextmenu",
+        preventImageContextMenu,
+        true
+      );
+
+      document.removeEventListener(
+        "dragstart",
+        preventImageDrag,
+        true
+      );
+
+      document.removeEventListener(
+        "selectstart",
+        preventImageSelection,
+        true
+      );
+
+      document.removeEventListener(
+        "copy",
+        preventImageSelection,
+        true
+      );
     };
   }, []);
 

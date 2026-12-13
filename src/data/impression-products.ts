@@ -267,4 +267,80 @@ export const impressionProducts: PerfumeProduct[] = [
       },
     ],
   },
+  {
+    id: 208,
+    slug: "byredo",
+    name: "Byredo",
+    nameSub: "",
+    subtitle: "THE IMPRESSION COLLECTION",
+    storyTitle: "BYREDO",
+    price: 699,
+
+    image: "/images/optimized/Byredo 1.webp",
+    galleryImages: [],
+
+    stockStatus: "IN_STOCK",
+    volume: "30ml",
+
+    tagline: "",
+    description: "",
+    story: `A refreshing burst of aromatic herbs and zesty citrus, unfolding into a captivating blend of warm spices, delicate florals and rich tea notes, before settling into a deep, luxurious embrace of leather, woods and musk.
+      555 opens with an invigorating blend of rosemary, artemisia, lavender, basil and lemon verbena, brightened by bergamot, lemon, sweet lime and grapefruit. A refreshing and aromatic introduction full of character.`,
+    storyHighlight: "",
+    character: "",
+    highlights: [],
+
+    fragranceDetails: [
+      {
+        label: "Top Notes",
+        value: "Rosemary, Artemisia, Lavender, Basil, Lemon Verbena, Bergamot, Lemon, Sweet Lime, Grapefruit.",
+      },
+      {
+        label: "Heart Notes",
+        value: "Coriander, Carnation, Cinnamon, Juniper, Jasmine, Rose, Balsam Fir, Tea.",
+      },
+      {
+        label: "Base Notes",
+        value: "Leather, Sandalwood, Fir, Amber, Patchouli, Oakmoss, Vetiver, Cedar, White Musk.",
+      },
+    ],
+  },
+  {
+    id: 209,
+    slug: "killians",
+    name: "Killians",
+    nameSub: "",
+    subtitle: "THE IMPRESSION COLLECTION",
+    storyTitle: "KILLIANS",
+    price: 699,
+
+    image: "/images/optimized/Killians 1.webp",
+    galleryImages: [],
+
+    stockStatus: "IN_STOCK",
+    volume: "30ml",
+
+    tagline: "",
+    description: "",
+    story: `A refreshing burst of aromatic herbs and zesty citrus, unfolding into a captivating blend of warm spices, delicate florals and rich tea notes, before settling into a deep, luxurious embrace of leather, woods and musk.
+      555 opens with an invigorating blend of rosemary, artemisia, lavender, basil and lemon verbena, brightened by bergamot, lemon, sweet lime and grapefruit. A refreshing and aromatic introduction full of character.`,
+    storyHighlight: "",
+    character: "",
+    highlights: [],
+
+    fragranceDetails: [
+      {
+        label: "Top Notes",
+        value: "Rosemary, Artemisia, Lavender, Basil, Lemon Verbena, Bergamot, Lemon, Sweet Lime, Grapefruit.",
+      },
+      {
+        label: "Heart Notes",
+        value: "Coriander, Carnation, Cinnamon, Juniper, Jasmine, Rose, Balsam Fir, Tea.",
+      },
+      {
+        label: "Base Notes",
+        value: "Leather, Sandalwood, Fir, Amber, Patchouli, Oakmoss, Vetiver, Cedar, White Musk.",
+      },
+    ],
+  },
 ];

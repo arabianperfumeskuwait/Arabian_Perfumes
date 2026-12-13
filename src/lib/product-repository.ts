@@ -54,6 +54,7 @@ function mapProduct(record: {
   character: string | null;
   highlights: unknown;
   mainAccords: unknown;
+  accordsImage: string | null;
   collection: string;
   gender: string;
   price: { toNumber(): number };
@@ -123,6 +124,10 @@ function mapProduct(record: {
       record.subtitle ?? collectionSubtitles[record.collection],
     price: record.price.toNumber(),
     image: primaryImage?.url ?? "",
+
+    // Read the dedicated Main Accords image from Neon.
+    accordsImage: record.accordsImage ?? undefined,
+
     galleryImages,
     stockStatus:
       record.stockStatus === "OUT_OF_STOCK"
@@ -191,7 +196,6 @@ export async function getProductBySlug(
   return mapProduct(record);
 }
 
-
 export async function getRelatedProductsFromOtherCollections(
   currentSlug: string,
   limit = 4,
@@ -259,7 +263,6 @@ export async function getRelatedProductsFromOtherCollections(
 
   return mixedProducts;
 }
-
 
 export async function getProductsByCollection(
   collection: StoreCollection,

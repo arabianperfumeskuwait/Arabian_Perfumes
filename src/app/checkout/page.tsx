@@ -22,6 +22,7 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { clearCart, getCart, subscribeToCart, type CartItem } from "@/lib/cart";
+import { PICKUP_LOCATIONS } from "@/lib/pickup-locations";
 
 type ArabicLocationRecord = {
   name?: string;
@@ -41,56 +42,6 @@ function normalizeLocationName(value: string) {
 
 function getArabicCountryName(countryCode: string) {
   return getCountryByCode(countryCode)?.nameAr || "";
-}
-
-const GCC_COUNTRY_CODES = new Set([
-  "DZ", // Algeria
-  "BH", // Bahrain
-  "TD", // Chad
-  "KM", // Comoros
-  "DJ", // Djibouti
-  "EG", // Egypt
-  "IQ", // Iraq
-  "JO", // Jordan
-  "KW", // Kuwait
-  "LB", // Lebanon
-  "LY", // Libya
-  "MR", // Mauritania
-  "MA", // Morocco
-  "OM", // Oman
-  "PS", // Palestine
-  "QA", // Qatar
-  "SA", // Saudi Arabia
-  "SO", // Somalia
-  "SD", // Sudan
-  "SY", // Syria
-  "TN", // Tunisia
-  "AE", // UAE
-  "YE", // Yemen
-]);
-
-// Local Kuwait postal-code fallback for postal codes not covered by the
-// external lookup provider. Extend this map with verified Ministry data.
-const KUWAIT_POSTAL_LOCATIONS: Record<
-  string,
-  { city: string; state: string }
-> = {
-  "20001": { city: "Salmiya", state: "Hawalli" },
-};
-
-function getCountryDisplayName(
-  countryCode: string,
-  englishName: string
-) {
-  if (!GCC_COUNTRY_CODES.has(countryCode)) {
-    return englishName;
-  }
-
-  const arabicName = getCountryByCode(countryCode)?.nameAr;
-
-  return arabicName
-    ? `${englishName} — ${arabicName}`
-    : englishName;
 }
 
 function getArabicDivisionName(countryCode: string, englishName: string) {
@@ -122,7 +73,6 @@ type Address = {
   addressLine1: string;
   addressLine2: string | null;
   landmark: string | null;
-  area: string | null;
   city: string;
   state: string;
   postalCode: string;
@@ -131,6 +81,7 @@ type Address = {
 };
 
 type PaymentMethod = "RAZORPAY" | "COD";
+type FulfilmentMethod = "DELIVERY" | "SELF_PICKUP";
 
 type RazorpayOptions = {
   key: string;
@@ -169,7 +120,6 @@ const initialAddress = {
   addressLine1: "",
   addressLine2: "",
   landmark: "",
-  area: "",
   city: "",
   state: "",
   postalCode: "",
@@ -232,6 +182,8 @@ export default function CheckoutPage() {
   const [pinLookupLoading, setPinLookupLoading] = useState(false);
   const [pinLookupError, setPinLookupError] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("RAZORPAY");
+  const [fulfilmentMethod, setFulfilmentMethod] = useState<FulfilmentMethod>("DELIVERY");
+  const [selectedPickupLocation, setSelectedPickupLocation] = useState("");
   const [marketingConsent, setMarketingConsent] = useState(false);
 
   const [shippingFeePaise, setShippingFeePaise] = useState(0);
@@ -246,16 +198,14 @@ export default function CheckoutPage() {
   const [successMessage, setSuccessMessage] = useState("");
 
   const idempotencyKey = useRef<string>("");
-  const pinLookupSequence = useRef(0);
-  const pinLookupTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [areaOptions, setAreaOptions] = useState<string[]>([]);
 
   const subtotal = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0,
   );
 
-  const shippingFee = shippingFeePaise / 100;
+  const effectiveShippingFeePaise = fulfilmentMethod === "SELF_PICKUP" ? 0 : shippingFeePaise;
+  const shippingFee = effectiveShippingFeePaise / 100;
   const couponDiscount = couponDiscountPaise / 100;
 
   const total = Math.max(
@@ -293,40 +243,19 @@ export default function CheckoutPage() {
   }, []);
 
   const handlePostalCodeChange = async (value: string) => {
-    const postalCode = value.trim().toUpperCase();
-    const requestId = ++pinLookupSequence.current;
-    const selectedCountryCode = selectedCountry?.isoCode;
+    const postalCode = value.replace(/\D/g, "").slice(0, 6);
+
+    setAddressForm((current) => ({
+      ...current,
+      postalCode,
+      ...(postalCode.length !== 6
+        ? { city: "", state: "" }
+        : {}),
+    }));
 
     setPinLookupError("");
 
-    if (!selectedCountryCode || postalCode.length < 3) {
-      setPinLookupLoading(false);
-      return;
-    }
-
-    // Kuwait is not reliably covered by the external postal lookup provider.
-    // Resolve verified local entries first and leave unknown codes editable.
-    if (selectedCountryCode === "KW") {
-      const kuwaitLocation = KUWAIT_POSTAL_LOCATIONS[postalCode];
-
-      if (kuwaitLocation) {
-        setAddressForm((current) => {
-          if (current.postalCode !== postalCode) return current;
-
-          return {
-            ...current,
-            area: "",
-            city: kuwaitLocation.city,
-            state: kuwaitLocation.state,
-          };
-        });
-        setPinLookupError("");
-      } else {
-        setPinLookupError(
-          "Kuwait postal code not found in the local lookup data. Please select your state and city manually."
-        );
-      }
-
+    if (postalCode.length !== 6) {
       setPinLookupLoading(false);
       return;
     }
@@ -335,51 +264,35 @@ export default function CheckoutPage() {
 
     try {
       const response = await fetch(
-        `/api/postal-code/${encodeURIComponent(postalCode)}?country=${selectedCountryCode}`,
+        `/api/postal-code/${postalCode}`,
         { cache: "no-store" },
       );
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.error || "Unable to find this postal code.",
-        );
+        throw new Error(data.error || "Unable to find PIN code.");
       }
 
-      if (pinLookupSequence.current !== requestId) return;
-
-      const areas = Array.isArray(data.areas)
-        ? data.areas.filter(
-            (item: unknown): item is string =>
-              typeof item === "string" && item.trim().length > 0,
-          )
-        : [];
-
-      setAreaOptions(areas);
-
+      // Ignore a response if the customer has changed the PIN meanwhile.
       setAddressForm((current) => {
         if (current.postalCode !== postalCode) return current;
 
         return {
           ...current,
-          area: "",
           city: data.city,
           state: data.state,
+          country: data.country,
         };
       });
     } catch (error) {
-      if (pinLookupSequence.current !== requestId) return;
-
       setPinLookupError(
         error instanceof Error
           ? error.message
-          : "Unable to find this postal code.",
+          : "Unable to find PIN code.",
       );
     } finally {
-      if (pinLookupSequence.current === requestId) {
-        setPinLookupLoading(false);
-      }
+      setPinLookupLoading(false);
     }
   };
 
@@ -585,7 +498,14 @@ export default function CheckoutPage() {
     }
 
     if (!selectedAddress) {
-      setError("Please select a delivery address.");
+      setError(fulfilmentMethod === "SELF_PICKUP"
+        ? "Please select a saved contact."
+        : "Please select a delivery address.");
+      return;
+    }
+
+    if (fulfilmentMethod === "SELF_PICKUP" && !selectedPickupLocation) {
+      setError("Please select a pickup location.");
       return;
     }
 
@@ -614,6 +534,8 @@ export default function CheckoutPage() {
             quantity: item.quantity,
           })),
           addressId: selectedAddress,
+          fulfilmentMethod,
+          pickupLocationId: fulfilmentMethod === "SELF_PICKUP" ? selectedPickupLocation : null,
           paymentMethod,
           idempotencyKey: idempotencyKey.current,
           marketingConsent,
@@ -761,13 +683,83 @@ export default function CheckoutPage() {
                   <div className="flex items-center gap-3">
                     <MapPin size={18} className="text-[#9a8259]" />
                     <h2 className="heading-serif text-2xl">
-                      Delivery Address
+                      {fulfilmentMethod === "SELF_PICKUP" ? "Self Pickup Contact" : "Delivery Address"}
                     </h2>
                   </div>
                   <span className="text-[9px] uppercase tracking-widest text-[#9a8259]">
                     Step 01
                   </span>
                 </div>
+
+                <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFulfilmentMethod("DELIVERY");
+                      setSelectedPickupLocation("");
+                      idempotencyKey.current = "";
+                    }}
+                    className={`border p-4 text-left transition-colors ${fulfilmentMethod === "DELIVERY" ? "border-[#9a8259] bg-[#f3f0e9]" : "border-[#ded9d0]"}`}
+                  >
+                    <span className="block text-sm font-medium">Home Delivery</span>
+                    <span className="mt-1 block text-xs text-[#77736b]">Deliver to your saved address</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFulfilmentMethod("SELF_PICKUP");
+                      idempotencyKey.current = "";
+                    }}
+                    className={`border p-4 text-left transition-colors ${fulfilmentMethod === "SELF_PICKUP" ? "border-[#9a8259] bg-[#f3f0e9]" : "border-[#ded9d0]"}`}
+                  >
+                    <span className="block text-sm font-medium">Self Pickup</span>
+                    <span className="mt-1 block text-xs text-[#77736b]">Collect your order from a store</span>
+                  </button>
+                </div>
+
+                {fulfilmentMethod === "SELF_PICKUP" && (
+                  <div className="mb-5 border border-[#ded9d0] bg-[#f3f0e9] p-5">
+                    <label htmlFor="pickup-location" className="mb-2 block text-[10px] uppercase tracking-widest text-[#77736b]">
+                      Select Pickup Location
+                    </label>
+                    <select
+                      id="pickup-location"
+                      value={selectedPickupLocation}
+                      onChange={(event) => {
+                        setSelectedPickupLocation(event.target.value);
+                        idempotencyKey.current = "";
+                      }}
+                      disabled={PICKUP_LOCATIONS.length === 0}
+                      className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <option value="">{PICKUP_LOCATIONS.length ? "Choose a pickup location" : "Pickup locations will be added soon"}</option>
+                      {PICKUP_LOCATIONS.map((location) => (
+                        <option key={location.id} value={location.id}>
+                          {location.name} — {location.city}, {location.country}
+                        </option>
+                      ))}
+                    </select>
+                    {selectedPickupLocation && (() => {
+                      const location = PICKUP_LOCATIONS.find((item) => item.id === selectedPickupLocation);
+                      return location ? (
+                        <p className="mt-3 text-xs leading-6 text-[#77736b]">
+                          {location.address}<br />
+                          {location.city}, {location.state} {location.postalCode}<br />
+                          {location.country}
+                        </p>
+                      ) : null;
+                    })()}
+                    {PICKUP_LOCATIONS.length === 0 && (
+                      <p className="mt-2 text-xs text-[#77736b]">Store collection can be selected once pickup branches have been configured.</p>
+                    )}
+                  </div>
+                )}
+
+                {fulfilmentMethod === "SELF_PICKUP" && (
+                  <p className="mb-4 text-xs leading-5 text-[#77736b]">
+                    Select a saved contact below. It will be used for order communication only, not as a delivery destination.
+                  </p>
+                )}
 
                 {addresses.length > 0 && (
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -794,16 +786,17 @@ export default function CheckoutPage() {
                           {address.fullName}
                         </p>
                         <p className="mt-2 text-xs leading-6 text-[#77736b]">
-                          {address.addressLine1}
-                          {address.addressLine2 &&
-                            `, ${address.addressLine2}`}
-                          {address.landmark && `, ${address.landmark}`}
-                          {address.area && `, ${address.area}`}
-                          <br />
-                          {address.city}, {address.state} - {address.postalCode}
-                          <br />
-                          {address.country}
-                          <br />
+                          {fulfilmentMethod === "DELIVERY" ? (
+                            <>
+                              {address.addressLine1}
+                              {address.addressLine2 && `, ${address.addressLine2}`}
+                              {address.landmark && `, ${address.landmark}`}
+                              <br />
+                              {address.city}, {address.state} - {address.postalCode}
+                              <br />
+                              {address.country}<br />
+                            </>
+                          ) : null}
                           {address.phone}
                         </p>
                         {address.isDefault && (
@@ -816,16 +809,16 @@ export default function CheckoutPage() {
                   </div>
                 )}
 
-                <button
+                {fulfilmentMethod === "DELIVERY" && <button
                   type="button"
                   onClick={() => setShowAddressForm((value) => !value)}
                   className="mt-4 inline-flex items-center gap-2 border border-[#ded9d0] px-5 py-3 text-[10px] uppercase tracking-widest transition-colors hover:border-[#9a8259]"
                 >
                   <Plus size={14} />
                   {showAddressForm ? "Cancel" : "Add New Address"}
-                </button>
+                </button>}
 
-                {showAddressForm && (
+                {fulfilmentMethod === "DELIVERY" && showAddressForm && (
                   <div className="mt-6 border border-[#ded9d0] bg-[#f3f0e9] p-5 sm:p-7">
                     <h3 className="heading-serif mb-5 text-xl">
                       New Delivery Address
@@ -839,11 +832,10 @@ export default function CheckoutPage() {
                           ["addressLine1", "Address Line 1"],
                           ["addressLine2", "Address Line 2 (Optional)"],
                           ["landmark", "Landmark (Optional)"],
-                          ["country", "Country"],
                           ["postalCode", "Postal Code"],
                           ["state", "State"],
                           ["city", "City"],
-                          ["area", "Area / Locality"],
+                          ["country", "Country"],
                         ] as const
                       ).map(([field, label]) => (
                         <label
@@ -851,8 +843,7 @@ export default function CheckoutPage() {
                           className={`block ${
                             field === "addressLine1" ||
                             field === "addressLine2" ||
-                            field === "landmark" ||
-                            field === "area"
+                            field === "landmark"
                               ? "sm:col-span-2"
                               : ""
                           }`}
@@ -869,14 +860,12 @@ export default function CheckoutPage() {
                                   country: event.target.value,
                                   state: "",
                                   city: "",
-                                  area: "",
                                   postalCode: "",
                                 }));
-                                setAreaOptions([]);
                                 setPinLookupError("");
                                 setPinLookupLoading(false);
                               }}
-                              className="h-[50px] w-full rounded-lg border border-[#ded9d0] bg-white px-4 text-sm text-[#171614] outline-none transition-colors duration-200 placeholder:text-[#aaa49a] hover:border-[#c9c0b2] focus:border-[#b59a69] focus:ring-1 focus:ring-[#b59a69]/20 disabled:cursor-not-allowed disabled:bg-[#f7f5f0] disabled:opacity-70"
+                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
                               autoComplete="country-name"
                               required
                             >
@@ -885,23 +874,21 @@ export default function CheckoutPage() {
                                 .sort((a, b) => a.name.localeCompare(b.name))
                                 .map((item) => (
                                   <option key={item.isoCode} value={item.name}>
-                                    {item.name}
+                                    {item.name}{getArabicCountryName(item.isoCode) ? ` — ${getArabicCountryName(item.isoCode)}` : ""}
                                   </option>
                                 ))}
                             </select>
                           ) : field === "state" ? (
                             <select
                               value={addressForm.state}
-                              onChange={(event) => {
+                              onChange={(event) =>
                                 setAddressForm((current) => ({
                                   ...current,
                                   state: event.target.value,
                                   city: "",
-                                  area: "",
-                                }));
-                                setAreaOptions([]);
-                              }}
-                              className="h-[50px] w-full rounded-xl border border-[#ded9d0] bg-[#f7f5f0] px-4 text-sm text-[#171614] outline-none transition-colors duration-200 placeholder:text-[#aaa49a] hover:border-[#c9c0b2] focus:border-[#b59a69] focus:ring-1 focus:ring-[#b59a69]/20 disabled:cursor-not-allowed disabled:bg-[#f7f5f0] disabled:opacity-70"
+                                }))
+                              }
+                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
                               autoComplete="address-level1"
                               required
                               disabled={!selectedCountry}
@@ -915,34 +902,27 @@ export default function CheckoutPage() {
                                 )}
                               {stateOptions.map((item) => (
                                 <option key={item.isoCode} value={item.name}>
-                                  {item.name}
-                                  {selectedCountry?.isoCode !== "IN" &&
-                                    selectedCountry &&
-                                    getArabicDivisionName(selectedCountry.isoCode, item.name)
-                                    ? ` — ${getArabicDivisionName(selectedCountry.isoCode, item.name)}`
-                                    : ""}
+                                  {item.name}{getArabicDivisionName(selectedCountry?.isoCode ?? "", item.name) ? ` — ${getArabicDivisionName(selectedCountry?.isoCode ?? "", item.name)}` : ""}
                                 </option>
                               ))}
                             </select>
                           ) : field === "city" ? (
                             <select
                               value={addressForm.city}
-                              onChange={(event) => {
+                              onChange={(event) =>
                                 setAddressForm((current) => ({
                                   ...current,
                                   city: event.target.value,
-                                  area: "",
-                                }));
-                                setAreaOptions([]);
-                              }}
-                              className={"h-[50px] w-full rounded-lg border border-[#ded9d0] bg-white px-4 text-sm text-[#171614] outline-none transition-colors duration-200 placeholder:text-[#aaa49a] hover:border-[#c9c0b2] focus:border-[#b59a69] focus:ring-1 focus:ring-[#b59a69]/20 disabled:cursor-not-allowed disabled:bg-[#f7f5f0] disabled:opacity-70"}
+                                }))
+                              }
+                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
                               autoComplete="address-level2"
                               required
-                              disabled={!addressForm.state}
+                              disabled={!selectedState}
                             >
                               <option value="">
-                                {addressForm.state
-                                  ? `Select city in ${addressForm.state}`
+                                {selectedState
+                                  ? `Select city in ${selectedState.name}`
                                   : "Select state first"}
                               </option>
                               {addressForm.city &&
@@ -950,10 +930,9 @@ export default function CheckoutPage() {
                                   <option value={addressForm.city}>{addressForm.city}</option>
                                 )}
                               {cityOptions.map((item, index) => {
-                                const arabicName =
-                                  selectedCountry && selectedCountry.isoCode !== "IN"
-                                    ? getArabicCityName(selectedCountry.isoCode, item.name)
-                                    : "";
+                                const arabicName = selectedCountry
+                                  ? getArabicCityName(selectedCountry.isoCode, item.name)
+                                  : "";
                                 return (
                                   <option key={`${item.name}-${index}`} value={item.name}>
                                     {item.name}{arabicName ? ` — ${arabicName}` : ""}
@@ -961,81 +940,20 @@ export default function CheckoutPage() {
                                 );
                               })}
                             </select>
-                            ) : field === "area" ? (
-                              <>
-                                <select
-                                  value={addressForm.area}
-                                  onChange={(event) =>
-                                    setAddressForm((current) => ({
-                                      ...current,
-                                      area: event.target.value,
-                                    }))
-                                  }
-                                  className={"h-[50px] w-full rounded-lg border border-[#ded9d0] bg-white px-4 text-sm text-[#171614] outline-none transition-colors duration-200 placeholder:text-[#aaa49a] hover:border-[#c9c0b2] focus:border-[#b59a69] focus:ring-1 focus:ring-[#b59a69]/20 disabled:cursor-not-allowed disabled:bg-[#f7f5f0] disabled:opacity-70"}
-                                  autoComplete="address-level3"
-                                  disabled={areaOptions.length === 0}
-                                >
-                                  <option value="">
-                                    {areaOptions.length > 0
-                                      ? "Select area / locality"
-                                      : "No locality list available"}
-                                  </option>
-
-                                  {areaOptions.map((item) => (
-                                    <option key={item} value={item}>
-                                      {item}
-                                    </option>
-                                  ))}
-                                </select>
-
-                                {areaOptions.length === 0 && (
-                                  <p className="mt-2 text-xs text-[#77736b]">
-                                    Enter your locality in Address Line 2 if it is not available in the list.
-                                  </p>
-                                )}
-                              </>
-                            ) : (
+                          ) : (
                             <input
                               required={
                                 ![
                                   "addressLine2",
                                   "landmark",
-                                  "area",
                                 ].includes(field)
                               }
                               value={addressForm[field]}
-                              maxLength={field === "postalCode" ? 16 : undefined}
-                              inputMode="text"
+                              maxLength={field === "postalCode" ? 6 : undefined}
+                              inputMode={field === "postalCode" ? "numeric" : "text"}
                               onChange={(event) => {
                                 if (field === "postalCode") {
-                                  const value = event.target.value
-                                    .toUpperCase()
-                                    .replace(/\s+/g, " ")
-                                    .slice(0, 16);
-
-                                  pinLookupSequence.current += 1;
-
-                                  if (pinLookupTimer.current) {
-                                    clearTimeout(pinLookupTimer.current);
-                                  }
-
-                                  setAddressForm((current) => ({
-                                    ...current,
-                                    postalCode: value,
-                                    city: "",
-                                    state: "",
-                                    area: "",
-                                  }));
-                                  setAreaOptions([]);
-                                  setPinLookupError("");
-                                  setPinLookupLoading(false);
-
-                                  if (selectedCountry && value.replace(/\s/g, "").length >= 3) {
-                                    pinLookupTimer.current = setTimeout(() => {
-                                      void handlePostalCodeChange(value);
-                                    }, 500);
-                                  }
-
+                                  void handlePostalCodeChange(event.target.value);
                                   return;
                                 }
 
@@ -1044,12 +962,7 @@ export default function CheckoutPage() {
                                   [field]: event.target.value,
                                 }));
                               }}
-                              onBlur={() => {
-                                if (field === "postalCode" && addressForm.postalCode.trim()) {
-                                  void handlePostalCodeChange(addressForm.postalCode);
-                                }
-                              }}
-                              className="h-[50px] w-full rounded-lg border border-[#ded9d0] bg-white px-4 text-sm text-[#171614] outline-none transition-colors duration-200 placeholder:text-[#aaa49a] hover:border-[#c9c0b2] focus:border-[#b59a69] focus:ring-1 focus:ring-[#b59a69]/20 disabled:cursor-not-allowed disabled:bg-[#f7f5f0] disabled:opacity-70"
+                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
                             />
                           )}
 
@@ -1069,7 +982,7 @@ export default function CheckoutPage() {
 
                               {!pinLookupLoading &&
                                 !pinLookupError &&
-                                addressForm.postalCode.trim().length >= 3 &&
+                                addressForm.postalCode.length === 6 &&
                                 addressForm.city &&
                                 addressForm.state && (
                                   <p className="text-green-700">
@@ -1095,7 +1008,7 @@ export default function CheckoutPage() {
                               label: event.target.value as Address["label"],
                             }))
                           }
-                          className="h-[50px] w-full rounded-lg border border-[#ded9d0] bg-[#f7f5f0] px-4 text-sm text-[#171614] outline-none transition-colors duration-200 placeholder:text-[#aaa49a] hover:border-[#c9c0b2] focus:border-[#b59a69] focus:ring-1 focus:ring-[#b59a69]/20 disabled:cursor-not-allowed disabled:bg-[#f7f5f0] disabled:opacity-70"
+                          className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
                         >
                           <option>Home</option>
                           <option>Office</option>
@@ -1173,7 +1086,7 @@ export default function CheckoutPage() {
                         }
                       }}
                       disabled={submitting}
-                      className="mt-6 rounded-lg bg-[#171614] px-7 py-4 text-[10px] uppercase tracking-widest text-white transition-colors hover:bg-[#9a8259] disabled:opacity-50"
+                      className="mt-6 bg-[#171614] px-7 py-4 text-[10px] uppercase tracking-widest text-white transition-colors hover:bg-[#9a8259] disabled:opacity-50"
                     >
                       Save Address
                     </button>
@@ -1182,8 +1095,9 @@ export default function CheckoutPage() {
 
                 {addresses.length === 0 && !showAddressForm && (
                   <p className="mt-4 text-xs text-[#77736b]">
-                    You have no saved delivery addresses. Add an address to
-                    continue.
+                    {fulfilmentMethod === "SELF_PICKUP"
+                      ? "Add a contact address to your account before placing a pickup order."
+                      : "You have no saved delivery addresses. Add an address to continue."}
                   </p>
                 )}
               </section>
@@ -1369,6 +1283,7 @@ export default function CheckoutPage() {
                   submitting ||
                   loading ||
                   !selectedAddress ||
+                  (fulfilmentMethod === "SELF_PICKUP" && (!selectedPickupLocation || PICKUP_LOCATIONS.length === 0)) ||
                   (paymentMethod === "RAZORPAY" && !scriptReady)
                 }
                 className="w-full bg-[#171614] px-6 py-5 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#9a8259] disabled:cursor-not-allowed disabled:opacity-50"
@@ -1389,7 +1304,7 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex items-center justify-center gap-2 text-[10px] text-[#77736b]">
                   <Truck size={14} />
-                  Delivery to your selected address
+                  {fulfilmentMethod === "SELF_PICKUP" ? "Collect from your selected pickup location" : "Delivery to your selected address"}
                 </div>
               </div>
 

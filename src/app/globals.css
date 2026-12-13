@@ -260,3 +260,47 @@ video::-webkit-media-controls-start-playback-button {
   display: none !important;
   -webkit-appearance: none;
 }
+
+/* =========================================
+   GLOBAL IMAGE PROTECTION
+   ========================================= */
+
+/* Prevent casual image dragging and selection */
+img,
+picture,
+svg image,
+[role="img"] {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Preserve normal interaction with image containers */
+img {
+  pointer-events: auto;
+}
+
+
+/* =========================================
+   CROSS-BROWSER IMAGE PROTECTION
+   Safari / iOS / iPadOS / macOS
+   ========================================= */
+
+img,
+picture,
+svg image,
+[role="img"] {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+
+  -webkit-user-drag: none !important;
+
+  -webkit-touch-callout: none !important;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  pointer-events: auto;
+}
