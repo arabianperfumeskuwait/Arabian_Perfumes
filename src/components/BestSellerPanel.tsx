@@ -22,20 +22,20 @@ const desktopHotspots = [
 
 const mobileHotspots = [
   { slug: "blush-bomb", left: "50%", top: "15.5%" },
-  { slug: "heritage-noir", left: "37.5%", top: "35.5%" },
-  { slug: "dahab", left: "62.5%", top: "35.5%" },
-  { slug: "velvety-vanille", left: "25.4%", top: "59%" },
+  { slug: "heritage-noir", left: "39.8%", top: "35.5%" },
+  { slug: "dahab", left: "60.2%", top: "35.5%" },
+  { slug: "velvety-vanille", left: "30%", top: "59%" },
   { slug: "essence-elixir", left: "50%", top: "59%" },
-  { slug: "urban-legend", left: "74.6%", top: "59%" },
+  { slug: "urban-legend", left: "70%", top: "59%" },
 ];
 
 const fixedBannerHotspots = [
-  { slug: "blush-bomb", left: "50.20%", top: "11.5%" },
-  { slug: "heritage-noir", left: "40.25%", top: "33.50%" },
-  { slug: "dahab", left: "59.8%", top: "33.55%" },
-  { slug: "velvety-vanille", left: "30.70%", top: "57%" },
-  { slug: "essence-elixir", left: "50.0%", top: "57%" },
-  { slug: "urban-legend", left: "69.40%", top: "57%" },
+  { slug: "blush-bomb", left: "50.5%", top: "15.5%" },
+  { slug: "heritage-noir", left: "40.5%", top: "35.5%" },
+  { slug: "dahab", left: "60%", top: "35.5%" },
+  { slug: "velvety-vanille", left: "31%", top: "58.5%" },
+  { slug: "essence-elixir", left: "50.5%", top: "58.5%" },
+  { slug: "urban-legend", left: "69.5%", top: "58.5%" },
 ];
 
 export default function BestSellerPanel({
@@ -83,7 +83,7 @@ export default function BestSellerPanel({
             <img
               src="/images/optimized/standard-fragrances-banner.webp"
               alt="Arabian Perfumes Standard Fragrances"
-              className="h-44 w-full object-cover sm:h-64"
+              className="h-full w-full object-cover"
             />
 
             {fixedBannerHotspots.map((hotspot, index) => (
