@@ -190,7 +190,7 @@ export default function CartPage() {
 
             <Link
               href="/#collections"
-              className="mt-8 inline-flex items-center justify-center bg-[#171614] px-9 py-4 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#9a8259]"
+              className="mt-8 inline-flex items-center justify-center bg-[#9a8259] px-9 py-4 text-[10px] uppercase tracking-[0.18em] text-[#171614] transition-colors hover:bg-[#9a8259]"
             >
               Explore the collection
             </Link>

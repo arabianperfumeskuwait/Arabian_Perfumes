@@ -1,12 +1,11 @@
 
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Country, State, City } from "country-state-city";
-
+import Image from "next/image";
 import { getCountryByCode } from "countries-cities-ar";
 import { getCitiesByCountry } from "arabic-geo-search";
 
@@ -23,8 +22,12 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { clearCart, getCart, subscribeToCart, type CartItem } from "@/lib/cart";
-import { toAnalyticsItem, trackEcommerceEvent } from "@/lib/analytics";
 import { PICKUP_LOCATIONS } from "@/lib/pickup-locations";
+import {
+  toAnalyticsItem,
+  trackEcommerceEvent,
+  trackMetaEvent,
+} from "@/lib/analytics";
 
 type ArabicLocationRecord = {
   name?: string;
@@ -156,7 +159,7 @@ function createCheckoutId(): string {
 export default function CheckoutPage() {
   const router = useRouter();
 
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => getCart());
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddress, setSelectedAddress] = useState("");
   const [showAddressForm, setShowAddressForm] = useState(false);
@@ -200,6 +203,7 @@ export default function CheckoutPage() {
   const [successMessage, setSuccessMessage] = useState("");
 
   const idempotencyKey = useRef<string>("");
+  const initiateCheckoutTracked = useRef(false);
 
   const subtotal = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -299,15 +303,67 @@ export default function CheckoutPage() {
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCartItems(getCart());
-
     const unsubscribe = subscribeToCart(() => {
       setCartItems(getCart());
     });
 
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    if (!cartItems.length) return;
+
+    const trackInitiateCheckout = () => {
+      if (initiateCheckoutTracked.current) return;
+
+      const analyticsItems = cartItems.map((item) => {
+        const variant = item.variants?.find(
+          (entry) => entry.size === item.selectedSize,
+        );
+
+        return toAnalyticsItem(
+          { ...item, price: variant?.price ?? item.price },
+          item.selectedSize,
+          item.quantity,
+        );
+      });
+
+      const checkoutValue = analyticsItems.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0,
+      );
+
+      const accepted = trackMetaEvent("InitiateCheckout", {
+        content_ids: analyticsItems.map((item) => item.item_id),
+        content_type: "product",
+        num_items: analyticsItems.reduce(
+          (sum, item) => sum + item.quantity,
+          0,
+        ),
+        value: checkoutValue,
+        currency: "INR",
+        contents: analyticsItems.map((item) => ({
+          id: item.item_id,
+          quantity: item.quantity,
+          item_price: item.price,
+        })),
+      });
+
+      if (accepted) {
+        initiateCheckoutTracked.current = true;
+      }
+    };
+
+  trackInitiateCheckout();
+
+  window.addEventListener("oude:consent-updated", trackInitiateCheckout);
+  window.addEventListener("oude:meta-pixel-ready", trackInitiateCheckout);
+
+  return () => {
+    window.removeEventListener("oude:consent-updated", trackInitiateCheckout);
+    window.removeEventListener("oude:meta-pixel-ready", trackInitiateCheckout);
+  };
+}, [cartItems]);
 
   useEffect(() => {
     if (cartItems.length === 0) return;
@@ -426,13 +482,13 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (paymentMethod !== "RAZORPAY") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setScriptReady(true);
       return;
     }
 
     if (window.Razorpay) {
-      setScriptReady(true);
+      queueMicrotask(() => {
+        setScriptReady(true);
+      });
       return;
     }
 
@@ -496,34 +552,44 @@ export default function CheckoutPage() {
       const variant = item.variants?.find(
         (entry) => entry.size === item.selectedSize,
       );
+
       return toAnalyticsItem(
         { ...item, price: variant?.price ?? item.price },
         item.selectedSize,
         item.quantity,
       );
     });
+
     const checkoutValue = analyticsItems.reduce(
       (sum, item) => sum + item.price * item.quantity,
       0,
     );
 
-    trackEcommerceEvent("begin_checkout", {
-      currency: "INR",
-      value: checkoutValue,
-      items: analyticsItems,
-    });
-    trackEcommerceEvent("add_shipping_info", {
-      currency: "INR",
-      value: checkoutValue,
-      shipping_tier: fulfilmentMethod,
-      items: analyticsItems,
-    });
     trackEcommerceEvent("add_payment_info", {
       currency: "INR",
       value: checkoutValue,
       payment_type: paymentMethod,
       items: analyticsItems,
     });
+
+    // Meta Pixel AddPaymentInfo
+    if (paymentMethod === "RAZORPAY") {
+      trackMetaEvent("AddPaymentInfo", {
+        content_ids: analyticsItems.map((item) => item.item_id),
+        content_type: "product",
+        num_items: analyticsItems.reduce(
+          (sum, item) => sum + item.quantity,
+            0,
+        ),
+        value: checkoutValue,
+        currency: "INR",
+        contents: analyticsItems.map((item) => ({
+          id: item.item_id,
+          quantity: item.quantity,
+          item_price: item.price,
+        })),
+      });
+    }
 
     try {
       if (!idempotencyKey.current) {
@@ -1028,6 +1094,18 @@ export default function CheckoutPage() {
 
                     <button
                       type="button"
+                      onClick={(event) => {
+                        const form = event.currentTarget.closest("div");
+                        const parentForm = form?.closest("form");
+                        if (parentForm) {
+                          // Address validation and saving are handled separately.
+                        }
+                      }}
+                      className="hidden"
+                    />
+
+                    <button
+                      type="button"
                       onClick={async () => {
                         const required = [
                           addressForm.fullName,
@@ -1198,12 +1276,10 @@ export default function CheckoutPage() {
                   >
                     <div className="h-20 w-16 shrink-0 overflow-hidden bg-[#e9e5dc]">
                       <Image
-                        width={800}
-                      height={1000}
-                      unoptimized
-
                         src={item.image}
                         alt={item.name}
+                        width={64}
+                        height={80}
                         className="h-full w-full object-cover"
                       />
                     </div>

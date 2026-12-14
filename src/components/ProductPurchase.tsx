@@ -5,7 +5,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { PerfumeProduct } from "@/components/ProductCard";
 import { addToCart } from "@/lib/cart";
-import { toAnalyticsItem, trackEcommerceEvent } from "@/lib/analytics";
+import {
+  toAnalyticsItem,
+  trackEcommerceEvent,
+  trackMetaEvent,
+} from "@/lib/analytics";
 
 type CollectionType =
   | "standard"
@@ -47,10 +51,22 @@ export default function ProductPurchase({
   const isAvailable = product.stockStatus === "IN_STOCK";
 
   useEffect(() => {
+    const price = Number(product.price) || 0;
+
+    // GA4 View Item
     trackEcommerceEvent("view_item", {
       currency: "INR",
-      value: Number(product.price) || 0,
+      value: price,
       items: [toAnalyticsItem(product, "", 1)],
+    });
+
+    // Meta Pixel ViewContent
+    trackMetaEvent("ViewContent", {
+      content_ids: [product.slug],
+      content_type: "product",
+      content_name: product.name,
+      value: price,
+      currency: "INR",
     });
   }, [product]);
 
@@ -58,6 +74,31 @@ export default function ProductPurchase({
     if (!isAvailable || !selectedSize) return;
 
     addToCart(product, selectedSize, quantity);
+
+    const price = Number(product.price) || 0;
+
+    // GA4 Add to Cart
+    trackEcommerceEvent("add_to_cart", {
+      currency: "INR",
+      value: price * quantity,
+      items: [toAnalyticsItem(product, selectedSize, quantity)],
+    });
+
+    // Meta Pixel AddToCart
+    trackMetaEvent("AddToCart", {
+      content_ids: [product.slug],
+      content_type: "product",
+      content_name: product.name,
+      value: price * quantity,
+      currency: "INR",
+      contents: [
+        {
+          id: product.slug,
+          quantity,
+          item_price: price,
+        },
+      ],
+    });
 
     setAdded(true);
 

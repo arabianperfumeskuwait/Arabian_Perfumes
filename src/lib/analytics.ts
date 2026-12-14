@@ -14,43 +14,133 @@ declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
+    fbq?: (...args: unknown[]) => void;
   }
 }
 
 type ConsentRecord = {
   analytics?: boolean;
+  marketing?: boolean;
   version?: number;
 };
 
-function hasAnalyticsConsent(): boolean {
-  if (typeof window === "undefined") return false;
+type MetaEventParameters = Record<string, unknown>;
+
+type PendingMetaEvent = {
+  eventName: string;
+  parameters: MetaEventParameters;
+  eventId?: string;
+};
+
+const pendingMetaEvents: PendingMetaEvent[] = [];
+
+function readConsent(): ConsentRecord | null {
+  if (typeof window === "undefined") return null;
 
   const entry = document.cookie
     .split(";")
     .map((part) => part.trim())
     .find((part) => part.startsWith("oude-cookie-consent="));
 
-  if (!entry) return false;
+  if (!entry) return null;
 
   try {
-    const value = JSON.parse(
+    return JSON.parse(
       decodeURIComponent(entry.slice("oude-cookie-consent=".length)),
     ) as ConsentRecord;
-    return value.version === 1 && value.analytics === true;
   } catch {
-    return false;
+    return null;
   }
+}
+
+function hasAnalyticsConsent(): boolean {
+  const consent = readConsent();
+  return consent?.version === 1 && consent.analytics === true;
+}
+
+function hasMarketingConsent(): boolean {
+  const consent = readConsent();
+  return consent?.version === 1 && consent.marketing === true;
 }
 
 export function trackEcommerceEvent(
   eventName: string,
   parameters: Record<string, unknown>,
 ): void {
-  if (!hasAnalyticsConsent()) return;
+  if (typeof window === "undefined" || !hasAnalyticsConsent()) return;
 
   window.dataLayer = window.dataLayer || [];
-  // gtag commands are queued in dataLayer until gtag.js is ready.
   window.dataLayer.push(["event", eventName, parameters]);
+}
+
+function flushPendingMetaEvents(): void {
+  if (typeof window === "undefined") return;
+
+  if (!hasMarketingConsent()) {
+    pendingMetaEvents.length = 0;
+    return;
+  }
+
+  if (typeof window.fbq !== "function") return;
+
+  while (pendingMetaEvents.length > 0) {
+    const event = pendingMetaEvents.shift();
+    if (!event) continue;
+
+    if (event.eventId) {
+      window.fbq("track", event.eventName, event.parameters, {
+        eventID: event.eventId,
+      });
+    } else {
+      window.fbq("track", event.eventName, event.parameters);
+    }
+  }
+}
+
+// Retry queued events when the Pixel becomes ready or consent is updated.
+if (typeof window !== "undefined") {
+  window.addEventListener("oude:meta-pixel-ready", flushPendingMetaEvents);
+
+  window.addEventListener("oude:consent-updated", () => {
+    if (hasMarketingConsent()) {
+      flushPendingMetaEvents();
+    } else {
+      pendingMetaEvents.length = 0;
+    }
+  });
+}
+
+export function trackMetaEvent(
+  eventName: string,
+  parameters: MetaEventParameters = {},
+  eventId?: string,
+): boolean {
+  if (typeof window === "undefined" || !hasMarketingConsent()) {
+    return false;
+  }
+
+  // Ensure older queued events are sent before the new event.
+  flushPendingMetaEvents();
+
+  if (typeof window.fbq !== "function") {
+    pendingMetaEvents.push({
+      eventName,
+      parameters,
+      eventId,
+    });
+
+    return true;
+  }
+
+  if (eventId) {
+    window.fbq("track", eventName, parameters, {
+      eventID: eventId,
+    });
+  } else {
+    window.fbq("track", eventName, parameters);
+  }
+
+  return true;
 }
 
 export function toAnalyticsItem(
