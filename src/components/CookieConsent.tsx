@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import Script from "next/script";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   X,
@@ -16,6 +16,49 @@ type CookiePreferences = {
 };
 
 const STORAGE_KEY = "oude-cookie-consent";
+const CONSENT_COOKIE = "oude-cookie-consent";
+const CONSENT_VERSION = 1;
+const CONSENT_MAX_AGE = 60 * 60 * 24 * 180; // 180 days
+
+type StoredConsent = CookiePreferences & {
+  version: number;
+  updatedAt: string;
+};
+
+function writeConsentCookie(value: StoredConsent) {
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${CONSENT_COOKIE}=${encodeURIComponent(
+    JSON.stringify(value)
+  )}; Path=/; Max-Age=${CONSENT_MAX_AGE}; SameSite=Lax${secure}`;
+}
+
+function readConsentCookie(): StoredConsent | null {
+  const entry = document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${CONSENT_COOKIE}=`));
+
+  if (!entry) return null;
+
+  try {
+    return JSON.parse(
+      decodeURIComponent(entry.slice(CONSENT_COOKIE.length + 1))
+    ) as StoredConsent;
+  } catch {
+    return null;
+  }
+}
+
+function clearOptionalTrackingCookies() {
+  const names = document.cookie
+    .split(";")
+    .map((part) => part.trim().split("=")[0])
+    .filter((name) => /^(?:_ga|_gid|_gat|_gcl_|_fbp|_fbc)/.test(name));
+
+  for (const name of names) {
+    document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax`;
+  }
+}
 
 const defaultPreferences: CookiePreferences = {
   essential: true,
@@ -28,29 +71,39 @@ export default function CookieConsent() {
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [preferences, setPreferences] =
     useState<CookiePreferences>(defaultPreferences);
+  const [consentReady, setConsentReady] = useState(false);
 
-  // Restore saved consent after hydration
+  const analyticsId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+  const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+
+  // Restore consent after hydration. The cookie is the persistent consent record;
+  // localStorage is retained as a migration fallback for existing visitors.
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+    const stored = readConsentCookie();
+    let parsed: Partial<StoredConsent> | null = stored;
 
-      if (saved) {
-        const parsed = JSON.parse(saved) as CookiePreferences;
-
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setPreferences({
-          essential: true,
-          analytics: Boolean(parsed.analytics),
-          marketing: Boolean(parsed.marketing),
-        });
-
-        setVisible(false);
-      } else {
-        setVisible(true);
+    if (!parsed) {
+      try {
+        const legacy = localStorage.getItem(STORAGE_KEY);
+        parsed = legacy ? (JSON.parse(legacy) as Partial<StoredConsent>) : null;
+      } catch {
+        parsed = null;
       }
-    } catch {
+    }
+
+    if (parsed && parsed.version === CONSENT_VERSION) {
+      const restored: CookiePreferences = {
+        essential: true,
+        analytics: Boolean(parsed.analytics),
+        marketing: Boolean(parsed.marketing),
+      };
+      setPreferences(restored);
+      setVisible(false);
+    } else {
       setVisible(true);
     }
+
+    setConsentReady(true);
   }, []);
 
   // Allow the footer's Cookies link to reopen the cookie banner
@@ -77,14 +130,25 @@ export default function CookieConsent() {
       marketing: value.marketing,
     };
 
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(finalPreferences)
-    );
+    const storedConsent: StoredConsent = {
+      ...finalPreferences,
+      version: CONSENT_VERSION,
+      updatedAt: new Date().toISOString(),
+    };
+
+    writeConsentCookie(storedConsent);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(storedConsent));
+
+    if (!finalPreferences.analytics && !finalPreferences.marketing) {
+      clearOptionalTrackingCookies();
+    }
 
     setPreferences(finalPreferences);
     setPreferencesOpen(false);
     setVisible(false);
+    window.dispatchEvent(
+      new CustomEvent("oude:consent-updated", { detail: storedConsent })
+    );
   };
 
   const acceptAll = () => {
@@ -116,6 +180,24 @@ export default function CookieConsent() {
     <AnimatePresence>
       {(visible || preferencesOpen) && (
         <>
+          {/* Optional tracking scripts are not downloaded until the matching consent is granted. */}
+          {consentReady && preferences.analytics && analyticsId && (
+            <>
+              <Script
+                src={`https://www.googletagmanager.com/gtag/js?id=${analyticsId}`}
+                strategy="afterInteractive"
+              />
+              <Script id="oude-ga-consent" strategy="afterInteractive">
+                {`window.dataLayer = window.dataLayer || []; function gtag(){window.dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${analyticsId}', { anonymize_ip: true });`}
+              </Script>
+            </>
+          )}
+          {consentReady && preferences.marketing && metaPixelId && (
+            <Script id="oude-meta-pixel" strategy="afterInteractive">
+              {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window, document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '${metaPixelId}'); fbq('track', 'PageView');`}
+            </Script>
+          )}
+
           {/* Main Cookie Consent */}
           {!preferencesOpen && (
             <motion.section
@@ -161,12 +243,12 @@ export default function CookieConsent() {
                       You can accept all cookies, reject optional
                       cookies, or customise your preferences. Learn
                       more in our{" "}
-                      <Link
+                      <a
                         href="/privacy-policy"
                         className="underline underline-offset-4 hover:text-[#9c835a] transition-colors"
                       >
                         Privacy Policy
-                      </Link>.
+                      </a>.
                     </p>
                   </div>
 
