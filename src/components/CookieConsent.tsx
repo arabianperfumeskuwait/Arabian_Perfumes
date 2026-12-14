@@ -90,6 +90,41 @@ function clearGoogleAnalyticsCookies() {
   }
 }
 
+function clearMetaPixelCookies() {
+  // Remove Meta Pixel cookies scoped to this site. This does not affect
+  // authentication, cart, checkout, or essential application cookies.
+  const names = new Set(
+    document.cookie
+      .split(";")
+      .map((part) => part.trim().split("=")[0])
+      .filter((name) => name === "_fbp" || name === "_fbc")
+  );
+  names.add("_fbp");
+  names.add("_fbc");
+
+  const hostname = window.location.hostname;
+  const domains: Array<string | undefined> = [undefined, hostname, `.${hostname}`];
+  for (const name of names) {
+    for (const domain of domains) {
+      const domainPart = domain ? `; Domain=${domain}` : "";
+      document.cookie = `${name}=; Path=/${domainPart}; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax`;
+    }
+  }
+}
+
+function updateMetaPixelConsent(marketing: boolean) {
+  const pixelWindow = window as Window & {
+    fbq?: (...args: unknown[]) => void;
+  };
+
+  if (marketing) {
+    pixelWindow.fbq?.("consent", "grant");
+  } else {
+    pixelWindow.fbq?.("consent", "revoke");
+    clearMetaPixelCookies();
+  }
+}
+
 function updateGoogleAnalyticsConsent(analytics: boolean) {
   const analyticsWindow = window as Window & {
     gtag?: (...args: unknown[]) => void;
@@ -115,9 +150,15 @@ export default function CookieConsent() {
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [preferences, setPreferences] =
     useState<CookiePreferences>(defaultPreferences);
+  // Draft preferences change when a visitor moves a toggle. Track the saved
+  // preferences separately so trackers never load before Save Preferences.
+  const [activePreferences, setActivePreferences] =
+    useState<CookiePreferences>(defaultPreferences);
   const [consentReady, setConsentReady] = useState(false);
 
   const analyticsId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+  const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+  const validMetaPixelId = metaPixelId && /^\d+$/.test(metaPixelId) ? metaPixelId : null;
 
   // Restore consent after hydration. The cookie is the persistent consent record;
   // localStorage is retained as a migration fallback for existing visitors.
@@ -146,12 +187,17 @@ export default function CookieConsent() {
           marketing: Boolean(parsed.marketing),
         };
         setPreferences(restored);
+        setActivePreferences(restored);
         if (!restored.analytics) {
           updateGoogleAnalyticsConsent(false);
+        }
+        if (!restored.marketing) {
+          updateMetaPixelConsent(false);
         }
         setVisible(false);
       } else {
         setVisible(true);
+        setActivePreferences(defaultPreferences);
       }
 
       setConsentReady(true);
@@ -179,7 +225,7 @@ export default function CookieConsent() {
     const finalPreferences: CookiePreferences = {
       essential: true,
       analytics: value.analytics,
-      marketing: false,
+      marketing: value.marketing,
     };
 
     const storedConsent: StoredConsent = {
@@ -194,8 +240,10 @@ export default function CookieConsent() {
     // Apply the updated Google consent immediately. Revoking Analytics also
     // removes existing GA cookies on this host.
     updateGoogleAnalyticsConsent(finalPreferences.analytics);
+    updateMetaPixelConsent(finalPreferences.marketing);
 
     setPreferences(finalPreferences);
+    setActivePreferences(finalPreferences);
     setPreferencesOpen(false);
     setVisible(false);
     window.dispatchEvent(
@@ -207,7 +255,7 @@ export default function CookieConsent() {
     saveConsent({
       essential: true,
       analytics: true,
-      marketing: false,
+      marketing: true,
     });
   };
 
@@ -219,7 +267,7 @@ export default function CookieConsent() {
     });
   };
 
-  const togglePreference = (key: "analytics") => {
+  const togglePreference = (key: "analytics" | "marketing") => {
     setPreferences((current) => ({
       ...current,
       [key]: !current[key],
@@ -228,9 +276,8 @@ export default function CookieConsent() {
 
   return (
     <>
-      {/* Load Google Analytics independently of the banner's visibility.
-          It is still gated by the saved Analytics preference. */}
-      {consentReady && preferences.analytics && analyticsId && (
+      {/* Load Google Analytics only after Analytics consent. */}
+      {consentReady && activePreferences.analytics && analyticsId && (
         <>
           <Script
             src={`https://www.googletagmanager.com/gtag/js?id=${analyticsId}`}
@@ -240,6 +287,14 @@ export default function CookieConsent() {
             {`window.dataLayer = window.dataLayer || []; function gtag(){window.dataLayer.push(arguments);} gtag('consent', 'default', { analytics_storage: 'denied' }); gtag('consent', 'update', { analytics_storage: 'granted' }); gtag('js', new Date()); gtag('config', '${analyticsId}', { anonymize_ip: true });`}
           </Script>
         </>
+      )}
+
+      {/* Meta Pixel is loaded only after explicit Marketing consent.
+          No noscript pixel is used, so it cannot bypass the consent choice. */}
+      {consentReady && activePreferences.marketing && validMetaPixelId && (
+        <Script id="oude-meta-pixel" strategy="afterInteractive">
+          {`(function(f,b,e,v,n,t,s){if(!f.fbq){n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}})(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); window.fbq('consent','grant'); window.fbq('init','${validMetaPixelId}'); window.fbq('track','PageView');`}
+        </Script>
       )}
 
       <AnimatePresence>
@@ -415,20 +470,56 @@ export default function CookieConsent() {
                         type="button"
                         role="switch"
                         aria-checked={preferences.analytics}
-                        onClick={() =>
-                          togglePreference("analytics")
-                        }
-                        className={`relative shrink-0 w-12 h-6 rounded-full transition-colors ${
+                        aria-label="Analytics Cookies"
+                        onClick={() => togglePreference("analytics")}
+                        className={`relative inline-flex shrink-0 w-12 h-6 items-center rounded-full transition-colors ${
                           preferences.analytics
                             ? "bg-[#9c835a]"
                             : "bg-[#d8d2c8]"
                         }`}
                       >
                         <span
-                          className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${
+                          className={`absolute left-1 top-1 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200 ${
                             preferences.analytics
-                              ? "translate-x-7"
-                              : "translate-x-1"
+                              ? "translate-x-6"
+                              : "translate-x-0"
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Marketing consent controls Meta Pixel loading. */}
+                  <div className="pb-2">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="pr-4">
+                        <h3 className="text-sm font-medium mb-2">
+                          Marketing Cookies
+                        </h3>
+
+                        <p className="text-xs leading-6 text-[#77736b]">
+                          Allow marketing measurement with Meta Pixel to help us
+                          understand campaign performance and relevant advertising.
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={preferences.marketing}
+                        aria-label="Marketing Cookies"
+                        onClick={() => togglePreference("marketing")}
+                        className={`relative inline-flex shrink-0 w-12 h-6 items-center rounded-full transition-colors ${
+                          preferences.marketing
+                            ? "bg-[#9c835a]"
+                            : "bg-[#d8d2c8]"
+                        }`}
+                      >
+                        <span
+                          className={`absolute left-1 top-1 w-4 h-4 rounded-full bg-white shadow transition-transform duration-200 ${
+                            preferences.marketing
+                              ? "translate-x-6"
+                              : "translate-x-0"
                           }`}
                         />
                       </button>
