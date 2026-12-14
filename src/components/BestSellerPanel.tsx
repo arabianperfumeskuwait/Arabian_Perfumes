@@ -33,7 +33,7 @@ const mobileHotspots = [
 // ANDROID HOTSPOTS
 const androidHotspots = [
   { slug: "blush-bomb", left: "50%", top: "16.5%" },
-  { slug: "heritage-noir", left: "38.5%", top: "36.1%" },
+  { slug: "heritage-noir", left: "40%", top: "36.1%" },
   { slug: "dahab", left: "61.2%", top: "36.1%" },
   { slug: "velvety-vanille", left: "27.4%", top: "59.8%" },
   { slug: "essence-elixir", left: "50%", top: "59.8%" },
