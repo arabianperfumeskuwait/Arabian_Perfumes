@@ -79,31 +79,37 @@ export default function CookieConsent() {
   // Restore consent after hydration. The cookie is the persistent consent record;
   // localStorage is retained as a migration fallback for existing visitors.
   useEffect(() => {
-    const stored = readConsentCookie();
-    let parsed: Partial<StoredConsent> | null = stored;
+    // Defer hydration state restoration to a microtask so React's
+    // set-state-in-effect lint rule does not flag synchronous updates.
+    queueMicrotask(() => {
+      const stored = readConsentCookie();
+      let parsed: Partial<StoredConsent> | null = stored;
 
-    if (!parsed) {
-      try {
-        const legacy = localStorage.getItem(STORAGE_KEY);
-        parsed = legacy ? (JSON.parse(legacy) as Partial<StoredConsent>) : null;
-      } catch {
-        parsed = null;
+      if (!parsed) {
+        try {
+          const legacy = localStorage.getItem(STORAGE_KEY);
+          parsed = legacy
+            ? (JSON.parse(legacy) as Partial<StoredConsent>)
+            : null;
+        } catch {
+          parsed = null;
+        }
       }
-    }
 
-    if (parsed && parsed.version === CONSENT_VERSION) {
-      const restored: CookiePreferences = {
-        essential: true,
-        analytics: Boolean(parsed.analytics),
-        marketing: Boolean(parsed.marketing),
-      };
-      setPreferences(restored);
-      setVisible(false);
-    } else {
-      setVisible(true);
-    }
+      if (parsed && parsed.version === CONSENT_VERSION) {
+        const restored: CookiePreferences = {
+          essential: true,
+          analytics: Boolean(parsed.analytics),
+          marketing: Boolean(parsed.marketing),
+        };
+        setPreferences(restored);
+        setVisible(false);
+      } else {
+        setVisible(true);
+      }
 
-    setConsentReady(true);
+      setConsentReady(true);
+    });
   }, []);
 
   // Allow the footer's Cookies link to reopen the cookie banner

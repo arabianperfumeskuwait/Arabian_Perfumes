@@ -1,10 +1,11 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { PerfumeProduct } from "@/components/ProductCard";
 import { addToCart } from "@/lib/cart";
+import { toAnalyticsItem, trackEcommerceEvent } from "@/lib/analytics";
 
 type CollectionType =
   | "standard"
@@ -44,6 +45,14 @@ export default function ProductPurchase({
   const [added, setAdded] = useState(false);
 
   const isAvailable = product.stockStatus === "IN_STOCK";
+
+  useEffect(() => {
+    trackEcommerceEvent("view_item", {
+      currency: "INR",
+      value: Number(product.price) || 0,
+      items: [toAnalyticsItem(product, "", 1)],
+    });
+  }, [product]);
 
   function handleAddToCart() {
     if (!isAvailable || !selectedSize) return;

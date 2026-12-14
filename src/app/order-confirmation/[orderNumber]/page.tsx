@@ -14,6 +14,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getCheckoutUser } from "@/lib/checkout-server";
 import { prisma } from "@/lib/prisma";
+import PurchaseAnalytics from "@/components/PurchaseAnalytics";
 
 export const instant = false;
 
@@ -76,8 +77,28 @@ export default async function OrderConfirmationPage({
         ? "Payment Failed"
         : "Payment Pending";
 
+  const analyticsItems = order.items.map((item) => ({
+    item_id: item.productSlug,
+    item_name: item.productName,
+    item_brand: "ARABIAN PERFUMES",
+    item_category: item.productSubtitle || "Fragrance",
+    item_variant: item.selectedSize,
+    price: Number(item.unitPrice),
+    quantity: item.quantity,
+  }));
+
   return (
     <main className="min-h-screen bg-[#f7f5f0] text-[#171614]">
+      <PurchaseAnalytics
+        orderNumber={order.orderNumber}
+        paymentStatus={order.paymentStatus}
+        paymentMethod={order.paymentMethod}
+        currency={order.currency}
+        value={Number(order.totalAmount)}
+        shipping={Number(order.shippingAmount)}
+        discount={Number(order.discountAmount)}
+        items={analyticsItems}
+      />
       <Header />
 
       <section className="border-b border-[#ded9d0]">

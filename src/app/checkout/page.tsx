@@ -23,6 +23,7 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { clearCart, getCart, subscribeToCart, type CartItem } from "@/lib/cart";
+import { toAnalyticsItem, trackEcommerceEvent } from "@/lib/analytics";
 import { PICKUP_LOCATIONS } from "@/lib/pickup-locations";
 
 type ArabicLocationRecord = {
@@ -490,6 +491,39 @@ export default function CheckoutPage() {
     }
 
     setSubmitting(true);
+
+    const analyticsItems = cartItems.map((item) => {
+      const variant = item.variants?.find(
+        (entry) => entry.size === item.selectedSize,
+      );
+      return toAnalyticsItem(
+        { ...item, price: variant?.price ?? item.price },
+        item.selectedSize,
+        item.quantity,
+      );
+    });
+    const checkoutValue = analyticsItems.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0,
+    );
+
+    trackEcommerceEvent("begin_checkout", {
+      currency: "INR",
+      value: checkoutValue,
+      items: analyticsItems,
+    });
+    trackEcommerceEvent("add_shipping_info", {
+      currency: "INR",
+      value: checkoutValue,
+      shipping_tier: fulfilmentMethod,
+      items: analyticsItems,
+    });
+    trackEcommerceEvent("add_payment_info", {
+      currency: "INR",
+      value: checkoutValue,
+      payment_type: paymentMethod,
+      items: analyticsItems,
+    });
 
     try {
       if (!idempotencyKey.current) {

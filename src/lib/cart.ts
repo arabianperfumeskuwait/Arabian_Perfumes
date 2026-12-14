@@ -1,5 +1,6 @@
 
 import type { PerfumeProduct } from "@/components/ProductCard";
+import { toAnalyticsItem, trackEcommerceEvent } from "@/lib/analytics";
 
 export type CartItem = PerfumeProduct & {
   selectedSize: string;
@@ -71,6 +72,21 @@ export function addToCart(
   }
 
   saveCart(items);
+
+  const selectedVariant = product.variants?.find(
+    (variant) => variant.size === selectedSize,
+  );
+  const analyticsProduct = {
+    ...product,
+    price: selectedVariant?.price ?? product.price,
+  };
+
+  trackEcommerceEvent("add_to_cart", {
+    currency: "INR",
+    value: Number(analyticsProduct.price) * quantity,
+    items: [toAnalyticsItem(analyticsProduct, selectedSize, quantity)],
+  });
+
   return items;
 }
 
