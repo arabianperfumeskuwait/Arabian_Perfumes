@@ -49,14 +49,58 @@ function readConsentCookie(): StoredConsent | null {
   }
 }
 
-function clearOptionalTrackingCookies() {
-  const names = document.cookie
-    .split(";")
-    .map((part) => part.trim().split("=")[0])
-    .filter((name) => /^(?:_ga|_gid|_gat|_gcl_|_fbp|_fbc)/.test(name));
+function clearGoogleAnalyticsCookies() {
+  // Only remove Google Analytics cookies. Do not touch authentication,
+  // cart, checkout, or other essential application cookies.
+  const names = new Set(
+    document.cookie
+      .split(";")
+      .map((part) => part.trim().split("=")[0])
+      .filter((name) => /^(?:_ga(?:_|$)|_gid$|_gat(?:_|$))/.test(name))
+  );
+
+  // Include the standard GA cookie names in case one is not currently
+  // exposed in document.cookie but was created on this host.
+  names.add("_ga");
+  names.add("_gid");
+
+  const hostname = window.location.hostname;
+  const domains: Array<string | undefined> = [
+    undefined, // host-only cookie
+    hostname,
+    `.${hostname}`,
+  ];
+
+  const paths = new Set<string>(["/", window.location.pathname]);
+  const segments = window.location.pathname.split("/").filter(Boolean);
+  let currentPath = "";
+  for (const segment of segments) {
+    currentPath += `/${segment}`;
+    paths.add(currentPath);
+    paths.add(`${currentPath}/`);
+  }
 
   for (const name of names) {
-    document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax`;
+    for (const path of paths) {
+      for (const domain of domains) {
+        const domainPart = domain ? `; Domain=${domain}` : "";
+        document.cookie = `${name}=; Path=${path}${domainPart}; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax`;
+      }
+    }
+  }
+}
+
+function updateGoogleAnalyticsConsent(analytics: boolean) {
+  const analyticsWindow = window as Window & {
+    gtag?: (...args: unknown[]) => void;
+  };
+
+  analyticsWindow.gtag?.("consent", "update", {
+    analytics_storage: analytics ? "granted" : "denied",
+  });
+
+  if (!analytics) {
+    clearGoogleAnalyticsCookies();
   }
 }
 
@@ -74,7 +118,6 @@ export default function CookieConsent() {
   const [consentReady, setConsentReady] = useState(false);
 
   const analyticsId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-  const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
   // Restore consent after hydration. The cookie is the persistent consent record;
   // localStorage is retained as a migration fallback for existing visitors.
@@ -103,6 +146,9 @@ export default function CookieConsent() {
           marketing: Boolean(parsed.marketing),
         };
         setPreferences(restored);
+        if (!restored.analytics) {
+          updateGoogleAnalyticsConsent(false);
+        }
         setVisible(false);
       } else {
         setVisible(true);
@@ -133,7 +179,7 @@ export default function CookieConsent() {
     const finalPreferences: CookiePreferences = {
       essential: true,
       analytics: value.analytics,
-      marketing: value.marketing,
+      marketing: false,
     };
 
     const storedConsent: StoredConsent = {
@@ -145,9 +191,9 @@ export default function CookieConsent() {
     writeConsentCookie(storedConsent);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(storedConsent));
 
-    if (!finalPreferences.analytics && !finalPreferences.marketing) {
-      clearOptionalTrackingCookies();
-    }
+    // Apply the updated Google consent immediately. Revoking Analytics also
+    // removes existing GA cookies on this host.
+    updateGoogleAnalyticsConsent(finalPreferences.analytics);
 
     setPreferences(finalPreferences);
     setPreferencesOpen(false);
@@ -161,7 +207,7 @@ export default function CookieConsent() {
     saveConsent({
       essential: true,
       analytics: true,
-      marketing: true,
+      marketing: false,
     });
   };
 
@@ -173,9 +219,7 @@ export default function CookieConsent() {
     });
   };
 
-  const togglePreference = (
-    key: "analytics" | "marketing"
-  ) => {
+  const togglePreference = (key: "analytics") => {
     setPreferences((current) => ({
       ...current,
       [key]: !current[key],
@@ -183,27 +227,24 @@ export default function CookieConsent() {
   };
 
   return (
-    <AnimatePresence>
-      {(visible || preferencesOpen) && (
+    <>
+      {/* Load Google Analytics independently of the banner's visibility.
+          It is still gated by the saved Analytics preference. */}
+      {consentReady && preferences.analytics && analyticsId && (
         <>
-          {/* Optional tracking scripts are not downloaded until the matching consent is granted. */}
-          {consentReady && preferences.analytics && analyticsId && (
-            <>
-              <Script
-                src={`https://www.googletagmanager.com/gtag/js?id=${analyticsId}`}
-                strategy="afterInteractive"
-              />
-              <Script id="oude-ga-consent" strategy="afterInteractive">
-                {`window.dataLayer = window.dataLayer || []; function gtag(){window.dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${analyticsId}', { anonymize_ip: true });`}
-              </Script>
-            </>
-          )}
-          {consentReady && preferences.marketing && metaPixelId && (
-            <Script id="oude-meta-pixel" strategy="afterInteractive">
-              {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window, document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '${metaPixelId}'); fbq('track', 'PageView');`}
-            </Script>
-          )}
+          <Script
+            src={`https://www.googletagmanager.com/gtag/js?id=${analyticsId}`}
+            strategy="afterInteractive"
+          />
+          <Script id="oude-ga-consent" strategy="afterInteractive">
+            {`window.dataLayer = window.dataLayer || []; function gtag(){window.dataLayer.push(arguments);} gtag('consent', 'default', { analytics_storage: 'denied' }); gtag('consent', 'update', { analytics_storage: 'granted' }); gtag('js', new Date()); gtag('config', '${analyticsId}', { anonymize_ip: true });`}
+          </Script>
+        </>
+      )}
 
+      <AnimatePresence>
+        {(visible || preferencesOpen) && (
+          <>
           {/* Main Cookie Consent */}
           {!preferencesOpen && (
             <motion.section
@@ -394,44 +435,6 @@ export default function CookieConsent() {
                     </div>
                   </div>
 
-                  {/* Marketing */}
-                  <div className="pb-2">
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="pr-4">
-                        <h3 className="text-sm font-medium mb-2">
-                          Marketing Cookies
-                        </h3>
-
-                        <p className="text-xs leading-6 text-[#77736b]">
-                          Allow us to deliver relevant content,
-                          understand campaign performance and
-                          personalise your experience.
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={preferences.marketing}
-                        onClick={() =>
-                          togglePreference("marketing")
-                        }
-                        className={`relative shrink-0 w-12 h-6 rounded-full transition-colors ${
-                          preferences.marketing
-                            ? "bg-[#9c835a]"
-                            : "bg-[#d8d2c8]"
-                        }`}
-                      >
-                        <span
-                          className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform ${
-                            preferences.marketing
-                              ? "translate-x-7"
-                              : "translate-x-1"
-                          }`}
-                        />
-                      </button>
-                    </div>
-                  </div>
                 </div>
 
                 {/* Modal Actions */}
@@ -453,8 +456,9 @@ export default function CookieConsent() {
               </motion.div>
             </>
           )}
-        </>
-      )}
-    </AnimatePresence>
+          </>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
