@@ -49,11 +49,32 @@ const fixedBannerHotspots = [
   { slug: "urban-legend", left: "69.5%", top: "58.5%" },
 ];
 
-const subscribeToDevice = () => () => {};
+const subscribeToDevice = (callback: () => void) => {
+  window.addEventListener("resize", callback);
+  window.addEventListener("orientationchange", callback);
 
-const getAndroidSnapshot = () =>
-  typeof navigator !== "undefined" &&
-  /Android/i.test(navigator.userAgent);
+  return () => {
+    window.removeEventListener("resize", callback);
+    window.removeEventListener("orientationchange", callback);
+  };
+};
+
+const getAndroidSnapshot = () => {
+  if (
+    typeof navigator === "undefined" ||
+    typeof window === "undefined"
+  ) {
+    return false;
+  }
+
+  const isAndroidDevice = /Android/i.test(navigator.userAgent);
+
+  const screenRatio =
+    Math.max(window.screen.width, window.screen.height) /
+    Math.min(window.screen.width, window.screen.height);
+
+  return isAndroidDevice && screenRatio >= 2.15;
+};
 
 const getServerSnapshot = () => false;
 
@@ -65,7 +86,7 @@ export default function BestSellerPanel({
 
   const [isOpen, setIsOpen] = useState(false);
 
-  const isAndroid = useSyncExternalStore(
+  const isLongAndroid = useSyncExternalStore(
     subscribeToDevice,
     getAndroidSnapshot,
     getServerSnapshot
@@ -218,7 +239,7 @@ export default function BestSellerPanel({
 
                 {/* Mobile Hotspots */}
                 <div className="block sm:hidden">
-                  {(isAndroid ? androidHotspots : mobileHotspots).map(
+                  {(isLongAndroid ? androidHotspots : mobileHotspots).map(
                     (hotspot, index) => (
                     <motion.button
                       key={hotspot.slug}
