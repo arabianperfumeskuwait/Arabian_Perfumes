@@ -147,7 +147,7 @@ export default function Footer() {
               <a href="#" className="hover:text-[#b59a69] transition-colors">
                 Sitemap
               </a>
-              <a href="#" className="hover:text-[#b59a69] transition-colors">
+              <a href="/privacy-policy" className="hover:text-[#b59a69] transition-colors">
                 Legal & Privacy
               </a>
               <button
