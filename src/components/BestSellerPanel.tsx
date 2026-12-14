@@ -194,11 +194,13 @@ export default function BestSellerPanel({
             >
               <div className="relative w-full overflow-hidden bg-[#eee2ca]">
                 <Image
-                  fill
-                  sizes="100vw"
                   src="/images/optimized/standard-fragrances-banner.webp"
                   alt="Arabian Perfumes Standard Fragrances"
-                  className="object-fill"
+                  width={1920}
+                  height={1074}
+                  priority
+                  sizes="100vw"
+                  className="block w-full h-auto"
                 />
 
                 {/* Desktop Hotspots */}
