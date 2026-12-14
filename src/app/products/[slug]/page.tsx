@@ -9,7 +9,6 @@ import {
   getRelatedProducts,
 } from "@/lib/product-repository";
 import ProductImageGallery from "@/components/ProductImageGallery";
-import ProductSizeSelector from "@/components/ProductSizeSelector";
 import ProductPurchase from "@/components/ProductPurchase";
 import RelatedProducts from "@/components/RelatedProducts";
 
@@ -73,6 +72,8 @@ async function ProductContent({ params }: ProductPageProps) {
                     ...product.galleryImages,
                   ]}
                   name={product.name}
+                  product={product}
+                  collection={product.collection}
                 />
               </div>
 

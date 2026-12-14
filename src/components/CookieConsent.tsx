@@ -1,11 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   X,
   Cookie,
-  ChevronRight,
   ShieldCheck,
 } from "lucide-react";
 
@@ -37,6 +37,7 @@ export default function CookieConsent() {
       if (saved) {
         const parsed = JSON.parse(saved) as CookiePreferences;
 
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setPreferences({
           essential: true,
           analytics: Boolean(parsed.analytics),
@@ -160,12 +161,12 @@ export default function CookieConsent() {
                       You can accept all cookies, reject optional
                       cookies, or customise your preferences. Learn
                       more in our{" "}
-                      <a
+                      <Link
                         href="/privacy-policy"
                         className="underline underline-offset-4 hover:text-[#9c835a] transition-colors"
                       >
                         Privacy Policy
-                      </a>.
+                      </Link>.
                     </p>
                   </div>
 

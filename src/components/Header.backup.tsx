@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Menu,
@@ -124,7 +125,7 @@ export default function Header() {
             </div>
 
             {/* CENTER LOGO */}
-            <a
+            <Link
               href="/"
               onClick={closeAll}
               aria-label="ARABIAN PERFUMES Home"
@@ -144,7 +145,7 @@ export default function Header() {
               <span className="mt-0.5 text-[9px] font-bold tracking-[0.28em] text-[#f7f5f0] sm:text-[9px]">
                 ARABIAN PERFUMES
               </span>
-            </a>
+            </Link>
 
             {/* RIGHT ACTIONS */}
             <div className="flex items-center gap-3 sm:gap-5 md:gap-6">
@@ -476,7 +477,7 @@ export default function Header() {
                     />
 
                     <h3 className="heading-serif text-2xl mb-3">
-                      We're here to assist.
+                      We&apos;re here to assist.
                     </h3>
 
                     <p className="text-sm text-[#77736b] leading-7 mb-7">

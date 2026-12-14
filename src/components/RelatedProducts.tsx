@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
@@ -118,7 +119,11 @@ export default function RelatedProducts({
             <article className="group">
               <div className="relative aspect-[4/5] overflow-hidden bg-[#e9e5dc]">
                 <Link href={getProductHref(product)}>
-                  <img
+                  <Image
+                    width={800}
+                      height={1000}
+                      unoptimized
+
                     src={product.image}
                     alt={product.name}
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
@@ -219,7 +224,11 @@ export default function RelatedProducts({
 
                 <div className="flex gap-5">
                   <div className="h-36 w-28 shrink-0 overflow-hidden bg-[#e9e5dc] sm:h-44 sm:w-36">
-                    <img
+                    <Image
+                      width={800}
+                      height={1000}
+                      unoptimized
+
                       src={selectedProduct.image}
                       alt={selectedProduct.name}
                       className="h-full w-full object-cover"

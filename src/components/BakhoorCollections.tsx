@@ -50,11 +50,12 @@ export default function BakhoorCollectionsPage({
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-8">
-            {products.map((product) => (
+            {products.map((product, index) => (
               <ProductCard
                 key={product.id}
                 product={product}
                 collection="bakhoor"
+                eagerImage={index === 0}
               />
             ))}
           </div>

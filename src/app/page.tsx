@@ -275,7 +275,7 @@ export default function Home() {
 
               {/* DISCOVER COLLECTION */}
               <div className="absolute inset-0 z-20 flex items-center pt-125 justify-center">
-                <a
+                <Link
                   href="/standard-collections"
                   className="group inline-flex items-center justify-center gap-3
                     border border-white bg-transparent text-white
@@ -285,7 +285,7 @@ export default function Home() {
                     hover:bg-white/30 hover:text-black hover:border-white/30"
                 >
                   <span>DISCOVER THE COLLECTION</span>
-                </a>
+                </Link>
               </div>
 
             </div>
@@ -325,7 +325,7 @@ export default function Home() {
               viewport={{ once: true }}
               className="section-label mb-5"
             >
-              ARABIAN PERFUME'S
+              ARABIAN PERFUME&apos;S
             </motion.p>
 
             <motion.h2
@@ -345,7 +345,7 @@ export default function Home() {
           </div>
 
           {/* Product Carousel */}
-          <ProductCarousel products={products} />
+          <ProductCarousel products={products} eagerFirstImage />
 
           {/* View All */}
           <div className="text-center mt-14">
@@ -434,7 +434,7 @@ export default function Home() {
               viewport={{ once: true }}
               className="section-label mb-1"
             >
-              ARABIAN PERFUME'S
+              ARABIAN PERFUME&apos;S
             </motion.p>
 
             <motion.h2
@@ -625,12 +625,12 @@ export default function Home() {
                   : "ADD TO CART"}
           </button>
 
-          <a
+          <Link
             href="/products/essence-elixir"
             className="mt-6 block text-center text-xs tracking-[0.15em] underline underline-offset-4"
           >
             VIEW PRODUCT DETAILS
-          </a>
+          </Link>
         </div>
       </section>
 

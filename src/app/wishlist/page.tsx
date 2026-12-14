@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Heart, Trash2, ArrowRight } from "lucide-react";
 import { useWishlist } from "@/components/WishlistProvider";
@@ -66,7 +67,7 @@ export default function WishlistPage() {
             </h2>
 
             <p className="mx-auto mt-4 max-w-sm text-sm leading-7 text-[#77736b]">
-              You haven't saved any fragrances yet. Explore our
+              You haven&apos;t saved any fragrances yet. Explore our
               collections and discover something exceptional.
             </p>
 
@@ -96,7 +97,11 @@ export default function WishlistPage() {
                     <div className="relative aspect-[4/5] overflow-hidden bg-[#e9e5dc]">
                       <Link href={productHref}>
                         {item.image ? (
-                          <img
+                          <Image
+                            width={800}
+                      height={1000}
+                      unoptimized
+
                             src={item.image}
                             alt={item.name}
                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"

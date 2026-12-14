@@ -1,5 +1,4 @@
 import "server-only";
-import { impressionProducts } from "@/data/impression-products";
 import type { PerfumeProduct } from "@/components/ProductCard";
 
 import {

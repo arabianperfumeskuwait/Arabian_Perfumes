@@ -1,4 +1,5 @@
 
+import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -195,7 +196,11 @@ export default async function OrderConfirmationPage({
                 >
                   <div className="h-24 w-20 shrink-0 overflow-hidden bg-[#e9e5dc]">
                     {item.productImage ? (
-                      <img
+                      <Image
+                        width={800}
+                      height={1000}
+                      unoptimized
+
                         src={item.productImage}
                         alt={item.productName}
                         className="h-full w-full object-cover"

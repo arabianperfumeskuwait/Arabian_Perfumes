@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { signIn, signOut, useSession } from "next-auth/react";
 import {
   X,
@@ -57,6 +58,7 @@ interface CustomerOrder {
 
 export default function AccountPanel({ onClose }: AccountPanelProps) {
   const { data: session, status } = useSession();
+  const router = useRouter();
 
   const [step, setStep] = useState<AuthStep>("email");
   const [email, setEmail] = useState("");
@@ -68,7 +70,6 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [forgotEmailLoading, setForgotEmailLoading] = useState(false);
 
   const isAuthenticated = status === "authenticated";
 
@@ -106,6 +107,7 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
 
   useEffect(() => {
     if (isAuthenticated) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchOrders();
     }
   }, [isAuthenticated]);
@@ -177,7 +179,7 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
 
       // Reload so NextAuth reads the newly created database session.
       if (isRegistering) {
-        window.location.href = "/account/complete-profile";
+        router.push("/account/complete-profile");
       } else {
         // Refresh NextAuth session after login.
         window.location.reload();
@@ -469,7 +471,11 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
                             >
                               <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-[#f5f2ed]">
                                 {item.productImage ? (
-                                  <img
+                                  <Image
+                                    width={800}
+                      height={1000}
+                      unoptimized
+
                                     src={item.productImage}
                                     alt={item.productName}
                                     className="h-full w-full object-cover"
@@ -528,7 +534,10 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
                             <span className="inline-flex items-center gap-2">
                               <span className="text-[#2457a7]">Payment Method:</span>
                               {order.paymentMethod === "RAZORPAY" && (
-                                <img
+                                <Image
+                                  width={100}
+                      height={20}
+
                                   src="/images/razorpay-logo.png"
                                   alt="Razorpay"
                                   className="h-4 w-auto object-contain"
@@ -634,7 +643,11 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
                       }
                       className="mt-5 flex h-12 w-full items-center justify-center gap-3 rounded-xl border-2 border-[#a58aff] bg-[#5132ed] text-sm font-semibold text-white shadow-[0_2px_5px_rgba(81,50,237,0.2)] transition-all hover:bg-[#4325d5] active:scale-[0.99]"
                     >
-                      <img
+                      <Image
+                        width={16}
+                      height={16}
+                      unoptimized
+
                         src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
                         alt=""
                         className="h-4 w-4 rounded-full bg-white p-[2px]"

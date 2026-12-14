@@ -1,4 +1,5 @@
 
+import Image from "next/image";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -6,10 +7,8 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductImageGallery from "@/components/ProductImageGallery";
-import ProductSizeSelector from "@/components/ProductSizeSelector";
 import ProductPurchase from "@/components/ProductPurchase";
 import RelatedProducts from "@/components/RelatedProducts";
-import { motion } from "framer-motion";
 import AnimatedMainAccords from "@/components/AnimatedMainAccords";
 import {
   getProductBySlug,
@@ -79,9 +78,11 @@ async function ProductContent({ params }: ProductPageProps) {
                 <ProductImageGallery
                   images={[
                     product.image,
-                    ...product.galleryImages,
+                      ...product.galleryImages,
                   ]}
                   name={product.name}
+                  product={product}
+                  collection={entry.collection}
                 />
               </div>
 
@@ -221,7 +222,11 @@ async function ProductContent({ params }: ProductPageProps) {
             <div className="flex min-w-0 items-center justify-center">
               <div className="flex h-[270px] w-full items-center justify-center sm:h-[380px] md:h-[480px]">
                 {product.accordsImage && (
-                  <img
+                  <Image
+                    width={800}
+                      height={1000}
+                      unoptimized
+
                     src={product.accordsImage}
                     alt={`${product.name} Main Accords`}
                     className="max-h-[50%] max-w-[50%] object-contain"
@@ -236,7 +241,10 @@ async function ProductContent({ params }: ProductPageProps) {
 
               {/* BRAND LOGO */}
                 <div className="mb-3 flex justify-center sm:mb-5">
-                  <img
+                  <Image
+                    width={240}
+                      height={80}
+
                     src="/images/Logo.png"
                     alt="Arabian Perfumes"
                     className="h-10 w-auto object-contain sm:h-14 md:h-16"

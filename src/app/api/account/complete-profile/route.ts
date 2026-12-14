@@ -12,13 +12,6 @@ const allowedTitles = [
   "Prefer not to say",
 ];
 
-const allowedGenders = [
-  "Male",
-  "Female",
-  "Other",
-  "Prefer not to say",
-];
-
 const allowedCountryCodes = [
   "+91", "+971", "+965", "+966", "+1",
   "+44", "+974", "+968", "+973", "+92",

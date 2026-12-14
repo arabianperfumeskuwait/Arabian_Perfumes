@@ -1,4 +1,5 @@
 
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
@@ -69,6 +70,8 @@ export default async function CollectionProductPage({
                     ...product.galleryImages,
                   ]}
                   name={product.name}
+                  product={product}
+                  collection={product.collection}
                 />
               </div>
 
@@ -236,7 +239,11 @@ export default async function CollectionProductPage({
             {/* PRODUCT IMAGE - LEFT */}
             <div className="flex min-w-0 items-center justify-center">
               <div className="flex h-[270px] w-full items-center justify-center sm:h-[380px] md:h-[480px]">
-                <img
+                <Image
+                  width={800}
+                      height={1000}
+                      unoptimized
+
                   src={product.image}
                   alt={product.name}
                   className="h-full w-full object-contain"
@@ -249,7 +256,10 @@ export default async function CollectionProductPage({
       
               {/* BRAND LOGO */}
               <div className="mb-3 flex justify-center sm:mb-5">
-                <img
+                <Image
+                  width={240}
+                      height={80}
+
                   src="/images/Logo.png"
                   alt="Arabian Perfumes"
                   className="h-10 w-auto object-contain sm:h-14 md:h-16"

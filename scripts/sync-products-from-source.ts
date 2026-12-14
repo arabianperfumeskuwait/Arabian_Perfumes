@@ -160,21 +160,6 @@ async function main() {
           stockStatus: product.stockStatus,
         };
 
-        const relations = {
-          images: {
-            deleteMany: {},
-            create: getProductImages(product),
-          },
-          variants: {
-            deleteMany: {},
-            create: getProductVariants(product),
-          },
-          fragranceNotes: {
-            deleteMany: {},
-            create: getFragranceNotes(product),
-          },
-        };
-
         if (existingSlugs.has(product.slug)) {
           // Update existing product and replace its related records.
           await tx.product.update({

@@ -1,7 +1,9 @@
 
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
+import Link from "next/link";
 import { ChevronDown, Camera, Mail } from "lucide-react";
 
 const footerSections = [
@@ -130,7 +132,10 @@ export default function Footer() {
           {/* Country and Legal Links */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5 mb-12">
             <div className="text-xs flex items-center gap-2">
-              <img
+              <Image
+                width={16}
+                      height={12}
+
                 src="/images/optimized/india-flag.webp"
                 alt="India"
                 className="w-4 h-3 object-cover"
@@ -189,12 +194,12 @@ export default function Footer() {
 
           {/* Brand Logo */}
           <div className="text-center pt-16 md:pt-20">
-            <a
+            <Link
               href="/"
               className="inline-block font-serif text-xl md:text-3xl tracking-[0.25em]"
             >
               ARABIAN PERFUMES
-            </a>
+            </Link>
 
             <p className="text-[8px] font-bold tracking-[0.45em] mt-3">
               K U W A I T

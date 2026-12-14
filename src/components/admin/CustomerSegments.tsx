@@ -101,11 +101,14 @@ export default function CustomerSegments({ segment }: Props) {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadCustomers();
   }, [loadCustomers]);
 
-  const customers =
-    data?.segments[segment].customers ?? [];
+  const customers = useMemo(
+    () => data?.segments[segment].customers ?? [],
+    [data, segment],
+  );
 
   const filteredCustomers = useMemo(() => {
     const query = search.trim().toLowerCase();

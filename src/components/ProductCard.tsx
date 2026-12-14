@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -50,11 +51,13 @@ export type PerfumeProduct = {
 type ProductCardProps = {
   product: PerfumeProduct;
   collection?: "standard" | "signature" | "concentrated-oil" | "bakhoor" | "impression" | "collection";
+  eagerImage?: boolean;
 };
 
 export default function ProductCard({
   product,
   collection,
+  eagerImage = false,
 }: ProductCardProps) {
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [wishlistBusy, setWishlistBusy] = useState(false);
@@ -105,9 +108,13 @@ export default function ProductCard({
       {/* PRODUCT IMAGE */}
       <div className="relative aspect-[4/5] overflow-hidden bg-[#e9e5dc]">
         <Link href={productHref} className="block h-full w-full">
-          <img
+          <Image
+            width={800}
+            height={1000}
+            unoptimized
             src={product.image}
             alt={product.name}
+            loading={eagerImage ? "eager" : "lazy"}
             draggable={false}
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
             onContextMenu={(e) => e.preventDefault()}
@@ -176,18 +183,24 @@ export default function ProductCard({
 export function ProductCarousel({
   products,
   collection,
+  eagerFirstImage = false,
 }: {
   products: PerfumeProduct[];
   collection?: "standard" | "signature" | "concentrated-oil" | "bakhoor" | "impression" | "collection";
+  eagerFirstImage?: boolean;
 }) {
   return (
     <div className="product-carousel flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden px-5 pb-5 sm:gap-5 md:grid md:grid-cols-4 md:overflow-visible md:px-0 md:pb-0">
-      {products.map((product) => (
+      {products.map((product, index) => (
         <div
           key={product.id}
           className="w-[78%] min-w-[78%] snap-start sm:w-[45%] sm:min-w-[45%] md:w-auto md:min-w-0"
         >
-          <ProductCard product={product} collection={collection} />
+          <ProductCard
+            product={product}
+            collection={collection}
+            eagerImage={eagerFirstImage && index === 0}
+          />
         </div>
       ))}
     </div>

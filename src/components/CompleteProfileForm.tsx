@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Country, State, City } from "country-state-city";
-
+import { useRouter } from "next/navigation";
 import { getCountryByCode } from "countries-cities-ar";
 import { getCitiesByCountry } from "arabic-geo-search";
 
@@ -26,32 +26,6 @@ function normalizeLocationName(value: string) {
     .trim();
 }
 
-const GCC_COUNTRY_CODES = new Set([
-  "DZ", // Algeria
-  "BH", // Bahrain
-  "TD", // Chad
-  "KM", // Comoros
-  "DJ", // Djibouti
-  "EG", // Egypt
-  "IQ", // Iraq
-  "JO", // Jordan
-  "KW", // Kuwait
-  "LB", // Lebanon
-  "LY", // Libya
-  "MR", // Mauritania
-  "MA", // Morocco
-  "OM", // Oman
-  "PS", // Palestine
-  "QA", // Qatar
-  "SA", // Saudi Arabia
-  "SO", // Somalia
-  "SD", // Sudan
-  "SY", // Syria
-  "TN", // Tunisia
-  "AE", // UAE
-  "YE", // Yemen
-]);
-
 // Local Kuwait postal-code fallback for postal codes not covered by the
 // external lookup provider. Extend this map with verified Ministry data.
 const KUWAIT_POSTAL_LOCATIONS: Record<
@@ -60,21 +34,6 @@ const KUWAIT_POSTAL_LOCATIONS: Record<
 > = {
   "20001": { city: "Salmiya", state: "Hawalli" },
 };
-
-function getCountryDisplayName(
-  countryCode: string,
-  englishName: string
-) {
-  if (!GCC_COUNTRY_CODES.has(countryCode)) {
-    return englishName;
-  }
-
-  const arabicName = getCountryByCode(countryCode)?.nameAr;
-
-  return arabicName
-    ? `${englishName} — ${arabicName}`
-    : englishName;
-}
 
 function getArabicDivisionName(countryCode: string, englishName: string) {
   const country = getCountryByCode(countryCode) as
@@ -218,6 +177,7 @@ export default function CompleteProfileForm({
   lastName: initialLastName,
 }: CompleteProfileFormProps) {
   const [title, setTitle] = useState("");
+  const router = useRouter();
   const [firstName, setFirstName] = useState(initialFirstName);
   const [lastName, setLastName] = useState(initialLastName);
   const [countryCode, setCountryCode] = useState("+91");
@@ -429,6 +389,7 @@ export default function CompleteProfileForm({
     const params = new URLSearchParams(window.location.search);
 
     if (params.get("verification") === "1") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setOtpSent(true);
       setVerificationOpen(true);
       void loadActiveOtp();
@@ -672,7 +633,7 @@ export default function CompleteProfileForm({
       }
 
       if (result.success) {
-        window.location.href = "/";
+        router.push("/");
       } else {
         throw new Error("Your account could not be saved. Please try again.");
       }

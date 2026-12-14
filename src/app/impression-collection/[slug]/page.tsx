@@ -66,9 +66,11 @@ export default async function ImpressionProductPage({
                 <ProductImageGallery
                   images={[
                     product.image,
-                    ...product.galleryImages,
+                      ...product.galleryImages,
                   ]}
                   name={product.name}
+                  product={product}
+                  collection={product.collection}
                 />
               </div>
 

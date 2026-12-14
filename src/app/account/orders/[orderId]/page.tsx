@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -168,7 +169,7 @@ function OrderDetailsContent() {
 
   useEffect(() => {
     if (window.Razorpay) {
-      setScriptReady(true);
+      // Razorpay is already available; the initial state handles readiness.
       return;
     }
 
@@ -485,7 +486,11 @@ function OrderDetailsContent() {
               >
                 <div className="h-28 w-24 shrink-0 overflow-hidden bg-[#f5f2ed]">
                   {item.productImage ? (
-                    <img
+                    <Image
+                      width={800}
+                      height={1000}
+                      unoptimized
+
                       src={item.productImage}
                       alt={item.productName}
                       className="h-full w-full object-cover"
@@ -636,7 +641,10 @@ function OrderDetailsContent() {
               <span className="whitespace-nowrap text-[#77736c]">Payment Method</span>
                 <span className="inline-flex items-center justify-end gap-2 w-full">
                   {order.paymentMethod === "RAZORPAY" && (
-                    <img
+                    <Image
+                      width={100}
+                      height={20}
+
                       src="/images/razorpay-logo.png"
                       alt="Razorpay"
                       className="h-4 w-auto object-contain"

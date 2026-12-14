@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -62,6 +63,7 @@ export default function OrdersPage() {
 
   useEffect(() => {
     if (sessionStatus === "authenticated") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchOrders();
     } else if (sessionStatus === "unauthenticated") {
       setLoading(false);
@@ -241,7 +243,11 @@ export default function OrdersPage() {
                       <div key={item.id} className="flex items-center gap-4">
                         <div className="h-24 w-20 shrink-0 overflow-hidden bg-[#f5f2ed]">
                           {item.productImage ? (
-                            <img
+                            <Image
+                              width={800}
+                      height={1000}
+                      unoptimized
+
                               src={item.productImage}
                               alt={item.productName}
                               className="h-full w-full object-cover"
@@ -296,7 +302,10 @@ export default function OrdersPage() {
                       <span className="inline-flex items-center gap-2">
                         <span className="text-[#2457a7]">Payment Method:</span>
                         {order.paymentMethod === "RAZORPAY" && (
-                          <img
+                          <Image
+                            width={100}
+                      height={20}
+
                             src="/images/razorpay-logo.png"
                             alt="Razorpay"
                             className="h-4 w-auto object-contain"

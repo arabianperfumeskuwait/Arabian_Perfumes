@@ -53,10 +53,11 @@ export default function SignatureCollectionsPage({
 
           {/* Signature Products Grid */}
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-8">
-            {products.map((product) => (
+            {products.map((product, index) => (
               <ProductCard
                 key={product.id}
                 product={product}
+                eagerImage={index < 4}
               />
             ))}
           </div>

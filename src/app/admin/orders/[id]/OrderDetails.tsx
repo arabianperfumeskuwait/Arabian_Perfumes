@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -164,6 +165,7 @@ export default function OrderDetails({
   }, [orderId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadOrder();
   }, [loadOrder]);
 
@@ -268,7 +270,11 @@ export default function OrderDetails({
                     className="flex gap-4 border-b border-[#eee9e0] pb-5 last:border-0 last:pb-0"
                   >
                     {item.productImage && (
-                      <img
+                      <Image
+                        width={800}
+                      height={1000}
+                      unoptimized
+
                         src={item.productImage}
                         alt={item.productName}
                         className="h-24 w-20 bg-[#f7f5f0] object-cover"
@@ -343,7 +349,10 @@ export default function OrderDetails({
                   <span className="whitespace-nowrap text-[#77736c]">Payment Method</span>
                     <span className="inline-flex items-center justify-end gap-2 w-full">
                       {order.paymentMethod === "RAZORPAY" && (
-                        <img
+                        <Image
+                          width={100}
+                      height={20}
+
                           src="/images/razorpay-logo.png"
                           alt="Razorpay"
                           className="h-4 w-auto object-contain"

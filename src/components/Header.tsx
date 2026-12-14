@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -55,6 +56,7 @@ export default function Header() {
   } = useWishlist();
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCartItems(getCart());
 
     const unsubscribe = subscribeToCart(() => {
@@ -234,7 +236,7 @@ export default function Header() {
             </div>
 
             {/* CENTER LOGO */}
-            <a
+            <Link
               href="/"
               onClick={closeAll}
               aria-label="ARABIAN PERFUMES Home"
@@ -254,7 +256,7 @@ export default function Header() {
               <span className="mt-0.5 text-[9px] font-bold tracking-[0.28em] text-[#f7f5f0] sm:text-[9px]">
                 ARABIAN PERFUMES
               </span>
-            </a>
+            </Link>
 
             {/* RIGHT ACTIONS */}
             <div className="flex items-center text-white gap-3 sm:gap-5 md:gap-6">
@@ -701,7 +703,7 @@ export default function Header() {
                 {activePanel === "contact" && (
                   <div className="py-8">
                     <h3 className="heading-serif mb-3 text-2xl">
-                      We're here to assist.
+                      We&apos;re here to assist.
                     </h3>
 
                     <p className="mb-7 text-sm leading-7 text-[#77736b]">
@@ -844,7 +846,11 @@ export default function Header() {
                             >
                               <div className="h-28 w-24 shrink-0 overflow-hidden bg-[#e9e5dc]">
                                 {item.image && (
-                                  <img
+                                  <Image
+                                    width={800}
+                      height={1000}
+                      unoptimized
+
                                     src={item.image}
                                     alt={item.name}
                                     className="h-full w-full object-cover"
@@ -947,7 +953,11 @@ export default function Header() {
                               className="flex gap-4 py-5"
                             >
                               <div className="h-28 w-24 shrink-0 overflow-hidden bg-[#e9e5dc]">
-                                <img
+                                <Image
+                                  width={800}
+                      height={1000}
+                      unoptimized
+
                                   src={item.image}
                                   alt={item.name}
                                   className="h-full w-full object-cover"

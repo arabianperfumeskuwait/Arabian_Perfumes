@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -297,6 +298,7 @@ export default function CheckoutPage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCartItems(getCart());
 
     const unsubscribe = subscribeToCart(() => {
@@ -423,6 +425,7 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (paymentMethod !== "RAZORPAY") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setScriptReady(true);
       return;
     }
@@ -458,34 +461,6 @@ export default function CheckoutPage() {
       script.removeEventListener("error", handleError);
     };
   }, [paymentMethod]);
-
-  async function saveAddress(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-    setSuccessMessage("");
-
-    try {
-      const response = await fetch("/api/account/addresses", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(addressForm),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Unable to save address.");
-      }
-
-      await loadAddresses();
-      setSelectedAddress(data.address.id);
-      setShowAddressForm(false);
-      setAddressForm(initialAddress);
-      setSuccessMessage("Delivery address saved successfully.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to save address.");
-    }
-  }
 
   async function handleCheckout(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -1019,18 +994,6 @@ export default function CheckoutPage() {
 
                     <button
                       type="button"
-                      onClick={(event) => {
-                        const form = event.currentTarget.closest("div");
-                        const parentForm = form?.closest("form");
-                        if (parentForm) {
-                          // Address validation and saving are handled separately.
-                        }
-                      }}
-                      className="hidden"
-                    />
-
-                    <button
-                      type="button"
                       onClick={async () => {
                         const required = [
                           addressForm.fullName,
@@ -1200,7 +1163,11 @@ export default function CheckoutPage() {
                     className="flex gap-4"
                   >
                     <div className="h-20 w-16 shrink-0 overflow-hidden bg-[#e9e5dc]">
-                      <img
+                      <Image
+                        width={800}
+                      height={1000}
+                      unoptimized
+
                         src={item.image}
                         alt={item.name}
                         className="h-full w-full object-cover"

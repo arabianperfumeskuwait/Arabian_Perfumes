@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ShoppingBag, Trash2, Plus, Minus, Tag, X } from "lucide-react";
@@ -34,6 +35,7 @@ export default function CartPage() {
     useState<"success" | "error" | "">("");
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCartItems(getCart());
 
     const unsubscribe = subscribeToCart(() => {
@@ -218,7 +220,11 @@ export default function CartPage() {
                       href={`/products/${item.slug}`}
                       className="h-32 w-28 shrink-0 overflow-hidden bg-[#e9e5dc] sm:h-44 sm:w-36"
                     >
-                      <img
+                      <Image
+                        width={800}
+                      height={1000}
+                      unoptimized
+
                         src={item.image}
                         alt={item.name}
                         className="h-full w-full object-cover"

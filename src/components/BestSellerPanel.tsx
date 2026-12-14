@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
@@ -22,19 +23,19 @@ const desktopHotspots = [
 
 const mobileHotspots = [
   { slug: "blush-bomb", left: "50%", top: "15.5%" },
-  { slug: "heritage-noir", left: "39.8%", top: "35.5%" },
-  { slug: "dahab", left: "60.2%", top: "35.5%" },
-  { slug: "velvety-vanille", left: "30%", top: "59%" },
+  { slug: "heritage-noir", left: "38.8%", top: "35.5%" },
+  { slug: "dahab", left: "61.3%", top: "35.5%" },
+  { slug: "velvety-vanille", left: "28%", top: "59%" },
   { slug: "essence-elixir", left: "50%", top: "59%" },
-  { slug: "urban-legend", left: "70%", top: "59%" },
+  { slug: "urban-legend", left: "72%", top: "59%" },
 ];
 
 const fixedBannerHotspots = [
-  { slug: "blush-bomb", left: "50.5%", top: "15.5%" },
-  { slug: "heritage-noir", left: "40.5%", top: "35.5%" },
+  { slug: "blush-bomb", left: "50%", top: "15.5%" },
+  { slug: "heritage-noir", left: "40%", top: "35.5%" },
   { slug: "dahab", left: "60%", top: "35.5%" },
   { slug: "velvety-vanille", left: "31%", top: "58.5%" },
-  { slug: "essence-elixir", left: "50.5%", top: "58.5%" },
+  { slug: "essence-elixir", left: "50%", top: "58.5%" },
   { slug: "urban-legend", left: "69.5%", top: "58.5%" },
 ];
 
@@ -80,10 +81,13 @@ export default function BestSellerPanel({
 
           {/* Banner with hotspots */}
           <div className="relative w-full overflow-hidden bg-[#eee2ca]">
-            <img
+            <Image
+              width={1600}
+                      height={900}
+
               src="/images/optimized/standard-fragrances-banner.webp"
               alt="Arabian Perfumes Standard Fragrances"
-              className="h-full w-full object-cover"
+              className="h-auto w-full object-cover"
             />
 
             {fixedBannerHotspots.map((hotspot, index) => (
@@ -96,8 +100,8 @@ export default function BestSellerPanel({
                 style={{
                   left: hotspot.left,
                   top: hotspot.top,
-                  width: "20px",
-                  height: "20px",
+                  width: "15px",
+                  height: "15px",
                   padding: 0,
                   border: "1px solid rgba(255,255,255,0.4)",
                   borderRadius: "50%",
@@ -145,7 +149,10 @@ export default function BestSellerPanel({
               className="fixed inset-x-0 top-0 z-[102] w-full bg-transparent p-0"
             >
               <div className="relative w-full overflow-hidden bg-[#eee2ca]">
-                <img
+                <Image
+                  width={1600}
+                      height={900}
+
                   src="/images/optimized/standard-fragrances-banner.webp"
                   alt="Arabian Perfumes Standard Fragrances"
                   className="block h-64 w-full border-0 object-cover sm:h-80"
@@ -269,7 +276,11 @@ export default function BestSellerPanel({
                     onClick={() => setIsOpen(false)}
                     className="block h-full w-full"
                   >
-                    <img
+                    <Image
+                      width={800}
+                      height={1000}
+                      unoptimized
+
                       src={encodeURI(selectedProduct.image)}
                       alt={selectedProduct.name}
                       className="h-full w-full object-cover object-center scale-110"

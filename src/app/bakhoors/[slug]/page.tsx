@@ -6,7 +6,6 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductImageGallery from "@/components/ProductImageGallery";
-import ProductSizeSelector from "@/components/ProductSizeSelector";
 import ProductPurchase from "@/components/ProductPurchase";
 import RelatedProducts from "@/components/RelatedProducts";
 import {
@@ -74,6 +73,8 @@ async function ProductContent({ params }: ProductPageProps) {
                     ...product.galleryImages,
                   ]}
                   name={product.name}
+                  product={product}
+                  collection={entry.collection}
                 />
               </div>
 

@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -358,7 +359,11 @@ export default function OrdersDashboard() {
                               className="flex items-center gap-3"
                             >
                               {item.productImage && (
-                                <img
+                                <Image
+                                  width={800}
+                      height={1000}
+                      unoptimized
+
                                   src={item.productImage}
                                   alt={item.productName}
                                   className="h-12 w-12 object-cover"

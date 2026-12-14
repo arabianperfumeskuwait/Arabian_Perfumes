@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -15,8 +16,6 @@ interface GenderShopBannerProps {
 export default function GenderShopBanner({
   himImage = "/images/optimized/for-him-banner.webp",
   herImage = "/images/optimized/for-her-banner.webp",
-  himHref = "/collections/for-him",
-  herHref = "/collections/for-her",
 }: GenderShopBannerProps) {
   const [position, setPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -52,7 +51,11 @@ export default function GenderShopBanner({
             clipPath: `inset(0 0 0 ${position}%)`,
           }}
         >
-          <img
+          <Image
+            width={1600}
+                      height={1200}
+                      unoptimized
+
             src={herImage}
             alt="Fragrances for her"
             className="absolute inset-0 h-full w-full object-cover"
@@ -83,7 +86,11 @@ export default function GenderShopBanner({
             clipPath: `inset(0 ${100 - position}% 0 0)`,
           }}
         >
-          <img
+          <Image
+            width={1600}
+                      height={1200}
+                      unoptimized
+
             src={himImage}
             alt="Fragrances for him"
             className="absolute inset-0 h-full w-full object-cover"
