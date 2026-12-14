@@ -32,12 +32,12 @@ const mobileHotspots = [
 
 // ANDROID HOTSPOTS
 const androidHotspots = [
-  { slug: "blush-bomb", left: "50.00%", top: "16.67%" },
-  { slug: "heritage-noir", left: "41.34%", top: "36.32%" },
-  { slug: "dahab", left: "60.75%", top: "36.32%" },
-  { slug: "velvety-vanille", left: "30.59%", top: "59.70%" },
-  { slug: "essence-elixir", left: "50.00%", top: "59.70%" },
-  { slug: "urban-legend", left: "69.83%", top: "59.70%" },
+  { slug: "blush-bomb", left: "49.90%", top: "14.70%" },
+  { slug: "heritage-noir", left: "40.10%", top: "34.60%" },
+  { slug: "dahab", left: "59.90%", top: "34.60%" },
+  { slug: "velvety-vanille", left: "30.70%", top: "57.70%" },
+  { slug: "essence-elixir", left: "50.00%", top: "57.70%" },
+  { slug: "urban-legend", left: "69.30%", top: "57.70%" },
 ];
 
 const fixedBannerHotspots = [
@@ -125,15 +125,14 @@ export default function BestSellerPanel({
           </h2>
 
           {/* Banner with hotspots */}
-          <div className="relative w-full overflow-hidden bg-[#eee2ca]">
+          <div className="relative aspect-[320/179] w-full overflow-hidden bg-[#eee2ca]">
             <Image
-              width={1600}
-                      height={900}
-
-              src="/images/optimized/standard-fragrances-banner.webp"
-              alt="Arabian Perfumes Standard Fragrances"
-              className="h-auto w-full object-cover"
-            />
+                fill
+                sizes="(max-width: 768px) 100vw, 960px"
+                src="/images/optimized/standard-fragrances-banner.webp"
+                alt="Arabian Perfumes Standard Fragrances"
+                className="object-fill"
+              />
 
             {fixedBannerHotspots.map((hotspot, index) => (
               <motion.button
@@ -195,11 +194,11 @@ export default function BestSellerPanel({
             >
               <div className="relative w-full overflow-hidden bg-[#eee2ca]">
                 <Image
-                  width={1600}
-                  height={900}
+                  fill
+                  sizes="100vw"
                   src="/images/optimized/standard-fragrances-banner.webp"
                   alt="Arabian Perfumes Standard Fragrances"
-                  className="block h-auto w-full border-0 object-contain"
+                  className="object-fill"
                 />
 
                 {/* Desktop Hotspots */}
