@@ -32,12 +32,12 @@ const mobileHotspots = [
 
 // ANDROID HOTSPOTS
 const androidHotspots = [
-  { slug: "blush-bomb", left: "50%", top: "16.5%" },
-  { slug: "heritage-noir", left: "40%", top: "36.1%" },
-  { slug: "dahab", left: "61.2%", top: "36.1%" },
-  { slug: "velvety-vanille", left: "27.4%", top: "59.8%" },
+  { slug: "blush-bomb", left: "50%", top: "16.8%" },
+  { slug: "heritage-noir", left: "41.4%", top: "36.1%" },
+  { slug: "dahab", left: "60.9%", top: "36.1%" },
+  { slug: "velvety-vanille", left: "30.5%", top: "59.8%" },
   { slug: "essence-elixir", left: "50%", top: "59.8%" },
-  { slug: "urban-legend", left: "72.6%", top: "59.8%" },
+  { slug: "urban-legend", left: "69.5%", top: "59.8%" },
 ];
 
 const fixedBannerHotspots = [
@@ -196,11 +196,10 @@ export default function BestSellerPanel({
               <div className="relative w-full overflow-hidden bg-[#eee2ca]">
                 <Image
                   width={1600}
-                      height={900}
-
+                  height={900}
                   src="/images/optimized/standard-fragrances-banner.webp"
                   alt="Arabian Perfumes Standard Fragrances"
-                  className="block h-64 w-full border-0 object-cover sm:h-80"
+                  className="block h-auto w-full border-0 object-contain"
                 />
 
                 {/* Desktop Hotspots */}
