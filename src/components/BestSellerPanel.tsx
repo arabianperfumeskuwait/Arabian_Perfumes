@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useSyncExternalStore, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { Plus, X } from "lucide-react";
@@ -30,6 +30,16 @@ const mobileHotspots = [
   { slug: "urban-legend", left: "72%", top: "59%" },
 ];
 
+// ANDROID HOTSPOTS
+const androidHotspots = [
+  { slug: "blush-bomb", left: "50.1%", top: "15.7%" },
+  { slug: "heritage-noir", left: "38.7%", top: "36.3%" },
+  { slug: "dahab", left: "61.3%", top: "36.3%" },
+  { slug: "velvety-vanille", left: "27.8%", top: "59%" },
+  { slug: "essence-elixir", left: "50.1%", top: "59%" },
+  { slug: "urban-legend", left: "72.2%", top: "59%" },
+];
+
 const fixedBannerHotspots = [
   { slug: "blush-bomb", left: "50%", top: "15.5%" },
   { slug: "heritage-noir", left: "40%", top: "35.5%" },
@@ -39,6 +49,14 @@ const fixedBannerHotspots = [
   { slug: "urban-legend", left: "69.5%", top: "58.5%" },
 ];
 
+const subscribeToDevice = () => () => {};
+
+const getAndroidSnapshot = () =>
+  typeof navigator !== "undefined" &&
+  /Android/i.test(navigator.userAgent);
+
+const getServerSnapshot = () => false;
+
 export default function BestSellerPanel({
   products,
 }: BestSellerPanelProps) {
@@ -46,6 +64,12 @@ export default function BestSellerPanel({
     useState<PerfumeProduct | null>(null);
 
   const [isOpen, setIsOpen] = useState(false);
+
+  const isAndroid = useSyncExternalStore(
+    subscribeToDevice,
+    getAndroidSnapshot,
+    getServerSnapshot
+  );
 
   const handleHotspotClick = (slug: string) => {
     const product = products.find(
@@ -194,7 +218,8 @@ export default function BestSellerPanel({
 
                 {/* Mobile Hotspots */}
                 <div className="block sm:hidden">
-                  {mobileHotspots.map((hotspot, index) => (
+                  {(isAndroid ? androidHotspots : mobileHotspots).map(
+                    (hotspot, index) => (
                     <motion.button
                       key={hotspot.slug}
                       type="button"
