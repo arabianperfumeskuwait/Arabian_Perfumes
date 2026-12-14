@@ -32,12 +32,12 @@ const mobileHotspots = [
 
 // ANDROID HOTSPOTS
 const androidHotspots = [
-  { slug: "blush-bomb", left: "50%", top: "15.97%" },
-  { slug: "heritage-noir", left: "38.70%", top: "36.52%" },
-  { slug: "dahab", left: "61.20%", top: "36.52%" },
-  { slug: "velvety-vanille", left: "27.78%", top: "59.55%" },
-  { slug: "essence-elixir", left: "50.09%", top: "59.55%" },
-  { slug: "urban-legend", left: "72.22%", top: "59.55%" },
+  { slug: "blush-bomb", left: "50%", top: "15.98%" },
+  { slug: "heritage-noir", left: "38.64%", top: "36.28%" },
+  { slug: "dahab", left: "61.23%", top: "36.28%" },
+  { slug: "velvety-vanille", left: "27.67%", top: "59.40%" },
+  { slug: "essence-elixir", left: "50.13%", top: "59.40%" },
+  { slug: "urban-legend", left: "72.59%", top: "59.40%" },
 ];
 
 const fixedBannerHotspots = [
