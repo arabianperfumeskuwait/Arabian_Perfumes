@@ -483,13 +483,15 @@ export default function Home() {
 
         {/* Product Image */}
         <div className="w-full bg-[#eeeae1]">
-          <div className="-mx-4 sm:mx-0">
+          <div className="product-of-week-gallery [&_.product-gallery-wishlist]:!right-7 -mx-4 sm:mx-0">
             <ProductImageGallery
               images={[
                 products[0].image,
                 ...products[0].galleryImages,
               ]}
               name={products[0].name}
+              product={products[0]}
+              collection="standard"
             />
           </div>
         </div>

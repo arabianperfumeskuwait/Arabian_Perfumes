@@ -98,7 +98,7 @@ export default function ProductImageGallery({
               : `Add ${name} to wishlist`
           }
           aria-pressed={saved}
-          className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-[#f7f5f0]/95 text-[#171614] shadow-md transition-all duration-300 hover:scale-105 hover:bg-white disabled:cursor-wait disabled:opacity-60 sm:right-5 sm:top-5"
+          className="product-gallery-wishlist absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-[#f7f5f0]/95 text-[#171614] shadow-md transition-all duration-300 hover:scale-105 hover:bg-white disabled:cursor-wait disabled:opacity-60 sm:right-5 sm:top-5"
         >
           <Heart
             size={21}

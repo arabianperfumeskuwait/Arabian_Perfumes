@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { Plus, X, Check } from "lucide-react";
+import { Plus, X, Check, Heart } from "lucide-react";
+import { useWishlist } from "@/components/WishlistProvider";
 import type { PerfumeProduct } from "@/components/ProductCard";
 import { addToCart } from "@/lib/cart";
 
@@ -86,6 +87,31 @@ export default function RelatedProducts({
 
   const [selectedSize, setSelectedSize] = useState("");
 
+  const { isWishlisted, toggleWishlist } = useWishlist();
+
+  const [wishlistBusyIds, setWishlistBusyIds] = useState<
+    (string | number)[]
+  >([]);
+
+  const handleWishlistClick = async (product: PerfumeProduct) => {
+    if (wishlistBusyIds.includes(product.id)) return;
+
+    setWishlistBusyIds((previous) => [...previous, product.id]);
+
+    try {
+      await toggleWishlist(
+        product,
+        product.collection ?? "standard"
+      );
+    } catch (error) {
+      console.error("Wishlist update failed:", error);
+    } finally {
+      setWishlistBusyIds((previous) =>
+        previous.filter((id) => id !== product.id)
+      );
+    }
+  };
+
   const handleAddToCart = () => {
     if (!selectedProduct || !selectedSize) return;
 
@@ -129,6 +155,30 @@ export default function RelatedProducts({
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                   />
                 </Link>
+
+                {/* WISHLIST BUTTON */}
+                <button
+                  type="button"
+                  onClick={() => handleWishlistClick(product)}
+                  disabled={wishlistBusyIds.includes(product.id)}
+                  aria-label={
+                    isWishlisted(product.slug)
+                      ? `Remove ${product.name} from wishlist`
+                      : `Add ${product.name} to wishlist`
+                  }
+                  aria-pressed={isWishlisted(product.slug)}
+                  className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#f7f5f0]/95 text-[#171614] shadow-sm transition-all duration-300 hover:bg-white disabled:cursor-wait disabled:opacity-60"
+                >
+                  <Heart
+                    size={19}
+                    strokeWidth={1.5}
+                    className={`transition-all duration-300 ${
+                      isWishlisted(product.slug)
+                        ? "fill-[#b59a69] text-[#b59a69]"
+                        : "fill-transparent hover:text-[#b59a69]"
+                    }`}
+                  />
+                </button>
 
                 <button
                   type="button"
