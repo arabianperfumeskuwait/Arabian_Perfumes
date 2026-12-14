@@ -1,6 +1,6 @@
 
 import "server-only";
-import nodemailer from "nodemailer10";
+import nodemailer from "nodemailer";
 
 type SendEmailOptions = {
   to: string;
@@ -22,6 +22,7 @@ export async function sendEmail({
     throw new Error("Gmail SMTP credentials are not configured.");
   }
 
+  // 1. Create Gmail SMTP transporter
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
@@ -30,6 +31,11 @@ export async function sendEmail({
     },
   });
 
+  // 2. Verify Gmail SMTP connection
+  await transporter.verify();
+  console.log("Gmail SMTP connection verified.");
+
+  // 3. Send email
   const result = await transporter.sendMail({
     from: `"Arabian Perfumes" <${gmailUser}>`,
     to,
@@ -37,6 +43,9 @@ export async function sendEmail({
     text,
     html,
   });
+
+  // 4. Log successful delivery to SMTP server
+  console.log("Password reset email sent:", result.messageId);
 
   return {
     messageId: result.messageId,

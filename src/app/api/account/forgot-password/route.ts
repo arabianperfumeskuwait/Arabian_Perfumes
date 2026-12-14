@@ -30,12 +30,17 @@ export async function POST(request: Request) {
       select: {
         email: true,
         isActive: true,
-        passwordHash: true,
       },
     });
 
+    console.log("Password reset account check:", {
+      userFound: !!user,
+      isActive: user?.isActive,
+      hasPasswordHash: user ? "Not checked" : false,
+    });
+
     // Always return the same response to avoid revealing registered emails.
-    if (!user || !user.isActive || !user.passwordHash) {
+    if (!user || !user.isActive) {
       return NextResponse.json({
         success: true,
         message:
@@ -76,6 +81,8 @@ export async function POST(request: Request) {
     const resetUrl = new URL("/reset-password", baseUrl);
     resetUrl.searchParams.set("token", rawToken);
     resetUrl.searchParams.set("email", email);
+
+    console.log("Attempting password reset email through Gmail SMTP.");
 
     await sendEmail({
       to: email,
