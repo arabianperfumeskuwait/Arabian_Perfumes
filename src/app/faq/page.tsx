@@ -27,11 +27,8 @@ export default function FAQPage() {
               <span className="h-px w-9 bg-[#a17d50]" />
             </div>
 
-            <h1 className="font-serif text-4xl leading-[1.15] text-[#302a23] sm:text-5xl lg:text-6xl">
-              Frequently Asked
-              <span className="block italic text-[#a17d50]">
-                Questions
-              </span>
+            <h1 className="font-serif italic text-4xl leading-[1.15] text-[#a17d50] sm:text-5xl lg:text-6xl">
+              How can we help?
             </h1>
 
             <p className="mt-7 max-w-xl text-sm leading-8 text-[#777067] sm:text-base">
@@ -52,20 +49,7 @@ export default function FAQPage() {
       </section>
 
       {/* FAQ content */}
-      <section className="mx-auto max-w-[1100px] px-5 py-14 sm:px-8 sm:py-20">
-        <div className="mb-10 text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#a17d50]">
-            How can we help?
-          </p>
-          <h2 className="mt-3 font-serif text-3xl text-[#302a23] sm:text-4xl">
-            Find your answers
-          </h2>
-          <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-[#81786d]">
-            Search our frequently asked questions or browse by topic
-            to find the information you are looking for.
-          </p>
-        </div>
-
+      <section className="mx-auto max-w-[1100px] px-5 py-5 sm:px-8 sm:py-16">
         <FAQAccordion />
       </section>
 

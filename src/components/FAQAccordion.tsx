@@ -91,7 +91,7 @@ const faqItems = [
 ];
 
 const categories = [
-  "All Questions",
+  "Explore All",
   "Orders",
   "Payments",
   "Shipping",
@@ -100,7 +100,7 @@ const categories = [
 ];
 
 export default function FAQAccordion() {
-  const [activeCategory, setActiveCategory] = useState("All Questions");
+  const [activeCategory, setActiveCategory] = useState("Explore All");
   const [search, setSearch] = useState("");
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
@@ -111,7 +111,7 @@ export default function FAQAccordion() {
       .map((item, index) => ({ ...item, originalIndex: index }))
       .filter((item) => {
         const matchesCategory =
-          activeCategory === "All Questions" ||
+          activeCategory === "Explore All" ||
           item.category === activeCategory;
 
         const matchesSearch =
@@ -166,7 +166,7 @@ export default function FAQAccordion() {
           </span>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {categories.map((category) => {
             const isActive = activeCategory === category;
       
@@ -179,10 +179,10 @@ export default function FAQAccordion() {
                   setOpenIndex(null);
                 }}
                 aria-pressed={isActive}
-                className={`inline-flex min-h-10 items-center rounded-lg justify-center border px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.11em] transition-all duration-200 sm:px-5 ${
+                className={`flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border px-2 py-2 text-center text-[11px] tracking-[0.08em] transition-all duration-300 ${
                   isActive
                     ? "border-[#9b7950] bg-[#9b7950] text-white shadow-sm"
-                    : "border-[#e9e2d8] bg-white text-[#71695f] hover:border-[#b49a77] hover:bg-[#f8f5ef] hover:text-[#9b7950]"
+                    : "border-[#e9e2d8] bg-white text-[#625b51] hover:border-[#b59a77] hover:bg-[#f3f0e9] hover:text-[#9b7950]"
                 }`}
               >
                 {category}
@@ -195,8 +195,8 @@ export default function FAQAccordion() {
       {/* Results count */}
       <div className="mb-4 flex items-center justify-between">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#a17d50]">
-          {activeCategory === "All Questions"
-            ? "All questions"
+          {activeCategory === "Explore All"
+            ? "Explore All"
             : activeCategory}
         </p>
         <p className="text-xs text-[#92897e]">
@@ -281,7 +281,7 @@ export default function FAQAccordion() {
             type="button"
             onClick={() => {
               setSearch("");
-              setActiveCategory("All Questions");
+              setActiveCategory("Explore All");
               setOpenIndex(null);
             }}
             className="mt-5 text-xs font-semibold uppercase tracking-[0.15em] text-[#9b7950] underline underline-offset-4"

@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 type Props = {
   activePage?: "privacy" | "faq" | "shipping" | "terms";
@@ -56,7 +57,15 @@ export default function PrivacyPolicyNavbar({
       ref={navbarRef}
       className="relative z-50 border-b border-[#e9e2d8] bg-[#faf9f6]"
     >
-      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:h-[84px] lg:px-12">
+      <div className="mx-auto flex h-[100px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:h-[84px] lg:px-12">
+
+        {/* TODO: Add logo here */}
+        <Image
+          src="/images/optimized/Logo-alpha.webp"
+          alt="Arabian Perfumes"
+          width={45}
+          height={45}
+        />
 
         {/* Brand */}
         <Link

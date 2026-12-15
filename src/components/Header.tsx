@@ -15,6 +15,7 @@ import {
   ChevronRight,
   ChevronDown,
   Bell,
+  MessageCircle,
 } from "lucide-react";
 import {
   FaWhatsapp,
@@ -717,47 +718,118 @@ export default function Header() {
                         href="https://wa.me/919216995123"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[#e5e2dc] bg-[#f5f5f4] text-[#29372f] transition-all duration-300 hover:border-[#9a8259] hover:bg-[#efede8]"
+                        className="group flex min-h-[76px] items-center gap-4 rounded-xl border border-[#e8e2d8] bg-white px-4 py-3 transition-all duration-300 hover:border-[#b59a69] hover:bg-[#fbf9f5] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b59a69]"
                       >
-                        <FaWhatsapp size={23} />
-                        <span className="text-[10px] tracking-wide text-[#77736b]">
-                          WhatsApp
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f3f0e9] text-[#806c49] transition-colors group-hover:bg-[#eae3d5]">
+                          <FaWhatsapp size={21} />
                         </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[13px] font-medium tracking-wide text-[#25231f]">
+                            WhatsApp
+                          </span>
+                          <span className="mt-1 block text-[11px] leading-4 text-[#8a8378]">
+                            Chat with our fragrance specialists
+                          </span>
+                        </span>
+                        <ArrowRight
+                          size={17}
+                          strokeWidth={1.4}
+                          className="shrink-0 text-[#a99a7d] transition-transform duration-300 group-hover:translate-x-1"
+                        />
                       </a>
-
+                    
                       {/* CALL */}
                       <a
                         href="tel:+919216995123"
-                        className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[#e5e2dc] bg-[#f5f5f4] text-[#29372f] transition-all duration-300 hover:border-[#9a8259] hover:bg-[#efede8]"
+                        className="group flex min-h-[76px] items-center gap-4 rounded-xl border border-[#e8e2d8] bg-white px-4 py-3 transition-all duration-300 hover:border-[#b59a69] hover:bg-[#fbf9f5] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b59a69]"
                       >
-                        <FaPhone size={21} className="-scale-x-100"/>
-                        <span className="text-[10px] tracking-wide text-[#77736b]">
-                          Call
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f3f0e9] text-[#806c49] transition-colors group-hover:bg-[#eae3d5]">
+                          <FaPhone size={18} className="-scale-x-100" />
                         </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[13px] font-medium tracking-wide text-[#25231f]">
+                            Call Us
+                          </span>
+                          <span className="mt-1 block text-[11px] leading-4 text-[#8a8378]">
+                            Speak directly with our team
+                          </span>
+                        </span>
+                        <ArrowRight
+                          size={17}
+                          strokeWidth={1.4}
+                          className="shrink-0 text-[#a99a7d] transition-transform duration-300 group-hover:translate-x-1"
+                        />
                       </a>
 
                       {/* EMAIL */}
                       <a
-                        href={`mailto:${["arabianperfumeskuwait", "gmail.com"].join("@")}`}
-                        className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[#e5e2dc] bg-[#f5f5f4] text-[#29372f] transition-all duration-300 hover:border-[#9a8259] hover:bg-[#efede8]"
+                        href="mailto:arabianperfumeskuwait@gmail.com"
+                        className="group flex min-h-[76px] items-center gap-4 rounded-xl border border-[#e8e2d8] bg-white px-4 py-3 transition-all duration-300 hover:border-[#b59a69] hover:bg-[#fbf9f5] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b59a69]"
                       >
-                        <FaEnvelope size={21} />
-                        <span className="text-[10px] tracking-wide text-[#77736b]">
-                          Email
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f3f0e9] text-[#806c49] transition-colors group-hover:bg-[#eae3d5]">
+                          <FaEnvelope size={18} />
                         </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[13px] font-medium tracking-wide text-[#25231f]">
+                            Email Us
+                          </span>
+                          <span className="mt-1 block text-[11px] leading-4 text-[#8a8378]">
+                            Send us your questions and enquiries
+                          </span>
+                        </span>
+                        <ArrowRight
+                          size={17}
+                          strokeWidth={1.4}
+                          className="shrink-0 text-[#a99a7d] transition-transform duration-300 group-hover:translate-x-1"
+                        />
                       </a>
-
-                      {/* Instagram */}
+                    
+                      {/* INSTAGRAM */}
                       <a
                         href="https://www.instagram.com/arabianperfumeskwt"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-lg border border-[#e5e2dc] bg-[#f5f5f4] text-[#29372f] transition-all duration-300 hover:border-[#9a8259] hover:bg-[#efede8]"
+                        className="group flex min-h-[76px] items-center gap-4 rounded-xl border border-[#e8e2d8] bg-white px-4 py-3 transition-all duration-300 hover:border-[#b59a69] hover:bg-[#fbf9f5] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b59a69]"
                       >
-                        <FaInstagram size={23} />
-                        <span className="text-[10px] tracking-wide text-[#77736b]">
-                          Instagram
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f3f0e9] text-[#806c49] transition-colors group-hover:bg-[#eae3d5]">
+                          <FaInstagram size={20} />
                         </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[13px] font-medium tracking-wide text-[#25231f]">
+                            Instagram
+                          </span>
+                          <span className="mt-1 block text-[11px] leading-4 text-[#8a8378]">
+                            Discover our latest fragrances
+                          </span>
+                        </span>
+                        <ArrowRight
+                          size={17}
+                          strokeWidth={1.4}
+                          className="shrink-0 text-[#a99a7d] transition-transform duration-300 group-hover:translate-x-1"
+                        />
+                      </a>
+
+                      {/* CUSTOMER SUPPORT */}
+                      <a
+                        href="/contact"
+                        className="group flex min-h-[76px] items-center gap-4 rounded-xl border border-[#e8e2d8] bg-white px-4 py-3 transition-all duration-300 hover:border-[#b59a69] hover:bg-[#fbf9f5] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b59a69]"
+                      >
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f3f0e9] text-[#806c49] transition-colors group-hover:bg-[#eae3d5]">
+                          <Image className="h-5 w-5" src="/images/forum .png" alt="Contact" width={20} height={20} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[13px] font-medium tracking-wide text-[#25231f]">
+                            Customer Support
+                          </span>
+                          <span className="mt-1 block text-[11px] leading-4 text-[#8a8378]">
+                            Orders, assistance and other enquiries
+                          </span>
+                        </span>
+                        <ArrowRight
+                          size={17}
+                          strokeWidth={1.4}
+                          className="shrink-0 text-[#a99a7d] transition-transform duration-300 group-hover:translate-x-1"
+                        />
                       </a>
                     </div>
 
