@@ -1,0 +1,2 @@
+ALTER TABLE "Address"
+ADD COLUMN "area" TEXT;

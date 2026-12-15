@@ -26,6 +26,13 @@ const adminSections = [
     href: "/admin/orders",
     action: "Manage Orders",
   },
+  {
+    title: "Marketing Notifications",
+    description:
+      "Create and send browser push notifications about fragrance launches, exclusive offers and store announcements to customers and opted-in visitors.",
+    href: "/admin/notifications",
+    action: "Manage Notifications",
+  },
 ];
 
 

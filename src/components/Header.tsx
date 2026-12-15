@@ -42,6 +42,16 @@ type PanelType =
   | "notifications"
   | null;
 
+type CustomerNotification = {
+  id: string;
+  type: string;
+  title: string;
+  message: string;
+  url: string | null;
+  readAt: string | null;
+  createdAt: string;
+};
+
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -50,6 +60,11 @@ export default function Header() {
   const [activeDesktopMenu, setActiveDesktopMenu] = useState<string | null>(null);
   const [activeMobileMenu, setActiveMobileMenu] = useState<string | null>(null);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [notifications, setNotifications] = useState<CustomerNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loadingNotifications, setLoadingNotifications] = useState(false);
+  const [notificationError, setNotificationError] = useState("");
+  const [totalNotifications, setTotalNotifications] = useState(0);
   const {
     items: wishlistItems,
     count: wishlistCount,
@@ -78,6 +93,58 @@ export default function Header() {
       window.removeEventListener("open-shopping-bag", handleOpenBag);
     };
   }, []);
+
+  useEffect(() => {
+    if (activePanel !== "notifications") return;
+
+    let cancelled = false;
+
+    async function loadNotifications() {
+      setLoadingNotifications(true);
+      setNotificationError("");
+
+      try {
+        const response = await fetch(
+          "/api/account/notifications?page=1&limit=6",
+          {
+            cache: "no-store",
+          },
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || "Unable to load notifications.",
+          );
+        }
+
+        if (!cancelled) {
+          setNotifications(data.notifications ?? []);
+          setUnreadCount(data.unreadCount ?? 0);
+          setTotalNotifications(data.total ?? 0);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setNotificationError(
+            error instanceof Error
+              ? error.message
+              : "Unable to load notifications.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingNotifications(false);
+        }
+      }
+    }
+
+    void loadNotifications();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activePanel]);
 
   const cartCount = cartItems.reduce(
     (total, item) => total + item.quantity,
@@ -181,6 +248,83 @@ export default function Header() {
     setActivePanel(panel);
   };
 
+  async function markNotificationAsRead(notificationId: string) {
+    const notification = notifications.find(
+      (item) => item.id === notificationId,
+    );
+
+    if (!notification || notification.readAt) return;
+
+    try {
+      const response = await fetch("/api/account/notifications", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ notificationId }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to update notification.");
+      }
+
+      if (data.updatedCount > 0) {
+        const readAt = new Date().toISOString();
+
+        setNotifications((current) =>
+          current.map((item) =>
+            item.id === notificationId
+              ? { ...item, readAt }
+              : item,
+          ),
+        );
+
+        setUnreadCount((current) => Math.max(0, current - 1));
+      }
+    } catch (error) {
+      console.error("Mark notification as read error:", error);
+      setNotificationError("Unable to update notification.");
+    }
+  }
+
+  async function markAllNotificationsAsRead() {
+    if (unreadCount === 0) return;
+
+    try {
+      const response = await fetch("/api/account/notifications", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ markAllRead: true }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to update notifications.");
+      }
+
+      const readAt = new Date().toISOString();
+
+      setNotifications((current) =>
+        current.map((item) => ({
+          ...item,
+          readAt: item.readAt || readAt,
+        })),
+      );
+
+      setUnreadCount((current) =>
+        Math.max(0, current - (data.updatedCount ?? 0)),
+      );
+    } catch (error) {
+      console.error("Mark all notifications as read error:", error);
+      setNotificationError("Unable to update notifications.");
+    }
+  }
+
   return (
     <>
       {/* ANNOUNCEMENT BAR */}
@@ -266,10 +410,16 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => openPanel("notifications")}
-                aria-label="Notification"
+                aria-label={`Notifications, ${unreadCount} unread`}
                 className="relative flex h-9 w-9 shrink-0 items-center justify-center text-white transition-colors hover:text-[#b59a69]"
               >
                 <Bell size={19} strokeWidth={1.4} />
+
+                {unreadCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#b59a69] px-1 text-[9px] font-medium text-black">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
               </button>
 
               {/* CONTACT */}
@@ -848,21 +998,122 @@ export default function Header() {
 
                 {/* NOTIFICATIONS PANEL */}
                 {activePanel === "notifications" && (
-                  <div className="py-5 text-center">
-                    <Bell
-                      size={25}
-                      strokeWidth={1.2}
-                      className="mx-auto mb-3"
-                    />
+                  <div className="py-5">
+                    <div className="mb-6 flex items-center justify-between">
+                      <div>
+                        <h3 className="heading-serif text-2xl">
+                          Your notifications
+                        </h3>
 
-                    <h3 className="heading-serif text-2xl mb-3">
-                      Your notifications
-                    </h3>
+                        <p className="mt-1 text-xs text-[#77736b]">
+                          {unreadCount} unread notifications
+                        </p>
+                      </div>
 
-                    <p className="text-[10px] text-[#77736b] leading-5 mb-7">
-                      You currently have no notifications. Updates about your
-                      orders and ARABIAN PERFUMES experience will appear here.
-                    </p>
+                      <Bell size={23} strokeWidth={1.2} />
+                    </div>
+
+                    {unreadCount > 0 && notifications.length > 0 && (
+                      <div className="mb-4 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={markAllNotificationsAsRead}
+                          className="text-[10px] uppercase tracking-[0.12em] text-[#9a8259] underline underline-offset-4 hover:text-black"
+                        >
+                          Mark all as read
+                        </button>
+                      </div>
+                    )}
+
+                    {loadingNotifications ? (
+                      <p className="py-10 text-center text-xs text-[#77736b]">
+                        Loading notifications...
+                      </p>
+                    ) : notificationError ? (
+                      <p className="py-8 text-center text-xs text-red-700">
+                        {notificationError}
+                      </p>
+                    ) : notifications.length === 0 ? (
+                      <div className="py-10 text-center">
+                        <Bell
+                          size={30}
+                          strokeWidth={1.2}
+                          className="mx-auto mb-4 text-[#9a8259]"
+                        />
+
+                        <h4 className="heading-serif text-xl">
+                          No notifications yet
+                        </h4>
+                
+                        <p className="mt-2 text-xs leading-6 text-[#77736b]">
+                          Updates about your orders and ARABIAN PERFUMES
+                          experience will appear here.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-[#ded9d0]">
+                        {notifications.slice(0, 6).map((notification) => (
+                          <div
+                            key={notification.id}
+                            className={`relative py-5 pl-3 ${
+                              !notification.readAt
+                                ? "bg-[#f0ede6]"
+                                : ""
+                            }`}
+                          >
+                            {!notification.readAt && (
+                              <span className="absolute left-0 top-7 h-2 w-2 rounded-full bg-[#9a8259]" />
+                            )}
+                
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void markNotificationAsRead(notification.id);
+                
+                                if (notification.url) {
+                                  window.location.href = notification.url;
+                                }
+                              }}
+                              className="block w-full text-left"
+                            >
+                              <h4 className="heading-serif text-[15px] text-[#39352f]">
+                                {notification.title}
+                              </h4>
+                
+                              <p className="mt-2 text-[11px] leading-5 text-[#77736b]">
+                                {notification.message}
+                              </p>
+                
+                              <p className="mt-3 text-[9px] uppercase tracking-wide text-[#aaa297]">
+                                {new Date(notification.createdAt).toLocaleString(
+                                  "en-IN",
+                                  {
+                                    day: "2-digit",
+                                    month: "short",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  },
+                                )}
+                              </p>
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {totalNotifications > 6 && (
+                      <div className="mt-6 border-t border-[#ded9d0] pt-5">
+                        <a
+                          href="/account/notifications"
+                          onClick={() => setActivePanel(null)}
+                          className="flex w-full items-center justify-center gap-2 bg-[#9a8259] px-5 py-4 text-[10px] uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#7a6a49]"
+                        >
+                          View all notifications
+                          <ArrowRight size={14} />
+                        </a>
+                      </div>
+                    )}
                   </div>
                 )}
 

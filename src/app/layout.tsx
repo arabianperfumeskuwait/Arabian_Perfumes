@@ -4,6 +4,7 @@ import CookieConsent from "@/components/CookieConsent";
 import Providers from "@/components/Providers";
 import type { Viewport } from "next";
 import ImageProtection from "@/components/ImageProtection";
+import MarketingPushPreferences from "@/components/MarketingPushPreferences";
 
 export const metadata: Metadata = {
   title: "ARABIAN PERFUMES | Arabian Heritage Crafted into Scents",
@@ -28,6 +29,7 @@ export default function RootLayout({
           <ImageProtection />
           {children}
           <CookieConsent />
+          <MarketingPushPreferences />
         </Providers>
       </body>
     </html>
