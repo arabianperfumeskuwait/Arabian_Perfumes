@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/auth";
@@ -16,7 +17,11 @@ export async function POST(request: Request) {
 
     const user = await prisma.user.findUnique({
       where: { email: session.user.email },
-      select: { id: true, isActive: true },
+      select: {
+        id: true,
+        isActive: true,
+        marketingConsent: true,
+      },
     });
 
     if (!user || !user.isActive) {
@@ -48,8 +53,11 @@ export async function POST(request: Request) {
 
     if (
       parsedEndpoint.protocol !== "https:" ||
+      endpoint.length > 4096 ||
       !p256dh ||
-      !auth
+      p256dh.length > 512 ||
+      !auth ||
+      auth.length > 512
     ) {
       return NextResponse.json(
         { error: "Invalid push subscription data." },
@@ -59,21 +67,26 @@ export async function POST(request: Request) {
 
     await prisma.pushSubscription.upsert({
       where: { endpoint },
+
       create: {
         userId: user.id,
         endpoint,
         p256dh,
         auth,
+        marketingEnabled: user.marketingConsent,
       },
+
       update: {
         userId: user.id,
         p256dh,
         auth,
+        marketingEnabled: user.marketingConsent,
       },
     });
 
     return NextResponse.json({
       success: true,
+      marketingEnabled: user.marketingConsent,
       message: "Device registered for push notifications.",
     });
   } catch (error) {

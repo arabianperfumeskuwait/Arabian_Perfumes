@@ -35,7 +35,15 @@ export async function GET() {
     if (response) return response;
 
     const audienceCount = await prisma.pushSubscription.count({
-      where: { marketingEnabled: true },
+      where: {
+        marketingEnabled: true,
+        user: {
+          is: {
+            marketingConsent: true,
+            isActive: true,
+          },
+        },
+      },
     });
 
     return NextResponse.json({ audienceCount });
@@ -94,7 +102,15 @@ export async function POST(request: Request) {
     }
 
     const subscriptions = await prisma.pushSubscription.findMany({
-      where: { marketingEnabled: true },
+      where: {
+        marketingEnabled: true,
+        user: {
+          is: {
+            marketingConsent: true,
+            isActive: true,
+          },
+        },
+      },
       select: {
         id: true,
         userId: true,
@@ -215,9 +231,6 @@ export async function POST(request: Request) {
 
     // Mark a customer's inbox entry SENT if at least one of their
     // subscribed devices accepted the push.
-    const failedUserIds = recipientIds.filter(
-      (id) => !successfulUserIds.has(id),
-    );
 
     const successfulNotificationIds = createdNotifications
       .filter(

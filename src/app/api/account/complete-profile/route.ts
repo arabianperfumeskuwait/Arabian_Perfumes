@@ -232,6 +232,17 @@ export async function POST(request: Request) {
         },
       });
 
+      // Synchronize browser marketing preferences with the customer's
+      // single marketing consent preference.
+      await transaction.pushSubscription.updateMany({
+        where: {
+          userId: existingUser.id,
+        },
+        data: {
+          marketingEnabled: marketingConsent === true,
+        },
+      });
+
       // Save default delivery address
       await transaction.address.create({
         data: {

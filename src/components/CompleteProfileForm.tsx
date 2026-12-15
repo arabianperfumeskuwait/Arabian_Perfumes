@@ -1248,7 +1248,7 @@ export default function CompleteProfileForm({
 
             <span className="text-[13px] leading-6 text-[#625e57]">
               I would like to receive exclusive ARABIAN PERFUMES fragrance
-              launches, news and curated offers by email.
+              launches, news and curated offers by notifications.
               <span className="ml-1 text-[11px] text-[#99938a]">
                 (Optional)
               </span>

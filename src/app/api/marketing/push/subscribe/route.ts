@@ -16,9 +16,18 @@ function isValidEndpoint(endpoint: unknown): endpoint is string {
   }
 }
 
-// Check whether this browser has explicitly enabled marketing notifications.
+// Check the marketing preference for the authenticated customer's device.
 export async function GET(request: Request) {
   try {
+    const session = await getServerSession(authOptions);
+
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { error: "Please sign in first." },
+        { status: 401 }
+      );
+    }
+
     const endpoint = new URL(request.url).searchParams.get("endpoint");
 
     if (!isValidEndpoint(endpoint)) {
@@ -28,13 +37,37 @@ export async function GET(request: Request) {
       );
     }
 
-    const subscription = await prisma.pushSubscription.findUnique({
-      where: { endpoint },
-      select: { marketingEnabled: true },
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email },
+      select: {
+        id: true,
+        isActive: true,
+        marketingConsent: true,
+      },
+    });
+
+    if (!user || !user.isActive) {
+      return NextResponse.json(
+        { error: "Account not found or inactive." },
+        { status: 403 }
+      );
+    }
+
+    const subscription = await prisma.pushSubscription.findFirst({
+      where: {
+        endpoint,
+        userId: user.id,
+        marketingEnabled: true,
+      },
+      select: {
+        id: true,
+      },
     });
 
     return NextResponse.json({
-      subscribed: subscription?.marketingEnabled === true,
+      subscribed:
+        user.marketingConsent === true &&
+        subscription !== null,
     });
   } catch (error) {
     console.error("Marketing subscription status error:", error);
@@ -48,19 +81,47 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const session = await getServerSession(authOptions);
 
-    // Consent must be explicitly provided by the visitor.
-    if (body.marketingConsent !== true) {
+    if (!session?.user?.email) {
       return NextResponse.json(
-        { error: "Explicit marketing notification consent is required." },
-        { status: 400 }
+        { error: "Please sign in first." },
+        { status: 401 }
       );
     }
 
-    const endpoint = body.endpoint;
-    const p256dh = body.keys?.p256dh;
-    const auth = body.keys?.auth;
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email },
+      select: {
+        id: true,
+        isActive: true,
+        marketingConsent: true,
+      },
+    });
+
+    if (!user || !user.isActive) {
+      return NextResponse.json(
+        { error: "Account not found or inactive." },
+        { status: 403 }
+      );
+    }
+
+    // The saved profile preference is the source of truth.
+    if (!user.marketingConsent) {
+      return NextResponse.json(
+        {
+          error:
+            "Marketing notifications are disabled in your account preferences.",
+        },
+        { status: 403 }
+      );
+    }
+
+    const body = await request.json();
+
+    const endpoint = body?.endpoint;
+    const p256dh = body?.keys?.p256dh;
+    const auth = body?.keys?.auth;
 
     if (
       !isValidEndpoint(endpoint) ||
@@ -77,31 +138,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const session = await getServerSession(authOptions);
-
-    let userId: string | null = null;
-
-    if (session?.user?.email) {
-      const user = await prisma.user.findUnique({
-        where: { email: session.user.email },
-        select: { id: true, isActive: true },
-      });
-
-      if (!user || !user.isActive) {
-        return NextResponse.json(
-          { error: "Account not found or inactive." },
-          { status: 403 }
-        );
-      }
-
-      userId = user.id;
-    }
-
     await prisma.pushSubscription.upsert({
       where: { endpoint },
 
       create: {
-        userId,
+        userId: user.id,
         endpoint,
         p256dh,
         auth,
@@ -109,7 +150,7 @@ export async function POST(request: Request) {
       },
 
       update: {
-        ...(userId ? { userId } : {}),
+        userId: user.id,
         p256dh,
         auth,
         marketingEnabled: true,
@@ -118,6 +159,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
+      subscribed: true,
       message: "Marketing notifications enabled for this device.",
     });
   } catch (error) {
