@@ -5,6 +5,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, X } from "lucide-react";
+import Link from "next/link";
 
 const bottleRows = [
   [
@@ -59,13 +60,223 @@ function BottleDisplay({ enlarged = false }: { enlarged?: boolean }) {
   );
 }
 
+const drawerCollections = [
+  {
+    label: "SIGNATURE COLLECTION",
+    products: [
+      "Blush bomb 1.jpeg",
+      "Dahab 1.jpeg",
+      "Essence elixir 1.jpeg",
+    ],
+  },
+  {
+    label: "EXCLUSIVE EDITION",
+    products: [
+      "Velvety vanille 1.jpeg",
+      "Urban legend 1.jpeg",
+    ],
+  },
+  {
+    label: "ROYAL COLLECTION",
+    products: [
+      "Heritage noir 1.jpeg",
+      "Burooj 1.jpeg",
+    ],
+  },
+  {
+    label: "HERITAGE SERIES",
+    products: [
+      "Zawaya 1.png",
+      "Ritaj 1.jpeg",
+    ],
+  },
+  {
+    label: "PRESTIGE COLLECTION",
+    products: [
+      "Hadaeq 1.jpeg",
+      "hareer 1.jpeg",
+      "Kunooz 1.jpeg",
+    ],
+  },
+  {
+    label: "DISCOVERY COLLECTION",
+    products: [
+      "Addiction 1.png",
+      "Oud Absolute 1.png",
+      "Seduction 1.png",
+    ],
+  },
+];
+
+const productRoutes: Record<string, string> = {
+  "Blush bomb 1.jpeg": "/products/blush-bomb",
+  "Dahab 1.jpeg": "/products/dahab",
+  "Essence elixir 1.jpeg": "/products/essence-elixir",
+  "Velvety vanille 1.jpeg": "/products/velvety-vanille",
+  "Urban legend 1.jpeg": "/products/urban-legend",
+  "Heritage noir 1.jpeg": "/products/heritage-noir",
+  "Burooj 1.jpeg": "/products/burooj",
+  "Zawaya 1.png": "/products/zawaya",
+  "Ritaj 1.jpeg": "/products/ritaj",
+  "Hadaeq 1.jpeg": "/products/hadaeq",
+  "hareer 1.jpeg": "/products/hareer",
+  "Kunooz 1.jpeg": "/products/kunooz",
+  "Addiction 1.png": "/products/addiction",
+  "Oud Absolute 1.png": "/products/oud-absolute",
+  "Seduction 1.png": "/products/seduction",
+};
+
+function DrawerLabels({
+  onSelect,
+}: {
+  onSelect: (index: number) => void;
+}) {
+  return (
+    <div className="wardrobe-drawer-labels">
+      {drawerCollections.map((drawer, index) => (
+        <button
+          type="button"
+          className={`wardrobe-drawer-label drawer-label-${index + 1}`}
+          key={drawer.label}
+          onClick={() => onSelect(index)}
+          aria-label={`Open ${drawer.label}`}
+        >
+          {drawer.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function DrawerProducts({
+  drawerIndex,
+  onClose,
+}: {
+  drawerIndex: number | null;
+  onClose: () => void;
+}) {
+  const drawer =
+    drawerIndex !== null
+      ? drawerCollections[drawerIndex]
+      : null;
+
+  return (
+    <AnimatePresence>
+      {drawer && (
+        <motion.div
+          className="wardrobe-products-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            className="wardrobe-products-panel"
+            initial={{ y: "100%", opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: "100%", opacity: 0 }}
+            transition={{
+              duration: 0.65,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={drawer.label}
+          >
+            <div className="wardrobe-products-header">
+              <div>
+                <span>ARABIAN PERFUMES</span>
+                <h2>{drawer.label}</h2>
+                <p>Discover your signature fragrance.</p>
+              </div>
+
+              <button
+                type="button"
+                className="wardrobe-products-close"
+                onClick={onClose}
+                aria-label="Close drawer"
+              >
+                <X size={22} />
+              </button>
+            </div>
+
+            <div className="wardrobe-products-grid">
+              {drawer.products.map((product, index) => {
+                const productName = product
+                  .replace(/\s+\d+(?=\.)/, "")
+                  .replace(/\.[^.]+$/, "")
+                  .replace(/\b\w/g, (char) =>
+                    char.toUpperCase()
+                  );
+
+                return (
+                  <Link
+                    href={productRoutes[product] || "/"}
+                    key={product}
+                    className="wardrobe-product-link"
+                  >
+                    <motion.div
+                      className="wardrobe-product-card"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        delay: index * 0.08,
+                        duration: 0.4,
+                      }}
+                    >
+                      <div className="wardrobe-product-image">
+                        <Image
+                          src={`/images/fragrance-bottles/${product}`}
+                          alt={productName}
+                          fill
+                          sizes="(max-width: 768px) 40vw, 180px"
+                          className="wardrobe-product-photo"
+                        />
+                      </div>
+                
+                      <h3>{productName}</h3>
+                      <span>EXPLORE FRAGRANCE</span>
+                    </motion.div>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="wardrobe-products-footer">
+              <span>THE ARABIAN PERFUMES EXPERIENCE</span>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export default function FragranceWardrobePage() {
   const [isOpen, setIsOpen] = useState(false);
   const [isGateOpen, setIsGateOpen] = useState(false);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [activeDrawer, setActiveDrawer] = useState<number | null>(null);
 
   return (
     <main className="wardrobe-page">
       <div className="wardrobe-image">
+        <motion.div
+          className={`wardrobe-scene ${isZoomed ? "is-zoomed" : ""}`}
+          animate={{
+            scale: isZoomed ? 1.5 : 1,
+            x: 0,
+            y: isZoomed ? -4 : 0,
+          }}
+          transition={{
+            duration: 1.8,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          style={{
+            transformOrigin: "50% 50%",
+          }}
+        >
         <Image
           src="/images/fragrance-wardrobe 1.png"
           alt="Arabian Perfumes luxury fragrance wardrobe"
@@ -81,6 +292,14 @@ export default function FragranceWardrobePage() {
         <div
           className={`wardrobe-gate ${isGateOpen ? "is-open" : ""}`}
           aria-hidden="true"
+          onTransitionEnd={(event) => {
+            if (
+              event.propertyName === "transform" &&
+              isGateOpen
+            ) {
+              setIsZoomed(true);
+            }
+          }}
         />
 
         <div className="wardrobe-heading">
@@ -117,17 +336,24 @@ export default function FragranceWardrobePage() {
         {/* Actual product bottles */}
         <BottleDisplay />
 
+        <DrawerLabels onSelect={setActiveDrawer} />
+
         <button
           type="button"
           className="wardrobe-glass"
-          onClick={() => setIsGateOpen(true)}
-          aria-label="Explore the fragrance collection"
+          onClick={() => {
+            if (!isGateOpen) {
+              setIsGateOpen(true);
+            }
+          }}
+          aria-label="Open fragrance wardrobe"
+          disabled={isGateOpen}
         >
           <span className="glass-outline" />
 
           <span className="glass-content">
             <span className="glass-line" />
-            <span className="glass-title">Tap to Open Your Wardrobe</span>
+            <span className="glass-title">OPENING YOUR WARDROBE</span>
             <ArrowUpRight size={19} strokeWidth={1.2} />
           </span>
         </button>
@@ -136,6 +362,13 @@ export default function FragranceWardrobePage() {
           <span>DISCOVER YOUR SIGNATURE</span>
           <span>01 — 01</span>
         </div>
+        </motion.div>
+
+        {/* Interactive drawer products panel */}
+        <DrawerProducts
+          drawerIndex={activeDrawer}
+          onClose={() => setActiveDrawer(null)}
+        />
       </div>
 
       <AnimatePresence>
