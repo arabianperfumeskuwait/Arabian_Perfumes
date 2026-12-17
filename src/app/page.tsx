@@ -16,6 +16,7 @@ import ProductImageGallery from "@/components/ProductImageGallery";
 import { products as standardProducts } from "@/data/products";
 import GenderShopBanner from "@/components/GenderShopBanner";
 import HeroVideo from "@/components/HeroVideo";
+import FragranceWardrobe from "@/components/FragranceWardrobe";
 
 const products: PerfumeProduct[] = [
   {
@@ -310,106 +311,6 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* STANDARD COLLECTION */}
-      <section
-        id="collections"
-        className="bg-[#eeeae1] py-20 md:py-28"
-      >
-        <div className="container-luxury">
-
-          {/* Section Heading */}
-          <div className="text-center mb-14 md:mb-20">
-            <motion.p
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="section-label mb-5"
-            >
-              ARABIAN PERFUME&apos;S
-            </motion.p>
-
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-              className="heading-serif text-3xl md:text-6xl mb-6"
-            >
-              STANDARD COLLECTION
-            </motion.h2>
-
-            <p className="text-sm text-[#77736b] max-w-lg mx-auto leading-7">
-              A collection of exceptional fragrances. Each fragrance tells a story
-              through its ingredients, its character and its long lasting impression.
-            </p>
-          </div>
-
-          {/* Product Carousel */}
-          <ProductCarousel products={products} eagerFirstImage />
-
-          {/* View All */}
-          <div className="text-center mt-14">
-            <Link href="/standard-collections" className="button-luxury">
-              EXPLORE ALL FRAGRANCES
-              <ArrowRight size={15} />
-            </Link>
-          </div>
-
-        </div>
-      </section>
-
-      {/* LUXURY SCENTS - MOVING RIGHT */}
-      <section className="w-full overflow-hidden bg-black py-2 sm:py-3">
-        <motion.div
-          className="flex w-max"
-          animate={{ x: ["-50%", "0%"] }}
-          transition={{
-            duration: 25,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-        >
-          {[0, 1].map((item) => (
-            <div key={item} className="flex shrink-0">
-              {Array.from({ length: 6 }).map((_, index) => (
-                <span
-                  key={index}
-                  className="whitespace-nowrap px-4 sm:px-6 text-[14px] sm:text-5xl font-light tracking-[0.14em] text-[#f7f5f0]"
-                >
-                  ARABIAN AURA
-                </span>
-              ))}
-            </div>
-          ))}
-        </motion.div>
-      </section>
-
-      {/* HONEST PRICES - MOVING LEFT */}
-      <section className="w-full overflow-hidden bg-[#c49a70] py-2 sm:py-3">
-        <motion.div
-          className="flex w-max"
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{
-            duration: 25,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-        >
-          {[0, 1].map((item) => (
-            <div key={item} className="flex shrink-0">
-              {Array.from({ length: 6 }).map((_, index) => (
-                <span
-                  key={index}
-                  className="whitespace-nowrap px-4 sm:px-6 text-[14px] sm:text-5xl font-light tracking-[0.14em] text-[#f7f5f0]"
-                >
-                  LUXURY SCENTS
-                </span>
-              ))}
-            </div>
-          ))}
-        </motion.div>
-      </section>
-
       {/* SIGNATURE COLLECTION */}
       <section
         id="collections"
@@ -458,6 +359,109 @@ export default function Home() {
           {/* View All */}
           <div className="text-center mt-14">
             <Link href="/signature-collections" className="button-luxury">
+              EXPLORE ALL FRAGRANCES
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+
+        </div>
+      </section>
+
+      {/* Arabian Aura - MOVING RIGHT */}
+      <section className="w-full overflow-hidden bg-black py-2 sm:py-3">
+        <motion.div
+          className="flex w-max"
+          animate={{ x: ["-50%", "0%"] }}
+          transition={{
+            duration: 25,
+            repeat: Infinity,
+            ease: "linear",
+          }}
+        >
+          {[0, 1].map((item) => (
+            <div key={item} className="flex shrink-0">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <span
+                  key={index}
+                  className="whitespace-nowrap px-4 sm:px-6 text-[14px] sm:text-5xl font-light tracking-[0.14em] text-[#f7f5f0]"
+                >
+                  ARABIAN AURA
+                </span>
+              ))}
+            </div>
+          ))}
+        </motion.div>
+      </section>
+
+      {/* Luxury Scents - MOVING LEFT */}
+      <section className="w-full overflow-hidden bg-[#c49a70] py-2 sm:py-3">
+        <motion.div
+          className="flex w-max"
+          animate={{ x: ["0%", "-50%"] }}
+          transition={{
+            duration: 25,
+            repeat: Infinity,
+            ease: "linear",
+          }}
+        >
+          {[0, 1].map((item) => (
+            <div key={item} className="flex shrink-0">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <span
+                  key={index}
+                  className="whitespace-nowrap px-4 sm:px-6 text-[14px] sm:text-5xl font-light tracking-[0.14em] text-[#f7f5f0]"
+                >
+                  LUXURY SCENTS
+                </span>
+              ))}
+            </div>
+          ))}
+        </motion.div>
+      </section>
+
+      {/* Fragrance Wardrobe */}
+      <FragranceWardrobe />
+
+      {/* STANDARD COLLECTION */}
+      <section
+        id="collections"
+        className="bg-[#eeeae1] py-20 md:py-28"
+      >
+        <div className="container-luxury">
+
+          {/* Section Heading */}
+          <div className="text-center mb-14 md:mb-20">
+            <motion.p
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="section-label mb-5"
+            >
+              ARABIAN PERFUME&apos;S
+            </motion.p>
+
+            <motion.h2
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7 }}
+              className="heading-serif text-3xl md:text-6xl mb-6"
+            >
+              STANDARD COLLECTION
+            </motion.h2>
+
+            <p className="text-sm text-[#77736b] max-w-lg mx-auto leading-7">
+              A collection of exceptional fragrances. Each fragrance tells a story
+              through its ingredients, its character and its long lasting impression.
+            </p>
+          </div>
+
+          {/* Product Carousel */}
+          <ProductCarousel products={products} eagerFirstImage />
+
+          {/* View All */}
+          <div className="text-center mt-14">
+            <Link href="/standard-collections" className="button-luxury">
               EXPLORE ALL FRAGRANCES
               <ArrowRight size={15} />
             </Link>
