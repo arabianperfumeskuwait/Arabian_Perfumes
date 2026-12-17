@@ -304,3 +304,560 @@ svg image,
 img {
   pointer-events: auto;
 }
+
+/* =========================================
+   FRAGRANCE WARDROBE
+   ========================================= */
+
+.wardrobe-page {
+  min-height: 100svh;
+  background: #21140f;
+  color: #f7f0e7;
+  overflow: hidden;
+}
+
+.wardrobe-image {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  aspect-ratio: 2 / 3;
+  max-height: 1100px;
+  overflow: hidden;
+  background: #321e17;
+}
+
+.wardrobe-background {
+  object-fit: cover;
+  object-position: center;
+}
+
+.wardrobe-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 10, 6, 0.28),
+    transparent 35%,
+    transparent 65%,
+    rgba(20, 10, 6, 0.32)
+  );
+  pointer-events: none;
+}
+
+.wardrobe-heading {
+  position: absolute;
+  z-index: 2;
+  top: 7%;
+  left: 50%;
+  width: 90%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.wardrobe-heading > span,
+.wardrobe-footer,
+.wardrobe-eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+}
+
+.wardrobe-heading h1 {
+  margin: 17px 0 10px;
+  font-family: Georgia, serif;
+  font-size: clamp(20px, 5vw, 56px);
+  line-height: 1.08;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 20px rgba(0,0,0,.4);
+}
+
+.wardrobe-curved-subtitle {
+  position: absolute;
+  top: 125px;
+  left: 50%;
+  width: 85%;
+  height: 55px;
+  transform: translateX(-50%);
+  overflow: visible;
+}
+
+.wardrobe-curved-subtitle text {
+  fill: #fff4df;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+.wardrobe-glass {
+  position: absolute;
+  z-index: 4;
+  top: 13.5%;
+  left: 27%;
+  width: 46%;
+  height: 73%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 244, 222, 0.055);
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+  color: #fff4df;
+  transition: background .4s ease;
+}
+
+.glass-outline {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 240, 210, .20);
+  box-shadow:
+    inset 0 0 25px rgba(255,255,255,.06),
+    0 0 25px rgba(255,230,190,.05);
+  transition: all .4s ease;
+}
+
+.wardrobe-glass:hover {
+  background: rgba(255, 244, 222, .13);
+}
+
+.wardrobe-glass:hover .glass-outline {
+  border-color: rgba(255, 224, 168, .8);
+  box-shadow:
+    inset 0 0 35px rgba(255,255,255,.15),
+    0 0 30px rgba(218,177,115,.3);
+}
+
+.glass-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  height: 100%;
+  padding-bottom: 12px;
+  opacity: .85;
+  transition: opacity .3s ease;
+}
+
+.wardrobe-glass:hover .glass-content {
+  opacity: 1;
+}
+
+.glass-line {
+  width: 35px;
+  height: 1px;
+  background: #d6b47d;
+}
+
+.glass-title {
+  font-family: Georgia, serif;
+  font-size: 13px;
+  letter-spacing: .28em;
+}
+
+.glass-subtitle {
+  font-size: 8px;
+  letter-spacing: .2em;
+}
+
+.wardrobe-footer {
+  position: absolute;
+  bottom: 25px;
+  left: 30px;
+  right: 30px;
+  display: flex;
+  justify-content: space-between;
+  color: #f5e7d3;
+}
+
+.wardrobe-back {
+  position: fixed;
+  z-index: 5;
+  top: 20px;
+  left: 20px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  color: white;
+  background: rgba(25,15,10,.3);
+  backdrop-filter: blur(10px);
+}
+
+.wardrobe-modal {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  overflow-y: auto;
+  background: rgba(17, 10, 7, .94);
+  backdrop-filter: blur(15px);
+}
+
+.wardrobe-modal-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 1050px);
+  max-height: 90vh;
+  overflow: auto;
+  background: #f4eee5;
+  color: #291a13;
+}
+
+.wardrobe-close {
+  position: absolute;
+  z-index: 5;
+  top: 15px;
+  right: 15px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 50%;
+  color: white;
+  background: rgba(25,15,10,.45);
+}
+
+.wardrobe-modal-image {
+  position: relative;
+  min-height: 650px;
+  overflow: hidden;
+  background: #321e17;
+}
+
+.wardrobe-zoom-image {
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.7);
+}
+
+.wardrobe-modal-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(28px, 5vw, 65px);
+  text-align: center;
+}
+
+.wardrobe-modal-details h2 {
+  margin: 25px 0 15px;
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 4vw, 43px);
+  font-weight: 400;
+}
+
+.wardrobe-modal-details > p {
+  max-width: 340px;
+  margin: 0 auto;
+  color: #76675a;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.wardrobe-category-placeholder {
+  margin-top: 60px;
+  padding: 30px 10px;
+  border-top: 1px solid #d9cdbd;
+  border-bottom: 1px solid #d9cdbd;
+}
+
+.wardrobe-category-placeholder span {
+  font-size: 9px;
+  letter-spacing: .2em;
+}
+
+.wardrobe-category-placeholder p {
+  margin-top: 15px;
+  color: #8b7b6b;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .wardrobe-image {
+    min-height: 100svh;
+    aspect-ratio: auto;
+  }
+
+  .wardrobe-background {
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .wardrobe-heading {
+    top: 5%;
+  }
+
+  .wardrobe-heading h1 {
+    font-size: 20px;
+  }
+
+  .wardrobe-curved-subtitle {
+    top: 112px;
+    width: 88%;
+    height: 48px;
+  }
+
+  .wardrobe-curved-subtitle text {
+    font-size: 10px;
+  }
+
+  .wardrobe-glass {
+    top: 13%;
+    left: 26%;
+    width: 48%;
+    height: 74%;
+  }
+
+  .wardrobe-footer {
+    left: 15px;
+    right: 15px;
+    bottom: 18px;
+    font-size: 8px;
+  }
+
+  .wardrobe-modal {
+    padding: 12px;
+  }
+
+  .wardrobe-modal-content {
+    grid-template-columns: 1fr;
+    max-height: 94svh;
+  }
+
+  .wardrobe-modal-image {
+    min-height: 380px;
+    height: 48svh;
+  }
+
+  .wardrobe-zoom-image {
+    transform: scale(1.5);
+  }
+
+  .wardrobe-modal-details {
+    padding: 35px 22px;
+  }
+
+  .wardrobe-category-placeholder {
+    margin-top: 30px;
+  }
+}
+
+
+
+/* =========================================
+   FRAGRANCE BOTTLE DISPLAY
+   ========================================= */
+
+.wardrobe-bottles {
+  position: absolute;
+  z-index: 2;
+
+  left: 50%;
+  top: 25.5%;
+  transform: translateX(-50%);
+
+  width: 44%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 12px;
+  pointer-events: none;
+}
+
+.wardrobe-bottle-row {
+  width: 100%;
+
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+
+  align-items: end;
+  justify-items: center;
+
+  column-gap: 8px;
+}
+
+/* FIRST SHELF */
+.wardrobe-bottle-row-1 {
+  transform: translateY(40px);
+}
+
+/* SECOND SHELF */
+.wardrobe-bottle-row-2 {
+  transform: translateY(90px);
+}
+
+/* THIRD SHELF */
+.wardrobe-bottle-row-3 {
+  width: 60%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 10px;
+
+  transform: translateY(130px);
+}
+
+/* Individual bottles */
+.wardrobe-bottle {
+  position: relative;
+
+  width: 100%;
+  height: 38px;
+
+  min-width: 0;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.wardrobe-bottle-image {
+  object-fit: contain;
+  object-position: center bottom;
+
+  padding: 0;
+
+  filter: drop-shadow(
+    0 3px 3px rgba(0, 0, 0, 0.22)
+  );
+}
+
+/* Enlarged modal */
+.wardrobe-bottles-large {
+  top: 25%;
+  left: 29%;
+  width: 42%;
+  height: 32%;
+}
+
+.wardrobe-bottles-large .wardrobe-bottle-image {
+  padding: 3px;
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  .wardrobe-bottles {
+    top: 25.5%;
+    width: 44%;
+    gap: 12px;
+  }
+
+  .wardrobe-bottle-row {
+    column-gap: 8px;
+  }
+
+  .wardrobe-bottle {
+    height: 38px;
+  }
+
+  .wardrobe-bottle-row-1 {
+    transform: translateY(40px);
+  }
+
+  .wardrobe-bottle-row-2 {
+    transform: translateY(90px);
+  }
+
+  .wardrobe-bottle-row-3 {
+    width: 60%;
+    column-gap: 10px;
+    transform: translateY(130px);
+  }
+}
+
+/* Force curved subtitle text color */
+.wardrobe-curved-subtitle text,
+.wardrobe-curved-subtitle textPath {
+  fill: #fff !important;
+  color: #fff !important;
+}
+
+/* Single full-width fluted glass dome door */
+.wardrobe-gate {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+
+  top: 18%;
+  left: 26%;
+  width: 48%;
+  height: 75%;
+
+  transform-origin: right center;
+  transform: perspective(1200px) rotateY(0deg);
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,.28) 0px,
+      rgba(255,255,255,.08) 3px,
+      rgba(130,91,53,.16) 5px,
+      rgba(255,255,255,.20) 8px
+    ),
+    linear-gradient(
+      135deg,
+      rgba(245,224,192,.48),
+      rgba(178,132,85,.22),
+      rgba(255,244,220,.42)
+    );
+
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+
+  border: 1px solid rgba(225,190,140,.85);
+  border-radius: 50% 50% 0 0 / 16% 16% 0 0;
+
+  box-shadow: inset 0 0 15px rgba(255,255,255,.25);
+
+  transition: transform 1.5s ease;
+}
+
+/* Door opens from right to left */
+.wardrobe-gate.is-open {
+  transform: perspective(1200px) rotateY(-110deg);
+}
+
+/* Invisible clickable gate area */
+.wardrobe-glass {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Remove rectangular outline */
+.wardrobe-glass .glass-outline {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* No rectangular hover effect */
+.wardrobe-glass:hover {
+  background: transparent !important;
+}
+
+.wardrobe-glass:hover .glass-outline {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Preserve click functionality */
+.wardrobe-glass {
+  cursor: pointer;
+  pointer-events: auto;
+}

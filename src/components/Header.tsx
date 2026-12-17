@@ -176,6 +176,11 @@ export default function Header() {
       children: [],
     },
     {
+      label: "FRAGRANCE WARDROBE",
+      href: "/fragrance-wardrobe",
+      children: [],
+    },
+    {
       label: "STANDARD COLLECTION",
       href: "/standard-collections",
       children: [],
