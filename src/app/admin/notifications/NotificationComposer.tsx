@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type CampaignResult = {
   audienceCount: number;
@@ -19,6 +19,7 @@ export default function NotificationComposer() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<CampaignResult | null>(null);
+  const submissionLock = useRef(false);
 
   async function loadAudience() {
     setLoadingAudience(true);
@@ -49,30 +50,40 @@ export default function NotificationComposer() {
     void loadAudience();
   }, []);
 
+  const idempotencyKeyRef = useRef<string | null>(null);
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
-    setResult(null);
 
-    if (!title.trim() || !message.trim()) {
-      setError("Enter both a notification title and message.");
-      return;
-    }
+    if (submissionLock.current) return;
 
-    if (audienceCount === null || audienceCount === 0) {
-      setError("There are currently no opted-in devices.");
-      return;
-    }
-
-    const confirmed = window.confirm(
-      `Send this notification to ${audienceCount} opted-in devices?`
-    );
-
-    if (!confirmed) return;
-
-    setSending(true);
+    submissionLock.current = true;
 
     try {
+      setError("");
+      setResult(null);
+
+      if (!title.trim() || !message.trim()) {
+        setError("Enter both a notification title and message.");
+        return;
+      }
+
+      if (audienceCount === null || audienceCount === 0) {
+        setError("There are currently no opted-in devices.");
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `Send this notification to ${audienceCount} opted-in devices?`,
+      );
+
+      if (!confirmed) return;
+
+      setSending(true);
+
+      // Retain the same key for a retry after a network failure.
+      idempotencyKeyRef.current ??= crypto.randomUUID();
+
       const response = await fetch("/api/admin/notifications", {
         method: "POST",
         headers: {
@@ -82,6 +93,7 @@ export default function NotificationComposer() {
           title,
           message,
           url,
+          idempotencyKey: idempotencyKeyRef.current,
         }),
       });
 
@@ -91,13 +103,35 @@ export default function NotificationComposer() {
         throw new Error(data.error || "Unable to send notifications.");
       }
 
-      setResult(data);
+      setResult({
+        audienceCount: data.audienceCount,
+        sent: data.sent ?? data.campaign?.acceptedCount ?? 0,
+        failed: data.failed ?? data.campaign?.failedCount ?? 0,
+        removedExpired:
+          data.removedExpired ?? data.campaign?.expiredRemoved ?? 0,
+        message: data.message,
+      });
+
+      // A completed campaign is a new submission.
+      if (
+        data.campaign?.status === "COMPLETED" ||
+        data.campaign?.status === "COMPLETED_WITH_ERRORS"
+      ) {
+        idempotencyKeyRef.current = null;
+        setTitle("");
+        setMessage("");
+        setUrl("/");
+      }
+
       await loadAudience();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Unable to send notifications."
+        err instanceof Error
+          ? err.message
+          : "Unable to send notifications.",
       );
     } finally {
+      submissionLock.current = false;
       setSending(false);
     }
   }

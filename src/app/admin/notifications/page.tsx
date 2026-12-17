@@ -1,9 +1,12 @@
+
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
 import { getAdminAccess } from "@/lib/admin";
 import NotificationComposer from "./NotificationComposer";
+import MarketingConsentTable from "./MarketingConsentTable";
+import MarketingCampaignHistory from "./MarketingCampaignHistory";
 
 async function NotificationsContent() {
   const access = await getAdminAccess();
@@ -31,12 +34,21 @@ async function NotificationsContent() {
             Marketing Notifications
           </h1>
           <p className="mt-2 text-sm text-gray-500">
-            Send browser notifications to customers and opted-in visitors.
+            Send browser notifications to customers who have agreed
+            to receive marketing communications.
           </p>
         </div>
 
         <div className="mt-8">
           <NotificationComposer />
+        </div>
+
+        <div className="mt-10">
+          <MarketingCampaignHistory />
+        </div>
+
+        <div className="mt-10">
+          <MarketingConsentTable />
         </div>
       </div>
     </main>

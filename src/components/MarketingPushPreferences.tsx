@@ -22,7 +22,15 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   return output;
 }
 
-export default function MarketingPushPreferences() {
+type MarketingPushPreferencesProps = {
+  visible: boolean;
+  canEnable: boolean;
+};
+
+export default function MarketingPushPreferences({
+  visible,
+  canEnable,
+}: MarketingPushPreferencesProps) {
   const [status, setStatus] = useState<PreferenceStatus>("checking");
   const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -216,6 +224,10 @@ export default function MarketingPushPreferences() {
     }
   }
 
+  if (!visible) {
+    return null;
+  }
+
   if (status === "checking" || status === "unsupported") {
     return null;
   }
@@ -233,7 +245,12 @@ export default function MarketingPushPreferences() {
         type="button"
         onClick={() => setIsOpen(false)}
         aria-label="Close fragrance updates"
-        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-lg text-[#77736b] hover:bg-[#eee9e0]"
+        className="absolute right-3 top-3 flex h-7 w-7 appearance-none items-center justify-center rounded-none border-0 bg-transparent p-0 text-lg leading-none text-[#77736b] shadow-none outline-none"
+        style={{
+          borderRadius: 0,
+          background: "transparent",
+          boxShadow: "none",
+        }}
       >
         ×
       </button>
@@ -253,17 +270,6 @@ export default function MarketingPushPreferences() {
             announcements directly in your browser.
           </p>
         </div>
-
-        <span
-          className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${
-            status === "enabled" ? "bg-[#648b6e]" : "bg-[#b9b1a5]"
-          }`}
-          aria-label={
-            status === "enabled"
-              ? "Notifications enabled"
-              : "Notifications disabled"
-          }
-        />
       </div>
 
       {status === "enabled" ? (
@@ -298,13 +304,24 @@ export default function MarketingPushPreferences() {
             </span>
           </label>
 
+          {!canEnable && (
+            <p className="mt-3 text-xs leading-5 text-[#92784d]">
+              Please save your profile first. You can enable browser notifications
+              immediately afterwards.
+            </p>
+          )}
+
           <button
             type="button"
             onClick={enableNotifications}
-            disabled={loading || !consent}
-            className="mt-4 min-h-11 w-full rounded-full bg-[#171614] px-4 text-[10px] font-medium uppercase tracking-[0.15em] text-white transition hover:bg-[#b59a69] disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={loading || !consent || !canEnable}
+            className="mt-4 min-h-11 w-full rounded-lg bg-[#171614] px-4 text-[10px] font-medium uppercase tracking-[0.15em] text-white transition hover:bg-[#b59a69] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {loading ? "Please wait..." : "Enable Notifications"}
+            {loading
+              ? "Please wait..."
+              : !canEnable
+                ? "Save Profile First"
+                : "Enable Notifications"}
           </button>
         </div>
       )}

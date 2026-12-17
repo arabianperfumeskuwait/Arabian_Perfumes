@@ -1,0 +1,24 @@
+﻿{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "oude-luxury-staging",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "8fb11ec823e24e95ad4300b114527d71"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
+

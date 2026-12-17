@@ -8,23 +8,24 @@ datasource db {
 }
 
 model User {
-  id                 String              @id @default(cuid())
+  id                 String                       @id @default(cuid())
   name               String?
-  passwordHash       String?             @db.Text
+  passwordHash       String?                      @db.Text
   firstName          String?
   lastName           String?
   title              String?
-  email              String?             @unique
+  email              String?                      @unique
   emailVerified      DateTime?
   image              String?
   phone              String?
   phoneVerifications PhoneVerification[]
   pushSubscriptions  PushSubscription[]
   notifications      Notification[]
-  profileCompleted   Boolean             @default(false)
-  marketingConsent   Boolean             @default(false)
+  campaignRecipients MarketingCampaignRecipient[]
+  profileCompleted   Boolean                      @default(false)
+  marketingConsent   Boolean                      @default(false)
   privacyAcceptedAt  DateTime?
-  isActive           Boolean             @default(true)
+  isActive           Boolean                      @default(true)
 
   accounts          Account[]
   sessions          Session[]
@@ -483,8 +484,57 @@ model Notification {
 
   pushSubscription PushSubscription? @relation(fields: [pushSubscriptionId], references: [id], onDelete: Cascade)
 
+  campaignRecipient MarketingCampaignRecipient?
+
   @@index([userId, createdAt])
   @@index([pushSubscriptionId, createdAt])
   @@index([readAt])
   @@index([type, createdAt])
+}
+
+model MarketingCampaign {
+  id      String @id @default(cuid())
+  title   String @db.VarChar(80)
+  message String @db.Text
+  url     String @default("/")
+  status  String @default("PROCESSING")
+
+  audienceCount  Int @default(0)
+  acceptedCount  Int @default(0)
+  failedCount    Int @default(0)
+  expiredRemoved Int @default(0)
+
+  idempotencyKey String? @unique
+  error          String? @db.Text
+
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  recipients MarketingCampaignRecipient[]
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+}
+
+model MarketingCampaignRecipient {
+  id                 String  @id @default(cuid())
+  campaignId         String
+  userId             String?
+  pushSubscriptionId String
+  notificationId     String? @unique
+
+  status             String    @default("PENDING")
+  providerStatusCode Int?
+  error              String?   @db.Text
+  acceptedAt         DateTime?
+
+  createdAt DateTime @default(now())
+
+  campaign     MarketingCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user         User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  notification Notification?     @relation(fields: [notificationId], references: [id], onDelete: SetNull)
+
+  @@unique([campaignId, pushSubscriptionId])
+  @@index([campaignId, status])
+  @@index([userId])
 }

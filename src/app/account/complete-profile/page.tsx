@@ -1,4 +1,4 @@
-export const instant = false;
+﻿export const instant = false;
 
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";

@@ -1,6 +1,6 @@
 
 import "server-only";
-import nodemailer from "nodemailer";
+import nodemailer from "nodemailer10";
 
 type SendEmailOptions = {
   to: string;

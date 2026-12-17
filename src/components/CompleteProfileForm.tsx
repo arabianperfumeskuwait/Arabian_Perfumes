@@ -6,6 +6,7 @@ import { Country, State, City } from "country-state-city";
 import { useRouter } from "next/navigation";
 import { getCountryByCode } from "countries-cities-ar";
 import { getCitiesByCountry } from "arabic-geo-search";
+import MarketingPushPreferences from "@/components/MarketingPushPreferences";
 
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
@@ -208,6 +209,7 @@ export default function CompleteProfileForm({
   const [area, setArea] = useState("");
   const [areaOptions, setAreaOptions] = useState<string[]>([]);
   const [marketingConsent, setMarketingConsent] = useState(false);
+  const [profileSaved, setProfileSaved] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [status, setStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -633,7 +635,14 @@ export default function CompleteProfileForm({
       }
 
       if (result.success) {
-        router.push("/");
+        if (marketingConsent) {
+          // Keep the customer on this page to enable browser notifications.
+          setProfileSaved(true);
+          setStatus("");
+        } else {
+          // No marketing consent: continue directly to the store.
+          router.push("/");
+        }
       } else {
         throw new Error("Your account could not be saved. Please try again.");
       }
@@ -1242,6 +1251,7 @@ export default function CompleteProfileForm({
             <input
               type="checkbox"
               checked={marketingConsent}
+              disabled={profileSaved}
               onChange={(event) => setMarketingConsent(event.target.checked)}
               className="mt-1 h-4 w-4 shrink-0 accent-[#b59a69]"
             />
@@ -1254,6 +1264,20 @@ export default function CompleteProfileForm({
               </span>
             </span>
           </label>
+
+          {marketingConsent && !profileSaved && (
+            <MarketingPushPreferences
+              visible={true}
+              canEnable={false}
+            />
+          )}
+          
+          {marketingConsent && profileSaved && (
+            <MarketingPushPreferences
+              visible={true}
+              canEnable={true}
+            />
+          )}
 
           {/* PRIVACY ACCEPTANCE */}
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e8e4dc] p-4 transition-colors hover:border-[#c9b58f] sm:p-5">
@@ -1285,15 +1309,36 @@ export default function CompleteProfileForm({
       <div className="mt-10 border-t border-[#ded9d0] pt-8">
         <button
           type="submit"
-          disabled={!privacyAccepted || !phoneVerified || isSubmitting}
+          disabled={!privacyAccepted || !phoneVerified || isSubmitting || profileSaved}
           className={`flex min-h-[54px] w-full items-center justify-center rounded-full px-8 text-[11px] font-medium uppercase tracking-[0.2em] transition-all duration-300 ${
             privacyAccepted && phoneVerified && !isSubmitting
               ? "cursor-pointer bg-[#171614] text-white hover:bg-[#b59a69]"
               : "cursor-not-allowed bg-[#e8e5df] text-[#99938a]"
           }`}
         >
-          {isSubmitting ? "Saving Your Account..." : "Save & Continue"}
+          {isSubmitting
+            ? "Saving Your Account..."
+            : profileSaved
+              ? "Profile Saved"
+              : "Save & Continue"}
         </button>
+
+        {profileSaved && (
+          <div className="mt-5">
+            <p className="mb-4 text-center text-sm text-[#567c61]">
+              Your profile has been saved successfully.
+              You can now enable browser notifications.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => router.push("/")}
+              className="min-h-[54px] w-full rounded-full border border-[#b59a69] px-8 text-[11px] font-medium uppercase tracking-[0.2em] text-[#92784d] transition hover:bg-[#b59a69] hover:text-white"
+            >
+              Continue to Store
+            </button>
+          </div>
+        )}
 
         {status && (
           <p
