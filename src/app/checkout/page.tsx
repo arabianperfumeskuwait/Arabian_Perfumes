@@ -131,6 +131,13 @@ const initialAddress = {
   country: "India",
 };
 
+const KUWAIT_POSTAL_LOCATIONS: Record<
+  string,
+  { city: string; state: string }
+> = {
+  "20001": { city: "Salmiya", state: "Hawalli" },
+};
+
 function createCheckoutId(): string {
   if (
     typeof globalThis.crypto !== "undefined" &&
@@ -186,6 +193,7 @@ export default function CheckoutPage() {
 
   const [pinLookupLoading, setPinLookupLoading] = useState(false);
   const [pinLookupError, setPinLookupError] = useState("");
+  const pinLookupSequence = useRef(0);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("RAZORPAY");
   const [fulfilmentMethod, setFulfilmentMethod] = useState<FulfilmentMethod>("DELIVERY");
   const [selectedPickupLocation, setSelectedPickupLocation] = useState("");
@@ -249,19 +257,33 @@ export default function CheckoutPage() {
   }, []);
 
   const handlePostalCodeChange = async (value: string) => {
-    const postalCode = value.replace(/\D/g, "").slice(0, 6);
-
-    setAddressForm((current) => ({
-      ...current,
-      postalCode,
-      ...(postalCode.length !== 6
-        ? { city: "", state: "" }
-        : {}),
-    }));
+    const postalCode = value.trim().toUpperCase();
+    const requestId = ++pinLookupSequence.current;
+    const selectedCountryCode = selectedCountry?.isoCode;
 
     setPinLookupError("");
 
-    if (postalCode.length !== 6) {
+    if (!selectedCountryCode || postalCode.replace(/\s/g, "").length < 3) {
+      setPinLookupLoading(false);
+      return;
+    }
+
+    if (selectedCountryCode === "KW") {
+      const location = KUWAIT_POSTAL_LOCATIONS[postalCode];
+
+      if (location) {
+        setAddressForm((current) => ({
+          ...current,
+          state: location.state,
+          city: location.city,
+        }));
+        setPinLookupError("");
+      } else {
+        setPinLookupError(
+          "Kuwait postal code not found. Please select your state and city manually."
+        );
+      }
+
       setPinLookupLoading(false);
       return;
     }
@@ -270,35 +292,44 @@ export default function CheckoutPage() {
 
     try {
       const response = await fetch(
-        `/api/postal-code/${postalCode}`,
-        { cache: "no-store" },
+        `/api/postal-code/${encodeURIComponent(postalCode)}?country=${selectedCountryCode}`,
+        {
+          method: "GET",
+          cache: "no-store",
+        }
       );
 
-      const data = await response.json();
+      const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Unable to find PIN code.");
+        throw new Error(
+          result.error || "Unable to find this postal code."
+        );
       }
 
-      // Ignore a response if the customer has changed the PIN meanwhile.
+      if (pinLookupSequence.current !== requestId) return;
+
       setAddressForm((current) => {
         if (current.postalCode !== postalCode) return current;
 
         return {
           ...current,
-          city: data.city,
-          state: data.state,
-          country: data.country,
+          city: result.city || current.city,
+          state: result.state || current.state,
         };
       });
     } catch (error) {
+      if (pinLookupSequence.current !== requestId) return;
+
       setPinLookupError(
         error instanceof Error
           ? error.message
-          : "Unable to find PIN code.",
+          : "Unable to look up this postal code."
       );
     } finally {
-      setPinLookupLoading(false);
+      if (pinLookupSequence.current === requestId) {
+        setPinLookupLoading(false);
+      }
     }
   };
 
@@ -908,9 +939,9 @@ export default function CheckoutPage() {
                           ["addressLine2", "Address Line 2 (Optional)"],
                           ["landmark", "Landmark (Optional)"],
                           ["postalCode", "Postal Code"],
+                          ["country", "Country"],
                           ["state", "State"],
                           ["city", "City"],
-                          ["country", "Country"],
                         ] as const
                       ).map(([field, label]) => (
                         <label
@@ -930,6 +961,8 @@ export default function CheckoutPage() {
                             <select
                               value={addressForm.country}
                               onChange={(event) => {
+                                pinLookupSequence.current += 1;
+
                                 setAddressForm((current) => ({
                                   ...current,
                                   country: event.target.value,
@@ -937,6 +970,7 @@ export default function CheckoutPage() {
                                   city: "",
                                   postalCode: "",
                                 }));
+
                                 setPinLookupError("");
                                 setPinLookupLoading(false);
                               }}
@@ -949,7 +983,7 @@ export default function CheckoutPage() {
                                 .sort((a, b) => a.name.localeCompare(b.name))
                                 .map((item) => (
                                   <option key={item.isoCode} value={item.name}>
-                                    {item.name}{getArabicCountryName(item.isoCode) ? ` — ${getArabicCountryName(item.isoCode)}` : ""}
+                                    {item.name}
                                   </option>
                                 ))}
                             </select>
@@ -977,7 +1011,7 @@ export default function CheckoutPage() {
                                 )}
                               {stateOptions.map((item) => (
                                 <option key={item.isoCode} value={item.name}>
-                                  {item.name}{getArabicDivisionName(selectedCountry?.isoCode ?? "", item.name) ? ` — ${getArabicDivisionName(selectedCountry?.isoCode ?? "", item.name)}` : ""}
+                                  {item.name}{selectedCountry?.isoCode !== "IN" && getArabicDivisionName(selectedCountry?.isoCode ?? "", item.name) ? ` — ${getArabicDivisionName(selectedCountry?.isoCode ?? "", item.name)}` : ""}
                                 </option>
                               ))}
                             </select>
@@ -1005,9 +1039,10 @@ export default function CheckoutPage() {
                                   <option value={addressForm.city}>{addressForm.city}</option>
                                 )}
                               {cityOptions.map((item, index) => {
-                                const arabicName = selectedCountry
-                                  ? getArabicCityName(selectedCountry.isoCode, item.name)
-                                  : "";
+                                const arabicName =
+                                  selectedCountry && selectedCountry.isoCode !== "IN"
+                                    ? getArabicCityName(selectedCountry.isoCode, item.name)
+                                    : "";
                                 return (
                                   <option key={`${item.name}-${index}`} value={item.name}>
                                     {item.name}{arabicName ? ` — ${arabicName}` : ""}
@@ -1024,11 +1059,29 @@ export default function CheckoutPage() {
                                 ].includes(field)
                               }
                               value={addressForm[field]}
-                              maxLength={field === "postalCode" ? 6 : undefined}
+                              maxLength={field === "postalCode" ? 16 : undefined}
                               inputMode={field === "postalCode" ? "numeric" : "text"}
                               onChange={(event) => {
                                 if (field === "postalCode") {
-                                  void handlePostalCodeChange(event.target.value);
+                                  const value = event.target.value
+                                    .toUpperCase()
+                                    .replace(/\s+/g, " ")
+                                    .slice(0, 16);
+
+                                  pinLookupSequence.current += 1;
+
+                                  setAddressForm((current) => ({
+                                    ...current,
+                                    postalCode: value,
+                                  }));
+                              
+                                  setPinLookupError("");
+                                  setPinLookupLoading(false);
+
+                                  if (value.replace(/\s/g, "").length >= 3) {
+                                    void handlePostalCodeChange(value);
+                                  }
+
                                   return;
                                 }
 
@@ -1057,7 +1110,7 @@ export default function CheckoutPage() {
 
                               {!pinLookupLoading &&
                                 !pinLookupError &&
-                                addressForm.postalCode.length === 6 &&
+                                addressForm.postalCode.trim().length >= 3 &&
                                 addressForm.city &&
                                 addressForm.state && (
                                   <p className="text-green-700">
