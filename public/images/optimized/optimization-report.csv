@@ -1,4 +1,4 @@
-﻿Original,Optimized,Original KB,Optimized KB,Saved %,Status
+﻿Original File,Optimized File,Original Bytes,Optimized Bytes,Original Width,Original Height,Output Width,Output Height
 555 1.jpeg,555 1.webp,247.79,39.53,84.05,Success
 Addiction 1.png,Addiction 1.webp,3933.4,72.27,98.16,Success
 Bakhoor 1.jpeg,Bakhoor 1.webp,50.1,39.61,20.93,Success
@@ -71,3 +71,59 @@ hareer 1.jpeg,hareer 1.webp,125.4,21.8,82.62,Success
 india-flag.jpg,india-flag.webp,64.37,18.33,71.52,Success
 razorpay-logo.png,razorpay-logo-alpha.webp,13.78,10.54,23.47,Success
 standard-fragrances-banner.jpeg,standard-fragrances-banner.webp,761.34,55.53,92.71,Success
+buroj photo.jpeg,buroj photo.webp,243011,117032,1080,1350,1080,1350
+Burooj Notes.png,Burooj Notes.webp,2607842,309964,1080,1350,1080,1350
+Dahab box.png,Dahab box.webp,1349817,60208,870,1161,870,1161
+Dahab ingredients .png,Dahab ingredients .webp,1464160,85588,864,1080,864,1080
+Dahab main .png,Dahab main .webp,1579289,71192,960,1077,960,1077
+forum .png,forum .webp,301,232,24,24,24,24
+forum 1.png,forum 1.webp,275,146,24,24,24,24
+forum 2.png,forum 2.webp,316,170,24,24,24,24
+fragrance-wardrobe 5.png,fragrance-wardrobe 5.webp,2465827,157714,941,1584,941,1584
+Hadaeq Notes.jpeg,Hadaeq Notes.webp,439658,192236,1080,1350,1080,1350
+Hadaeq photo.jpeg,Hadaeq photo.webp,1124364,234138,1080,1350,1080,1350
+hareer photo.jpeg,hareer photo.webp,581486,377090,1080,1350,1080,1350
+Harreer Notes.jpeg,Harreer Notes.webp,268241,113810,1080,1350,1080,1350
+Kunooz Notes.png,Kunooz Notes.webp,1985536,138788,1080,1350,1080,1350
+kunooz photo.jpeg,kunooz photo.webp,219152,78692,1080,1350,1080,1350
+Logo.png,Logo.webp,120032,74916,1920,1919,1920,1919
+Oud al amiri.png,Oud al amiri.webp,315035,32368,896,1200,896,1200
+Oud ali qadar.png,Oud ali qadar.webp,274969,29132,896,1200,896,1200
+Oud and roses.png,Oud and roses.webp,755841,48238,1792,2400,1434,1920
+Pure musk.png,Pure musk.webp,174318,18962,896,1200,896,1200
+razorpay-logo.png,razorpay-logo.webp,14109,9434,318,366,318,366
+Ritaj Notes.png,Ritaj Notes.webp,1400075,87186,1080,1350,1080,1350
+ritaj photo.jpeg,ritaj photo.webp,988948,135014,1080,1350,1080,1350
+Sheikha.png,Sheikha.webp,5014437,131340,1792,2240,1536,1920
+Silk e hayat.png,Silk e hayat.webp,872972,50148,1792,2400,1434,1920
+Urban legend ingredients 2.png,Urban legend ingredients 2.webp,1520169,87546,873,1164,873,1164
+Urban legend main.png,Urban legend main.webp,1614632,122844,875,1167,875,1167
+Zawaya Notes.png,Zawaya Notes.webp,2850275,384186,1080,1350,1080,1350
+zawaya photo.jpeg,zawaya photo.webp,328176,163370,1080,1350,1080,1350
+accords\Oud al amiri-alpha.webp,accords\Oud al amiri-alpha.webp,24154,26042,256,662,256,662
+accords\Oud ali qadar-alpha.webp,accords\Oud ali qadar-alpha.webp,37450,30252,896,1200,896,1200
+accords\Oud and roses-alpha.webp,accords\Oud and roses-alpha.webp,28810,32974,349,909,349,909
+accords\Pure musk-alpha.webp,accords\Pure musk-alpha.webp,13052,14304,194,485,194,485
+accords\Sheikha-alpha.webp,accords\Sheikha-alpha.webp,74804,87526,537,1476,537,1476
+accords\Silk e hayat-alpha.webp,accords\Silk e hayat-alpha.webp,31486,35306,317,860,317,860
+fragrance-bottles\01 Urban Legend.png,fragrance-bottles\01 Urban Legend.webp,153463,17266,228,495,228,495
+fragrance-bottles\02 Blush Bomb.png,fragrance-bottles\02 Blush Bomb.webp,155808,19468,228,495,228,495
+fragrance-bottles\03 Heritage Noir.png,fragrance-bottles\03 Heritage Noir.webp,169130,18760,255,495,255,495
+fragrance-bottles\04 Dahab.png,fragrance-bottles\04 Dahab.webp,190215,20034,300,518,300,518
+fragrance-bottles\05 Essence Elixir.png,fragrance-bottles\05 Essence Elixir.webp,163916,19176,229,518,229,518
+fragrance-bottles\06 Velvety Vanille.png,fragrance-bottles\06 Velvety Vanille.webp,196103,21330,277,521,277,521
+fragrance-bottles\Addiction 1.png,fragrance-bottles\Addiction 1.webp,4027799,82702,1792,2240,1536,1920
+fragrance-bottles\Blush bomb 1.jpeg,fragrance-bottles\Blush bomb 1.webp,135496,25682,922,1152,922,1152
+fragrance-bottles\Burooj 1.jpeg,fragrance-bottles\Burooj 1.webp,128386,22198,896,1120,896,1120
+fragrance-bottles\Dahab 1.jpeg,fragrance-bottles\Dahab 1.webp,239045,60696,1844,2304,1537,1920
+fragrance-bottles\Essence elixir 1.jpeg,fragrance-bottles\Essence elixir 1.webp,138542,27940,922,1152,922,1152
+fragrance-bottles\Hadaeq 1.jpeg,fragrance-bottles\Hadaeq 1.webp,128545,22410,896,1120,896,1120
+fragrance-bottles\hareer 1.jpeg,fragrance-bottles\hareer 1.webp,128409,22320,896,1120,896,1120
+fragrance-bottles\Heritage noir 1.jpeg,fragrance-bottles\Heritage noir 1.webp,137139,26368,922,1152,922,1152
+fragrance-bottles\Kunooz 1.jpeg,fragrance-bottles\Kunooz 1.webp,128563,22452,896,1120,896,1120
+fragrance-bottles\Oud Absolute 1.png,fragrance-bottles\Oud Absolute 1.webp,3948189,91956,1792,2240,1536,1920
+fragrance-bottles\Ritaj 1.jpeg,fragrance-bottles\Ritaj 1.webp,127765,21840,896,1120,896,1120
+fragrance-bottles\Seduction 1.png,fragrance-bottles\Seduction 1.webp,3841176,89848,1792,2240,1536,1920
+fragrance-bottles\Urban legend 1.jpeg,fragrance-bottles\Urban legend 1.webp,134221,24580,922,1152,922,1152
+fragrance-bottles\Velvety vanille 1.jpeg,fragrance-bottles\Velvety vanille 1.webp,137035,27632,922,1152,922,1152
+fragrance-bottles\Zawaya 1.png,fragrance-bottles\Zawaya 1.webp,3651892,50362,1792,2240,1536,1920

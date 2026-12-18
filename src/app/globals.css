@@ -585,38 +585,70 @@ img {
 }
 
 @media (max-width: 768px) {
-  .wardrobe-image {
-    min-height: 100svh;
-    aspect-ratio: auto;
+  /* Only the dedicated Fragrance Wardrobe page */
+  .wardrobe-page-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    background: #21140f;
   }
 
-  .wardrobe-background {
+  .wardrobe-page-fullscreen .wardrobe-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    overflow: hidden;
+    background: #21140f;
+  }
+
+  .wardrobe-page-fullscreen .wardrobe-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .wardrobe-page-fullscreen .wardrobe-background {
     object-fit: cover;
     object-position: center;
+    transform: scale(1);
   }
 
   .wardrobe-heading {
-    top: 5%;
+    top: -.5%;
   }
 
-  .wardrobe-heading h1 {
-    font-size: 20px;
+  .wardrobe-page-fullscreen .wardrobe-heading h1 {
+    font-size: 14px;
+    line-height: 1.15;
+    letter-spacing: 0.08em;
+    position: relative;
+    top: 10px;
   }
 
   .wardrobe-curved-subtitle {
-    top: 112px;
-    width: 88%;
+    top: 96px;
+    width: 55%;
     height: 48px;
   }
 
   .wardrobe-curved-subtitle text {
-    font-size: 10px;
+    font-size: 5px;
   }
 
   .wardrobe-glass {
-    top: 13%;
+    top: 10%;
     left: 26%;
-    width: 48%;
+    width: 35%;
     height: 74%;
   }
 
@@ -663,31 +695,24 @@ img {
 .wardrobe-bottles {
   position: absolute;
   z-index: 2;
-
   left: 50%;
   top: 25.5%;
   transform: translateX(-50%);
-
-  width: 44%;
-
+  width: 52%;
   display: flex;
   flex-direction: column;
   align-items: center;
-
   gap: 12px;
   pointer-events: none;
 }
 
 .wardrobe-bottle-row {
   width: 100%;
-
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-
   align-items: end;
   justify-items: center;
-
-  column-gap: 8px;
+  column-gap: 2px;
 }
 
 /* FIRST SHELF */
@@ -696,8 +721,17 @@ img {
 }
 
 /* SECOND SHELF */
+/* SECOND SHELF — centered three-bottle display */
 .wardrobe-bottle-row-2 {
-  transform: translateY(90px);
+  width: 76%;
+  margin-inline: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 8px;
+  transform: translateY(38px);
+}
+
+.wardrobe-bottle-row-2 .wardrobe-bottle {
+  height: 78px;
 }
 
 /* THIRD SHELF */
@@ -712,12 +746,9 @@ img {
 /* Individual bottles */
 .wardrobe-bottle {
   position: relative;
-
   width: 100%;
-  height: 38px;
-
+  height: 58px;
   min-width: 0;
-
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -749,25 +780,80 @@ img {
 /* MOBILE */
 @media (max-width: 480px) {
   .wardrobe-bottles {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
     top: 25.5%;
-    width: 44%;
+    transform: translateX(-50%);
+    width: 52%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: 12px;
+    pointer-events: none;
   }
 
   .wardrobe-bottle-row {
-    column-gap: 8px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+    justify-items: center;
+    column-gap: 2px;
   }
 
   .wardrobe-bottle {
-    height: 38px;
+    position: relative;
+    width: 100%;
+    height: 58px;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
   }
 
   .wardrobe-bottle-row-1 {
-    transform: translateY(40px);
+    width: 70%;
+    margin-inline: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 4px;
+    transform: translateY(-10.5px);
   }
 
+  /* Individual second-shelf bottle sizes */
+  .wardrobe-bottle-row-1 .wardrobe-bottle:nth-child(1) {
+    height: 60px;
+  }
+
+  .wardrobe-bottle-row-1 .wardrobe-bottle:nth-child(2) {
+    height: 60px;
+  }
+
+  .wardrobe-bottle-row-1 .wardrobe-bottle:nth-child(3) {
+    height: 60px;
+  }
+
+  /* SECOND SHELF — centered on mobile */
   .wardrobe-bottle-row-2 {
-    transform: translateY(90px);
+    width: 70%;
+    margin-inline: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 4px;
+    transform: translateY(0px);
+  }
+
+  /* Individual second-shelf bottle sizes */
+  .wardrobe-bottle-row-2 .wardrobe-bottle:nth-child(1) {
+    height: 60px;
+  }
+
+  .wardrobe-bottle-row-2 .wardrobe-bottle:nth-child(2) {
+    height: 60px;
+  }
+
+  .wardrobe-bottle-row-2 .wardrobe-bottle:nth-child(3) {
+    height: 56px;
+    transform: translateY(-1px);
   }
 
   .wardrobe-bottle-row-3 {
@@ -792,10 +878,10 @@ img {
   transform-style: preserve-3d;
   backface-visibility: hidden;
 
-  top: 18%;
-  left: 26%;
-  width: 48%;
-  height: 75%;
+  top: 14%;
+  left: 30%;
+  width: 40%;
+  height: 76.5%;
 
   transform-origin: right center;
   transform: perspective(1200px) rotateY(0deg);
@@ -1212,4 +1298,130 @@ img {
 
 .wardrobe-product-card:hover {
   transform: translateY(-5px);
+}
+
+/* Homepage Fragrance Wardrobe heading size */
+.wardrobe-page:not(.wardrobe-page-fullscreen) .wardrobe-heading h1 {
+  font-size: 14.5px;
+}
+
+/* Move curved subtitle up on homepage only */
+.wardrobe-page:not(.wardrobe-page-fullscreen) .wardrobe-curved-subtitle {
+  top: 115px;
+  width: 75%;
+}
+
+/* Homepage glass size and position only */
+.wardrobe-page:not(.wardrobe-page-fullscreen) .wardrobe-gate {
+  top: 12.5%;
+  left: 29%;
+  width: 42.5%;
+  height: 80%;
+}
+
+/* =========================================
+   HOMEPAGE — GLOSSY FLUTED GLASS DOME
+   ========================================= */
+
+.wardrobe-page:not(.wardrobe-page-fullscreen) .wardrobe-gate {
+  /* Keep homepage dimensions */
+  top: 12.5%;
+  left: 29%;
+  width: 42.5%;
+  height: 80%;
+
+  /* Premium translucent glass */
+  background:
+    /* Main glossy reflection */
+    linear-gradient(
+      110deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.38) 12%,
+      rgba(255, 255, 255, 0.04) 22%,
+      transparent 35%,
+      rgba(255, 255, 255, 0.18) 52%,
+      transparent 68%,
+      rgba(255, 255, 255, 0.28) 88%,
+      transparent 100%
+    ),
+
+    /* Vertical fluted ribs */
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.28) 0px,
+      rgba(255, 255, 255, 0.06) 2px,
+      rgba(120, 82, 48, 0.06) 4px,
+      rgba(255, 255, 255, 0.20) 7px,
+      rgba(255, 255, 255, 0.02) 10px
+    ),
+
+    /* Dome lighting */
+    radial-gradient(
+      ellipse at 50% 5%,
+      rgba(255, 255, 255, 0.42),
+      transparent 58%
+    ),
+
+    /* Warm transparent glass */
+      linear-gradient(
+        135deg,
+        rgba(255, 245, 225, 0.10),
+        rgba(190, 145, 98, 0.04),
+        rgba(255, 250, 235, 0.12)
+      );
+
+  backdrop-filter: blur(1px) saturate(135%);
+  -webkit-backdrop-filter: blur(1px) saturate(135%);
+
+  border: 1px solid rgba(255, 238, 207, 0.45);
+
+  border-radius: 50% 50% 0 0 / 16% 16% 0 0;
+
+  box-shadow:
+    inset 0 0 18px rgba(255, 255, 255, 0.28),
+    inset 8px 0 18px rgba(255, 255, 255, 0.12),
+    inset -8px 0 18px rgba(255, 255, 255, 0.12),
+    0 0 25px rgba(255, 230, 190, 0.12);
+}
+
+/* Subtle glossy vertical highlights */
+.wardrobe-page:not(.wardrobe-page-fullscreen) .wardrobe-gate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent 8%,
+      rgba(255, 255, 255, 0.38) 12%,
+      transparent 17%,
+      transparent 82%,
+      rgba(255, 255, 255, 0.32) 88%,
+      transparent 93%
+    );
+
+  opacity: 0.8;
+}
+
+/* Soft curved reflection near the dome top */
+.wardrobe-page:not(.wardrobe-page-fullscreen) .wardrobe-gate::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  width: 76%;
+  height: 20%;
+  border-radius: 50%;
+  pointer-events: none;
+
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.24),
+    transparent 72%
+  );
+
+  filter: blur(5px);
 }

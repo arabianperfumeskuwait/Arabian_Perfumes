@@ -2,20 +2,22 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 
 const bottleRows = [
   [
-    "Blush bomb 1.jpeg",
-    "Dahab 1.jpeg",
-    "Essence elixir 1.jpeg",
-    "Velvety vanille 1.jpeg",
-    "Urban legend 1.jpeg",
-    "Heritage noir 1.jpeg",
+    "Addiction.png",
+    "Seduction.png",
+    "Oud Absolute.png",
+  ],
+  [
+    "06 Velvety Vanille.png",
+    "04 Dahab.png",
+    "01 Urban Legend.png",
   ],
   [
     "Burooj 1.jpeg",
@@ -24,11 +26,6 @@ const bottleRows = [
     "Hadaeq 1.jpeg",
     "hareer 1.jpeg",
     "Kunooz 1.jpeg",
-  ],
-  [
-    "Addiction 1.png",
-    "Oud Absolute 1.png",
-    "Seduction 1.png",
   ],
 ];
 
@@ -260,7 +257,7 @@ export default function FragranceWardrobePage() {
   const [isZoomed, setIsZoomed] = useState(false);
   const [activeDrawer, setActiveDrawer] = useState<number | null>(null);
   const pathname = usePathname();
-  const router = useRouter();
+  const isHomePage = pathname === "/";
 
   return (
     <main className="wardrobe-page">
@@ -281,7 +278,7 @@ export default function FragranceWardrobePage() {
           }}
         >
         <Image
-          src="/images/fragrance-wardrobe 1.png"
+          src="/images/fragrance-wardrobe 5.png"
           alt="Arabian Perfumes luxury fragrance wardrobe"
           fill
           priority
@@ -308,9 +305,19 @@ export default function FragranceWardrobePage() {
         <div className="wardrobe-heading">
           <span>THE ARABIAN PERFUMES EXPERIENCE</span>
           <h1>
-            THE FRAGRANCE
-            <br />
-            <span className="italic">WARDROBE</span>
+            {isHomePage ? (
+              <>
+                THE FRAGRANCE
+                <br />
+                <span className="italic">WARDROBE</span>
+              </>
+            ) : (
+              <>
+                THE FRAGRANCE
+                <br />
+                <span className="italic">WARDROBE</span>
+              </>
+            )}
           </h1>
           <svg
             className="wardrobe-curved-subtitle"
@@ -320,11 +327,19 @@ export default function FragranceWardrobePage() {
             <defs>
               <path
                 id="wardrobe-arch-path"
-                d="M 5 60 Q 160 -155 315 60"
+                d={
+                  isHomePage
+                    ? "M 5 60 Q 160 -200 315 60"
+                    : "M 5 60 Q 160 -155 315 60"
+                }
               />
             </defs>
 
-            <text fill="#000000" transform="translate(0, 30)" style={{ fontSize: "18px" }}>
+            <text
+              fill="#000000"
+              transform="translate(0, 30)"
+              style={{ fontSize: isHomePage ? "14.5px" : "14.5px" }}
+            >
               <textPath
                 href="#wardrobe-arch-path"
                 startOffset="50%"
@@ -345,17 +360,12 @@ export default function FragranceWardrobePage() {
           type="button"
           className="wardrobe-glass"
           onClick={() => {
-              if (pathname === "/") {
-                router.push("/fragrance-wardrobe");
-                return;
-              }
-
               if (!isGateOpen) {
                 setIsGateOpen(true);
               }
             }}
             aria-label="Open fragrance wardrobe"
-            disabled={pathname !== "/" && isGateOpen}
+            disabled={isGateOpen}
           >
           <span className="glass-outline" />
 

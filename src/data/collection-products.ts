@@ -12,7 +12,10 @@ export const collectionProducts: PerfumeProduct[] = [
     price: 1299,
 
     image: "/images/optimized/Burooj 1.webp",
-    galleryImages: [],
+    galleryImages: [
+      "/images/optimized/Burooj photo.webp",
+      "/images/optimized/Burooj Notes.webp",
+    ],
 
     stockStatus: "IN_STOCK",
     volume: "50ml",
@@ -66,7 +69,10 @@ export const collectionProducts: PerfumeProduct[] = [
     price: 1299,
 
     image: "/images/optimized/Hadaeq 1.webp",
-    galleryImages: [],
+    galleryImages: [
+      "/images/optimized/Hadaeq photo.webp",
+      "/images/optimized/Hadaeq Notes.webp",
+    ],
 
     stockStatus: "IN_STOCK",
     volume: "50ml",
@@ -114,7 +120,10 @@ export const collectionProducts: PerfumeProduct[] = [
     price: 1299,
 
     image: "/images/optimized/hareer 1.webp",
-    galleryImages: [],
+    galleryImages: [
+      "/images/optimized/hareer photo.webp",
+      "/images/optimized/hareer Notes.webp",
+    ],
 
     stockStatus: "IN_STOCK",
     volume: "50ml",
@@ -163,7 +172,10 @@ export const collectionProducts: PerfumeProduct[] = [
     price: 1299,
 
     image: "/images/optimized/Kunooz 1.webp",
-    galleryImages: [],
+    galleryImages: [
+      "/images/optimized/Kunooz photo.webp",
+      "/images/optimized/Kunooz Notes.webp",
+    ],
 
     stockStatus: "IN_STOCK",
     volume: "50ml",
@@ -214,7 +226,10 @@ export const collectionProducts: PerfumeProduct[] = [
     price: 1299,
 
     image: "/images/optimized/Ritaj 1.webp",
-    galleryImages: [],
+    galleryImages: [
+      "/images/optimized/Ritaj photo.webp",
+      "/images/optimized/Ritaj Notes.webp",
+    ],
 
     stockStatus: "IN_STOCK",
     volume: "50ml",
@@ -265,7 +280,10 @@ export const collectionProducts: PerfumeProduct[] = [
     price: 1299,
 
     image: "/images/optimized/Zawaya 1.webp",
-    galleryImages: [],
+    galleryImages: [
+      "/images/optimized/Zawaya photo.webp",
+      "/images/optimized/Zawaya Notes.webp",
+    ],
 
     stockStatus: "IN_STOCK",
     volume: "50ml",
