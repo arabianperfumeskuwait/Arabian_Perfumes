@@ -137,6 +137,8 @@ export async function POST(request: Request) {
       },
       select: {
         id: true,
+        email: true,
+        emailVerified: true,
         isActive: true,
         profileCompleted: true,
       },
@@ -184,6 +186,38 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!existingUser.email) {
+      return NextResponse.json(
+        { error: "Your account does not have a registered email address." },
+        { status: 403 }
+      );
+    }
+
+    const emailVerification = await prisma.emailVerification.findFirst({
+      where: {
+        userId: existingUser.id,
+        email: existingUser.email,
+        verifiedAt: { not: null },
+        expiresAt: { gt: now },
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    if (!emailVerification) {
+      return NextResponse.json(
+        {
+          error:
+            "Please verify your email address through OTP before continuing.",
+        },
+        { status: 403 }
+      );
+    }
+
     const normalizedFirstName = firstName.trim();
     const normalizedLastName = lastName.trim();
     const fullName = `${normalizedFirstName} ${normalizedLastName}`;
@@ -205,6 +239,20 @@ export async function POST(request: Request) {
         throw new Error("PHONE_VERIFICATION_INVALID");
       }
 
+      const consumedEmail = await transaction.emailVerification.deleteMany({
+        where: {
+          id: emailVerification.id,
+          userId: existingUser.id,
+          email: existingUser.email!,
+          verifiedAt: { not: null },
+          expiresAt: { gt: new Date() },
+        },
+      });
+
+      if (consumedEmail.count !== 1) {
+        throw new Error("EMAIL_VERIFICATION_INVALID");
+      }
+
       // Remove any previous default address designation
       await transaction.address.updateMany({
         where: {
@@ -222,6 +270,7 @@ export async function POST(request: Request) {
         },
         data: {
           title,
+          emailVerified: new Date(),
           firstName: normalizedFirstName,
           lastName: normalizedLastName,
           name: fullName,
@@ -285,6 +334,19 @@ export async function POST(request: Request) {
         {
           error:
             "Phone verification expired or has already been used. Please verify again.",
+        },
+        { status: 403 }
+      );
+    }
+
+    if (
+      error instanceof Error &&
+      error.message === "EMAIL_VERIFICATION_INVALID"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Email verification expired or has already been used. Please verify again.",
         },
         { status: 403 }
       );

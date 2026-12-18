@@ -19,6 +19,7 @@ model User {
   image              String?
   phone              String?
   phoneVerifications PhoneVerification[]
+  emailVerifications EmailVerification[]
   pushSubscriptions  PushSubscription[]
   notifications      Notification[]
   campaignRecipients MarketingCampaignRecipient[]
@@ -204,6 +205,22 @@ model PhoneVerification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, phoneE164])
+  @@index([expiresAt])
+}
+
+model EmailVerification {
+  id         String    @id @default(cuid())
+  userId     String
+  email      String
+  codeHash   String    @db.Text
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, email])
   @@index([expiresAt])
 }
 

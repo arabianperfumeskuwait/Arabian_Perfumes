@@ -163,6 +163,7 @@ type CompleteProfileFormProps = {
   email: string;
   firstName: string;
   lastName: string;
+  initialEmailVerified: boolean;
 };
 
 type ActiveOtpResponse = {
@@ -176,6 +177,7 @@ export default function CompleteProfileForm({
   email,
   firstName: initialFirstName,
   lastName: initialLastName,
+  initialEmailVerified,
 }: CompleteProfileFormProps) {
   const [title, setTitle] = useState("");
   const router = useRouter();
@@ -195,6 +197,12 @@ export default function CompleteProfileForm({
   const [otpLoading, setOtpLoading] = useState(false);
   const [verifyLoading, setVerifyLoading] = useState(false);
   const [otpMessage, setOtpMessage] = useState("");
+  const [emailOtp, setEmailOtp] = useState("");
+  const [emailOtpSent, setEmailOtpSent] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(initialEmailVerified);
+  const [emailOtpLoading, setEmailOtpLoading] = useState(false);
+  const [emailVerifyLoading, setEmailVerifyLoading] = useState(false);
+  const [emailOtpMessage, setEmailOtpMessage] = useState("");
   const [addressLine1, setAddressLine1] = useState("");
   const [addressLine2, setAddressLine2] = useState("");
   const [landmark, setLandmark] = useState("");
@@ -583,13 +591,82 @@ export default function CompleteProfileForm({
     }
   }
 
+  async function handleSendEmailOtp() {
+    setEmailOtpMessage("");
+    setEmailOtp("");
+    setEmailOtpLoading(true);
+
+    try {
+      const response = await fetch("/api/account/email/send-otp", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to send email OTP.");
+      }
+
+      setEmailOtpSent(true);
+      setEmailOtpMessage(
+        "A six-digit verification code has been sent to your registered email."
+      );
+    } catch (error) {
+      setEmailOtpMessage(
+        error instanceof Error ? error.message : "Unable to send email OTP."
+      );
+    } finally {
+      setEmailOtpLoading(false);
+    }
+  }
+
+  async function handleVerifyEmailOtp() {
+    setEmailOtpMessage("");
+
+    if (!/^\d{6}$/.test(emailOtp)) {
+      setEmailOtpMessage("Please enter the six-digit email OTP.");
+      return;
+    }
+
+    setEmailVerifyLoading(true);
+
+    try {
+      const response = await fetch("/api/account/email/verify-otp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "same-origin",
+        body: JSON.stringify({ otp: emailOtp }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Email verification failed.");
+      }
+
+      setEmailVerified(true);
+      setEmailOtpSent(false);
+      setEmailOtp("");
+      setEmailOtpMessage("Your email address has been verified successfully.");
+    } catch (error) {
+      setEmailOtpMessage(
+        error instanceof Error ? error.message : "Email verification failed."
+      );
+    } finally {
+      setEmailVerifyLoading(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus("");
 
-    if (!phoneVerified) {
+    if (!emailVerified || !phoneVerified) {
       setStatus(
-        "Please verify your phone number through OTP before continuing."
+        "Please verify both your email address and phone number before continuing."
       );
       return;
     }
@@ -731,11 +808,20 @@ export default function CompleteProfileForm({
             </select>
           </div>
 
-          {/* EMAIL */}
-          <div>
-            <label htmlFor="email" className={labelClass}>
-              Email Address <span className="text-red-500">*</span>
-            </label>
+          {/* EMAIL VERIFICATION */}
+          <div className="sm:col-span-2">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="email" className={`${labelClass} mb-0`}>
+                Email Address <span className="text-red-500">*</span>
+              </label>
+
+              {emailVerified && (
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[#567c61]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#648b6e]" />
+                  Verified
+                </span>
+              )}
+            </div>
 
             <input
               id="email"
@@ -745,9 +831,82 @@ export default function CompleteProfileForm({
               className={`${inputClass} cursor-not-allowed bg-[#f7f5f0] text-[#77736b]`}
             />
 
-            <p className="mt-2 text-[11px] leading-5 text-[#99938a]">
-              Your registered account email.
-            </p>
+            {!emailVerified && (
+              <button
+                type="button"
+                onClick={handleSendEmailOtp}
+                disabled={emailOtpLoading || emailVerifyLoading}
+                className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-[#b59a69] px-6 text-[11px] font-medium uppercase tracking-[0.15em] text-[#92784d] transition-colors duration-200 hover:bg-[#b59a69] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {emailOtpLoading
+                  ? "Sending OTP..."
+                  : emailOtpSent
+                    ? "Resend Email OTP"
+                    : "Send Email OTP"}
+              </button>
+            )}
+
+            {emailOtpSent && !emailVerified && (
+              <div className="mt-5 rounded-xl border border-[#e8e2d8] bg-[#fbfaf7] p-4 sm:p-5">
+                <p className="mb-2 text-sm font-medium text-[#171614]">
+                  Verify your email address
+                </p>
+          
+                <p className="mb-4 text-xs leading-5 text-[#77736b]">
+                  Enter the six-digit code sent to {email}.
+                </p>
+
+                <label htmlFor="emailOtp" className={labelClass}>
+                  Enter 6-Digit Email OTP
+                  <span className="text-red-500"> *</span>
+                </label>
+
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <input
+                    id="emailOtp"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={emailOtp}
+                    onChange={(event) =>
+                      setEmailOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
+                    }
+                    placeholder="Enter email OTP"
+                    maxLength={6}
+                    className={`${inputClass} tracking-[0.35em]`}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={handleVerifyEmailOtp}
+                    disabled={emailVerifyLoading || emailOtp.length !== 6}
+                    className="min-h-[50px] shrink-0 rounded-xl bg-[#171614] px-7 text-[11px] font-medium uppercase tracking-[0.15em] text-white transition hover:bg-[#b59a69] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {emailVerifyLoading ? "Verifying..." : "Verify Email"}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {emailVerified && (
+              <p className="mt-3 flex items-center gap-2 text-xs text-[#567c61]">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#edf4ee] text-[11px]">
+                  ✓
+                </span>
+                Email address verified successfully.
+              </p>
+            )}
+          
+            {emailOtpMessage && (
+              <p
+                role="status"
+                className={`mt-3 text-xs leading-5 ${
+                  emailVerified ? "text-[#567c61]" : "text-[#77736b]"
+                }`}
+              >
+                {emailOtpMessage}
+              </p>
+            )}
           </div>
 
           {/* FIRST NAME */}
@@ -1309,9 +1468,19 @@ export default function CompleteProfileForm({
       <div className="mt-10 border-t border-[#ded9d0] pt-8">
         <button
           type="submit"
-          disabled={!privacyAccepted || !phoneVerified || isSubmitting || profileSaved}
+          disabled={
+            !privacyAccepted ||
+            !emailVerified ||
+            !phoneVerified ||
+            isSubmitting ||
+            profileSaved
+          }
           className={`flex min-h-[54px] w-full items-center justify-center rounded-full px-8 text-[11px] font-medium uppercase tracking-[0.2em] transition-all duration-300 ${
-            privacyAccepted && phoneVerified && !isSubmitting
+            privacyAccepted &&
+            emailVerified &&
+            phoneVerified &&
+            !isSubmitting &&
+            !profileSaved
               ? "cursor-pointer bg-[#171614] text-white hover:bg-[#b59a69]"
               : "cursor-not-allowed bg-[#e8e5df] text-[#99938a]"
           }`}

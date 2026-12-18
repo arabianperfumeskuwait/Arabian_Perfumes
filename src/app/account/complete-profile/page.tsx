@@ -30,6 +30,20 @@ export default async function CompleteProfilePage() {
     redirect("/");
   }
 
+  const activeEmailVerification = await prisma.emailVerification.findFirst({
+    where: {
+      userId: user.id,
+      email: user.email!,
+      verifiedAt: { not: null },
+      expiresAt: { gt: new Date() },
+    },
+    select: { id: true },
+  });
+
+  const initialEmailVerified = Boolean(
+    user.emailVerified || activeEmailVerification
+  );
+
   const nameParts = (user.name ?? "").trim().split(/\s+/);
   const firstName = user.firstName || nameParts[0] || "";
   const lastName =
@@ -56,6 +70,7 @@ export default async function CompleteProfilePage() {
           email={user.email ?? session.user.email}
           firstName={firstName}
           lastName={lastName}
+          initialEmailVerified={initialEmailVerified}
         />
       </div>
     </main>
