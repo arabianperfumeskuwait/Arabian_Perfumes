@@ -6,6 +6,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 
 const bottleRows = [
   [
@@ -258,6 +259,8 @@ export default function FragranceWardrobePage() {
   const [isGateOpen, setIsGateOpen] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
   const [activeDrawer, setActiveDrawer] = useState<number | null>(null);
+  const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <main className="wardrobe-page">
@@ -342,13 +345,18 @@ export default function FragranceWardrobePage() {
           type="button"
           className="wardrobe-glass"
           onClick={() => {
-            if (!isGateOpen) {
-              setIsGateOpen(true);
-            }
-          }}
-          aria-label="Open fragrance wardrobe"
-          disabled={isGateOpen}
-        >
+              if (pathname === "/") {
+                router.push("/fragrance-wardrobe");
+                return;
+              }
+
+              if (!isGateOpen) {
+                setIsGateOpen(true);
+              }
+            }}
+            aria-label="Open fragrance wardrobe"
+            disabled={pathname !== "/" && isGateOpen}
+          >
           <span className="glass-outline" />
 
           <span className="glass-content">
@@ -360,7 +368,6 @@ export default function FragranceWardrobePage() {
 
         <div className="wardrobe-footer">
           <span>DISCOVER YOUR SIGNATURE</span>
-          <span>01 — 01</span>
         </div>
         </motion.div>
 
