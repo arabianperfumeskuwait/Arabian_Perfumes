@@ -155,6 +155,7 @@ async function ProductContent({ params }: ProductPageProps) {
 
           <RelatedProducts
             products={relatedProducts}
+            routePrefix="/products"
           />
         </div>
       </section>

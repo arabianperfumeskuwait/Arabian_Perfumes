@@ -155,7 +155,10 @@ export default async function ImpressionProductPage({
               </p>
             </div>
 
-            <RelatedProducts products={relatedProducts} />
+            <RelatedProducts 
+              products={relatedProducts}
+              routePrefix="/impression-collection"
+            />
 
           </div>
         </section>

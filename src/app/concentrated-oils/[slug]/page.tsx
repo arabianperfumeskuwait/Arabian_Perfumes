@@ -198,6 +198,7 @@ async function ProductContent({ params }: ProductPageProps) {
 
           <RelatedProducts
             products={relatedProducts}
+            routePrefix="/concentrated-oils"
           />
 
         </div>

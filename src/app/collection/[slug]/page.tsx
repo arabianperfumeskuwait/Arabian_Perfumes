@@ -38,6 +38,10 @@ export default async function CollectionProductPage({
     .filter((item) => item.slug !== slug)
     .slice(0, 4);
 
+  const accordsImage = product.accordsImage;
+  const accordsImageScale = product.accordsImageScale ?? 1;
+  const accordsImagePositionY = product.accordsImagePositionY ?? 0;
+
   return (
     <main className="min-h-screen bg-[#f7f5f0] text-[#171614]">
       <Header />
@@ -156,7 +160,10 @@ export default async function CollectionProductPage({
               </p>
             </div>
 
-            <RelatedProducts products={relatedProducts} />
+            <RelatedProducts
+              products={relatedProducts}
+              routePrefix="/collection"
+            />
 
           </div>
         </section>
@@ -236,18 +243,30 @@ export default async function CollectionProductPage({
       
           <div className="mx-auto grid max-w-6xl grid-cols-[0.9fr_1.1fr] items-center gap-3 sm:gap-8 md:grid-cols-2 md:gap-16">
       
-            {/* PRODUCT IMAGE - LEFT */}
-            <div className="flex min-w-0 items-center justify-center">
-              <div className="flex h-[270px] w-full items-center justify-center sm:h-[380px] md:h-[480px]">
-                <Image
-                  width={800}
-                      height={1000}
-                      unoptimized
-
-                  src={product.image}
-                  alt={product.name}
-                  className="h-full w-full object-contain"
-                />
+            {/* MAIN ACCORDS IMAGE - LEFT */}
+            <div className="relative min-w-0">
+              <div className="relative h-[270px] w-full sm:h-[380px] md:h-[480px]">
+                {accordsImage && (
+                  <Image
+                    key={product.slug}
+                    src={accordsImage}
+                    alt={`${product.name} Main Accords`}
+                    width={800}
+                    height={1000}
+                    unoptimized
+                    draggable={false}
+                    loading="lazy"
+                    className="absolute left-1/2 top-1/2 max-w-none object-contain"
+                    style={{
+                      height: `${accordsImageScale * 100}%`,
+                      width: "auto",
+                      maxHeight: "none",
+                      maxWidth: "none",
+                      transform: `translate(-50%, calc(-50% + ${accordsImagePositionY}px))`,
+                      transformOrigin: "center center",
+                    }}
+                  />
+                )}
               </div>
             </div>
       

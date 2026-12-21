@@ -12,6 +12,9 @@ export const collectionProducts: PerfumeProduct[] = [
     price: 1299,
 
     image: "/images/optimized/Burooj 1.webp",
+    accordsImage: "/images/optimized/accords/Burooj.webp",
+    accordsImageScale: .7,
+    accordsImagePositionY: 10,
     galleryImages: [
       "/images/optimized/Burooj photo.webp",
       "/images/optimized/Burooj Notes.webp",
@@ -69,6 +72,9 @@ export const collectionProducts: PerfumeProduct[] = [
     price: 1299,
 
     image: "/images/optimized/Hadaeq 1.webp",
+    accordsImage: "/images/optimized/accords/Hadaeq.webp",
+    accordsImageScale: .7,
+    accordsImagePositionY: 10,
     galleryImages: [
       "/images/optimized/Hadaeq photo.webp",
       "/images/optimized/Hadaeq Notes.webp",
@@ -120,6 +126,9 @@ export const collectionProducts: PerfumeProduct[] = [
     price: 1299,
 
     image: "/images/optimized/hareer 1.webp",
+    accordsImage: "/images/optimized/accords/hareer.webp",
+    accordsImageScale: .7,
+    accordsImagePositionY: 10,
     galleryImages: [
       "/images/optimized/hareer photo.webp",
       "/images/optimized/hareer Notes.webp",
@@ -172,6 +181,9 @@ export const collectionProducts: PerfumeProduct[] = [
     price: 1299,
 
     image: "/images/optimized/Kunooz 1.webp",
+    accordsImage: "/images/optimized/accords/Kunooz.webp",
+    accordsImageScale: .7,
+    accordsImagePositionY: 10,
     galleryImages: [
       "/images/optimized/Kunooz photo.webp",
       "/images/optimized/Kunooz Notes.webp",
@@ -226,6 +238,9 @@ export const collectionProducts: PerfumeProduct[] = [
     price: 1299,
 
     image: "/images/optimized/Ritaj 1.webp",
+    accordsImage: "/images/optimized/accords/Ritaj.webp",
+    accordsImageScale: .7,
+    accordsImagePositionY: 10,
     galleryImages: [
       "/images/optimized/Ritaj photo.webp",
       "/images/optimized/Ritaj Notes.webp",
@@ -280,6 +295,9 @@ export const collectionProducts: PerfumeProduct[] = [
     price: 1299,
 
     image: "/images/optimized/Zawaya 1.webp",
+    accordsImage: "/images/optimized/accords/Zawaya.webp",
+    accordsImageScale: .7,
+    accordsImagePositionY: 10,
     galleryImages: [
       "/images/optimized/Zawaya photo.webp",
       "/images/optimized/Zawaya Notes.webp",

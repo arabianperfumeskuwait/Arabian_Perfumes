@@ -10,73 +10,62 @@ import { useWishlist } from "@/components/WishlistProvider";
 import type { PerfumeProduct } from "@/components/ProductCard";
 import { addToCart } from "@/lib/cart";
 
-const getProductHref = (product: PerfumeProduct) => {
-  const collection = product.collection;
+const normalize = (value?: string | null) =>
+  value?.trim().toLowerCase() ?? "";
 
-  if (
-    collection === "signature" ||
-    product.subtitle === "THE SIGNATURE COLLECTION"
-  ) {
-    return `/signature-collections/${product.slug}`;
+const getProductHref = (
+  product: PerfumeProduct,
+  routePrefix?: string
+) => {
+  // Use an explicitly supplied route for single-collection carousels.
+  if (routePrefix) {
+    return `${routePrefix}/${product.slug}`;
   }
 
-  if (
-    collection === "concentrated-oil" ||
-    product.subtitle === "CONCENTRATED PERFUME OIL"
-  ) {
-    return `/concentrated-oils/${product.slug}`;
+  // Dynamically route mixed-collection products.
+  const routes: Record<string, string> = {
+    collection: "/collection",
+    standard: "/products",
+    bakhoor: "/bakhoors",
+    "concentrated-oil": "/concentrated-oils",
+    signature: "/signature-collections",
+    impression: "/impression-collection",
+  };
+
+  const collection = product.collection?.trim().toLowerCase();
+  const baseRoute = routes[collection ?? ""];
+
+  if (!baseRoute) {
+    console.error("Unknown product collection:", {
+      name: product.name,
+      slug: product.slug,
+      collection: product.collection,
+    });
+
+    return `/products/${product.slug}`;
   }
 
-  if (
-    collection === "bakhoor" ||
-    product.subtitle === "THE BAKHOOR COLLECTION"
-  ) {
-    return `/bakhoors/${product.slug}`;
-  }
-
-  if (
-    collection === "impression" ||
-    product.subtitle === "THE IMPRESSION COLLECTION"
-  ) {
-    return `/impression-collection/${product.slug}`;
-  }
-
-  if (
-    collection === "collection" ||
-    product.subtitle === "THE COLLECTION"
-  ) {
-    return `/collection/${product.slug}`;
-  }
-
-  return `/products/${product.slug}`;
+  return `${baseRoute}/${product.slug}`;
 };
 
 const getProductSize = (product: PerfumeProduct) => {
   if (product.volume) return product.volume;
 
-  if (product.subtitle === "CONCENTRATED PERFUME OIL") {
-    return "6ml";
-  }
+  const subtitle = normalize(product.subtitle);
 
-  if (product.subtitle === "THE BAKHOOR COLLECTION") {
-    return "20g";
-  }
-  
-  if (product.subtitle === "THE IMPRESSION COLLECTION") {
-    return "30ml";
-  }
-  
-  if (product.subtitle === "THE COLLECTION") {
-    return "50ml";
-  }
+  if (subtitle === "concentrated perfume oil") return "6ml";
+  if (subtitle === "the bakhoor collection") return "20g";
+  if (subtitle === "the impression collection") return "30ml";
 
   return "50ml";
 };
 
 export default function RelatedProducts({
   products,
+  routePrefix,
 }: {
   products: PerfumeProduct[];
+  routePrefix?: string;
 }) {
   const [selectedProduct, setSelectedProduct] =
     useState<PerfumeProduct | null>(null);
@@ -117,7 +106,6 @@ export default function RelatedProducts({
 
     if (selectedProduct.stockStatus !== "IN_STOCK") return;
 
-    // Add using the shared cart utility.
     addToCart(selectedProduct, selectedSize, 1);
 
     setAddedProducts((previous) =>
@@ -126,10 +114,8 @@ export default function RelatedProducts({
         : [...previous, selectedProduct.id]
     );
 
-    // Close quick-add sheet.
     setSelectedProduct(null);
 
-    // Open the existing Header shopping bag panel.
     window.dispatchEvent(new Event("open-shopping-bag"));
   };
 
@@ -137,98 +123,103 @@ export default function RelatedProducts({
     <>
       {/* RELATED PRODUCT CARDS */}
       <div className="product-carousel flex gap-4 overflow-x-auto overflow-y-hidden snap-x snap-mandatory px-5 pb-5 sm:gap-5 md:grid md:grid-cols-4 md:overflow-visible md:px-0 md:pb-0">
-        {products.map((product) => (
-          <div
-            key={product.id}
-            className="w-[78%] min-w-[78%] snap-start sm:w-[45%] sm:min-w-[45%] md:w-auto md:min-w-0"
-          >
-            <article className="group">
-              <div className="relative aspect-[4/5] overflow-hidden bg-[#e9e5dc]">
-                <Link href={getProductHref(product)}>
-                  <Image
-                    width={800}
+        {products.map((product) => {
+          const productHref = getProductHref(product, routePrefix);
+
+          return (
+            <div
+              key={product.id}
+              className="w-[78%] min-w-[78%] snap-start sm:w-[45%] sm:min-w-[45%] md:w-auto md:min-w-0"
+            >
+              <article className="group">
+                <div className="relative aspect-[4/5] overflow-hidden bg-[#e9e5dc]">
+                  <Link href={productHref}>
+                    <Image
+                      width={800}
                       height={1000}
                       unoptimized
+                      src={product.image}
+                      alt={product.name}
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                    />
+                  </Link>
 
-                    src={product.image}
-                    alt={product.name}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                  />
-                </Link>
-
-                {/* WISHLIST BUTTON */}
-                <button
-                  type="button"
-                  onClick={() => handleWishlistClick(product)}
-                  disabled={wishlistBusyIds.includes(product.id)}
-                  aria-label={
-                    isWishlisted(product.slug)
-                      ? `Remove ${product.name} from wishlist`
-                      : `Add ${product.name} to wishlist`
-                  }
-                  aria-pressed={isWishlisted(product.slug)}
-                  className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#f7f5f0]/95 text-[#171614] shadow-sm transition-all duration-300 hover:bg-white disabled:cursor-wait disabled:opacity-60"
-                >
-                  <Heart
-                    size={19}
-                    strokeWidth={1.5}
-                    className={`transition-all duration-300 ${
+                  {/* WISHLIST BUTTON */}
+                  <button
+                    type="button"
+                    onClick={() => handleWishlistClick(product)}
+                    disabled={wishlistBusyIds.includes(product.id)}
+                    aria-label={
                       isWishlisted(product.slug)
-                        ? "fill-[#b59a69] text-[#b59a69]"
-                        : "fill-transparent hover:text-[#b59a69]"
-                    }`}
-                  />
-                </button>
+                        ? `Remove ${product.name} from wishlist`
+                        : `Add ${product.name} to wishlist`
+                    }
+                    aria-pressed={isWishlisted(product.slug)}
+                    className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#f7f5f0]/95 text-[#171614] shadow-sm transition-all duration-300 hover:bg-white disabled:cursor-wait disabled:opacity-60"
+                  >
+                    <Heart
+                      size={19}
+                      strokeWidth={1.5}
+                      className={`transition-all duration-300 ${
+                        isWishlisted(product.slug)
+                          ? "fill-[#b59a69] text-[#b59a69]"
+                          : "fill-transparent hover:text-[#b59a69]"
+                      }`}
+                    />
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedSize("");
-                    setSelectedProduct(product);
-                  }}
-                  aria-label={`Quick view ${product.name}`}
-                  className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-black shadow-md transition-all duration-300 hover:scale-110 hover:bg-[#b59a69]"
-                >
-                  {addedProducts.includes(product.id) ? (
-                    <Check size={18} />
-                  ) : (
-                    <Plus size={20} />
-                  )}
-                </button>
-              </div>
-
-              <div className="pb-2 pt-5">
-                <p className="mb-2 text-[9px] tracking-[0.16em] uppercase text-[#8a8378]">
-                  {product.subtitle}
-                </p>
-
-                <div className="h-[48px]">
-                  <h3 className="heading-serif mb-0 text-xl leading-tight md:text-2xl">
-                    {product.name}
-                  </h3>
-
-                  {product.nameSub && (
-                    <p className="mt-0 text-xs tracking-[0.2em] text-black">
-                      {product.nameSub}
-                    </p>
-                  )}
+                  {/* QUICK ADD BUTTON */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedSize("");
+                      setSelectedProduct(product);
+                    }}
+                    aria-label={`Quick view ${product.name}`}
+                    className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-black shadow-md transition-all duration-300 hover:scale-110 hover:bg-[#b59a69]"
+                  >
+                    {addedProducts.includes(product.id) ? (
+                      <Check size={18} />
+                    ) : (
+                      <Plus size={20} />
+                    )}
+                  </button>
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <span className="text-xs tracking-wide">
-                    ₹{product.price.toLocaleString("en-IN")}
-                  </span>
+                {/* PRODUCT DETAILS */}
+                <div className="pb-2 pt-5">
+                  <p className="mb-2 text-[9px] tracking-[0.16em] uppercase text-[#8a8378]">
+                    {product.subtitle}
+                  </p>
 
-                  {product.volume && (
-                    <span className="text-[9px] tracking-[0.13em] uppercase text-[#8a8378]">
-                      {product.volume}
+                  <div className="h-[48px]">
+                    <h3 className="heading-serif mb-0 text-xl leading-tight md:text-2xl">
+                      {product.name}
+                    </h3>
+
+                    {product.nameSub && (
+                      <p className="mt-0 text-xs tracking-[0.2em] text-black">
+                        {product.nameSub}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs tracking-wide">
+                      ₹{product.price.toLocaleString("en-IN")}
                     </span>
-                  )}
+
+                    {product.volume && (
+                      <span className="text-[9px] tracking-[0.13em] uppercase text-[#8a8378]">
+                        {product.volume}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </article>
-          </div>
-        ))}
+              </article>
+            </div>
+          );
+        })}
       </div>
 
       {/* BOTTOM QUICK-ADD SHEET */}
@@ -278,7 +269,6 @@ export default function RelatedProducts({
                       width={800}
                       height={1000}
                       unoptimized
-
                       src={selectedProduct.image}
                       alt={selectedProduct.name}
                       className="h-full w-full object-cover"
@@ -306,6 +296,7 @@ export default function RelatedProducts({
                   </div>
                 </div>
 
+                {/* SIZE SELECTION */}
                 <div className="mt-8 border-t border-[#ded9d0] pt-6">
                   <p className="mb-4 text-sm font-medium text-[#171614]">
                     Select Size
@@ -332,6 +323,7 @@ export default function RelatedProducts({
                   })()}
                 </div>
 
+                {/* ADD TO CART */}
                 <button
                   type="button"
                   onClick={handleAddToCart}
@@ -348,8 +340,9 @@ export default function RelatedProducts({
                       : "ADD TO CART"}
                 </button>
 
+                {/* VIEW PRODUCT DETAILS */}
                 <Link
-                  href={getProductHref(selectedProduct)}
+                  href={getProductHref(selectedProduct, routePrefix)}
                   className="mt-4 block text-center text-[10px] tracking-[0.16em] uppercase text-[#77736b] underline underline-offset-4"
                 >
                   View Product Details
