@@ -3,7 +3,13 @@
 
 import { useMemo, useState } from "react";
 
-const faqItems = [
+type FAQItem = {
+  category: string;
+  question: string;
+  answer: string | React.ReactElement;
+};
+
+const faqItems: FAQItem[] = [
   {
     category: "Orders",
     question: "How can I place an order?",
@@ -85,8 +91,20 @@ const faqItems = [
   {
     category: "Fragrances",
     question: "How should I store my perfume?",
-    answer:
-      "Keep your fragrance tightly closed and store it in a cool, dry place away from direct sunlight, excessive heat and humidity. Follow any storage instructions provided with the product.",
+    answer: (
+      <>
+        Keep your fragrance tightly closed and store it in a cool, dry place, away from direct sunlight,
+        excessive heat and humidity.
+
+        For optimal preservation,{" "}
+        <strong> Refrigeration is recommended only if
+        specified by the team of Arabian Perfumes </strong>. Avoid frequent temperature
+        fluctuations, as they may affect the fragrance’s quality and longevity.
+
+        Always follow the storage instructions provided with your perfume
+        to maintain its original scent, freshness and performance.
+      </>
+    ),
   },
 ];
 
@@ -117,7 +135,8 @@ export default function FAQAccordion() {
         const matchesSearch =
           !term ||
           item.question.toLowerCase().includes(term) ||
-          item.answer.toLowerCase().includes(term) ||
+          (typeof item.answer === "string" &&
+            item.answer.toLowerCase().includes(term)) ||
           item.category.toLowerCase().includes(term);
 
         return matchesCategory && matchesSearch;

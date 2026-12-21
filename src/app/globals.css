@@ -1021,30 +1021,13 @@ img {
   text-shadow: 0 1px 1px rgba(255, 239, 211, 0.9);
 }
 
-/* Individual drawer positions */
-.drawer-label-1 {
-  top: 5%;
-}
-
-.drawer-label-2 {
-  top: 22%;
-}
-
-.drawer-label-3 {
-  top: 39%;
-}
-
-.drawer-label-4 {
-  top: 56%;
-}
-
-.drawer-label-5 {
-  top: 73%;
-}
-
-.drawer-label-6 {
-  top: 90%;
-}
+/* Individual drawer Y positions */
+.drawer-label-1 { top: 3%; }    /* OFFICE */
+.drawer-label-2 { top: 18%; }   /* SPORTS */
+.drawer-label-3 { top: 34%; }   /* GIRLIES */
+.drawer-label-4 { top: 50%; }   /* DAILY */
+.drawer-label-5 { top: 66%; }   /* PARTY */
+.drawer-label-6 { top: 82%; }   /* TRAVEL */
 
 @media (max-width: 768px) {
   .wardrobe-drawer-labels {
@@ -1061,30 +1044,13 @@ img {
     letter-spacing: 0.2em;
   }
 
-  /* Individual mobile drawer positions */
-  .drawer-label-1 {
-    top: 5.5%;
-  }
-
-  .drawer-label-2 {
-    top: 21.5%;
-  }
-
-  .drawer-label-3 {
-    top: 37.5%;
-  }
-
-  .drawer-label-4 {
-    top: 54.5%;
-  }
-
-  .drawer-label-5 {
-    top: 70.5%;
-  }
-
-  .drawer-label-6 {
-    top: 89.5%;
-  }
+  /* Individual mobile drawer Y positions */
+  .drawer-label-1 { top: -15%; }    /* OFFICE */
+  .drawer-label-2 { top: 18%; }   /* SPORTS */
+  .drawer-label-3 { top: 34%; }   /* GIRLIES */
+  .drawer-label-4 { top: 50%; }   /* DAILY */
+  .drawer-label-5 { top: 66%; }   /* PARTY */
+  .drawer-label-6 { top: 82%; }   /* TRAVEL */
 }
 
 
@@ -1122,176 +1088,217 @@ img {
   letter-spacing: 0.24em;
 }
 
-/* Individual positions */
-.drawer-label-1 { top: 5.5%; }
-.drawer-label-2 { top: 21.5%; }
-.drawer-label-3 { top: 37.5%; }
-.drawer-label-4 { top: 54.5%; }
-.drawer-label-5 { top: 70.5%; }
-.drawer-label-6 { top: 89.5%; }
+/* =========================================
+   INDIVIDUAL DRAWER LABEL CUSTOMIZATION
+   ========================================= */
 
-/* Product panel backdrop */
+/* OFFICE */
+.drawer-label-1 {
+  top: -4%;
+  left: 1%;
+  color: #F5EBDD;
+  font-size: 8px;
+  text-shadow: 0 1px 2px rgba(70, 45, 25, 0.45);
+}
+
+/* SPORTS */
+.drawer-label-2 {
+  top: 12%;
+  left: 1%;
+  color: #F5EBDD;
+  font-size: 8px;
+  text-shadow: 0 1px 2px rgba(70, 45, 25, 0.45);
+}
+
+/* GIRLIES */
+.drawer-label-3 {
+  top: 29%;
+  left: 1%;
+  color: #F5EBDD;
+  font-size: 8px;
+  text-shadow: 0 1px 2px rgba(70, 45, 25, 0.45);
+}
+
+/* DAILY */
+.drawer-label-4 {
+  top: 47%;
+  left: 1%;
+  color: #F5EBDD;
+  font-size: 8px;
+  text-shadow: 0 1px 2px rgba(70, 45, 25, 0.45);
+}
+
+/* PARTY */
+.drawer-label-5 {
+  top: 64%;
+  left: 1%;
+  color: #F5EBDD;
+  font-size: 8px;
+  text-shadow: 0 1px 2px rgba(70, 45, 25, 0.45);
+}
+
+/* TRAVEL */
+.drawer-label-6 {
+  top: 82%;
+  left: 1%;
+  color: #F5EBDD;
+  font-size: 8px;
+  text-shadow: 0 1px 2px rgba(70, 45, 25, 0.45);
+}
+
+
+/* =========================================
+   FRAGRANCE WARDROBE — OPEN DRAWER LAYOUT
+   ========================================= */
+
 .wardrobe-products-backdrop {
-  position: fixed;
-  z-index: 100;
-  inset: 0;
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 75%;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* TOP WOODEN DRAWER */
+.wardrobe-products-header {
+  position: absolute;
+  top: 0%;
+  left: 5%;
+  width: 90%;
+  height: 25%;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(28, 17, 11, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-/* Sliding drawer panel */
-.wardrobe-products-panel {
-  position: relative;
-  width: min(100%, 850px);
-  max-height: 85svh;
-  overflow-y: auto;
-  padding: 35px;
-  border: 1px solid rgba(181, 154, 105, 0.45);
-  background: linear-gradient(145deg, #f8efe1, #e8d3b8);
-  color: #49301e;
-  box-shadow: 0 -15px 60px rgba(0, 0, 0, 0.3);
-}
-
-/* Panel heading */
-.wardrobe-products-header {
-  position: relative;
-  padding: 0 45px 25px;
   text-align: center;
-  border-bottom: 1px solid rgba(137, 99, 58, 0.3);
+  background: linear-gradient(
+    145deg,
+    #f8e5c9,
+    #e9c69a
+  );
+  border: 1px solid rgba(137, 99, 58, 0.5);
+  border-radius: 12px 12px 3px 3px;
+  box-shadow: 0 5px 14px rgba(55, 31, 13, 0.2);
+  pointer-events: auto;
 }
 
 .wardrobe-products-header > div > span {
+  color: #9a7448;
   font-size: 9px;
   letter-spacing: 0.3em;
-  color: #9a7448;
 }
 
 .wardrobe-products-header h2 {
   margin: 12px 0 8px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(22px, 4vw, 34px);
+  color: #65401f;
+  font-family: Georgia, serif;
+  font-size: clamp(25px, 5vw, 42px);
   font-weight: 400;
   letter-spacing: 0.06em;
 }
 
 .wardrobe-products-header p {
   margin: 0;
-  color: #8c7259;
+  color: #806044;
   font-family: Georgia, serif;
   font-size: 13px;
   font-style: italic;
 }
 
-/* Close button */
+/* Wooden drawer strip below the description */
+.wardrobe-header-drawer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 24%;
+  overflow: hidden;
+  border-top: 1px solid rgba(137, 99, 58, 0.35);
+  pointer-events: none;
+}
+
+.wardrobe-header-drawer-image {
+  object-fit: fill;
+  object-position: center;
+  width: 100%;
+  height: 100%;
+  transform: translateY(20%) scaleX(1.1) scaleY(1.5);
+}
+
+/* CLOSE BUTTON */
 .wardrobe-products-close {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: 18%;
+  right: 3%;
   width: 38px;
   height: 38px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(137, 99, 58, 0.4);
+  border: 1px solid rgba(137, 99, 58, 0.6);
   border-radius: 50%;
-  color: #69482d;
+  color: #79552f;
   background: transparent;
 }
 
-/* Products grid */
+/* OPEN MIDDLE PRODUCT COMPARTMENT */
 .wardrobe-products-grid {
+  position: absolute;
+  top: 25%;
+  left: 5%;
+  width: 90%;
+  height: 55%;
+
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 25px;
-  padding: 30px 0;
+  align-items: center;
+  justify-items: center;
+  gap: 15px;
+  padding: 10px;
+
+  /* Visible open drawer compartment */
+  background: linear-gradient(
+    180deg,
+    #f8dfbb 0%,
+    #f1d0a2 50%,
+    #e9c18f 100%
+  );
+
+  border-left: 3px solid #c69b6b;
+  border-right: 3px solid #c69b6b;
+  border-top: 3px solid #d9b384;
+  border-bottom: 3px solid #c69b6b;
+
+  box-shadow:
+    inset 0 5px 12px rgba(100, 60, 25, 0.12),
+    inset 0 -5px 12px rgba(100, 60, 25, 0.12);
+
+  overflow-y: auto;
+  pointer-events: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.wardrobe-product-card {
-  text-align: center;
-}
-
-.wardrobe-product-image {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  padding: 12px;
-  background: rgba(255, 255, 255, 0.48);
-  border: 1px solid rgba(181, 154, 105, 0.2);
-}
-
-.wardrobe-product-photo {
-  object-fit: contain;
-  padding: 8px;
-}
-
-.wardrobe-product-card h3 {
-  margin: 13px 0 6px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 13px;
-  font-weight: 500;
-  color: #56391f;
-}
-
-.wardrobe-product-card > span {
-  font-size: 8px;
-  letter-spacing: 0.13em;
-  color: #9a7448;
-}
-
-.wardrobe-products-footer {
-  padding-top: 18px;
-  border-top: 1px solid rgba(137, 99, 58, 0.25);
-  text-align: center;
-  font-size: 8px;
-  letter-spacing: 0.25em;
-  color: #987650;
-}
-
-/* Mobile layout */
-@media (max-width: 768px) {
-  .wardrobe-products-backdrop {
-    padding: 0;
-  }
-
-  .wardrobe-products-panel {
-    width: 100%;
-    max-height: 78svh;
-    padding: 25px 18px;
-    border-radius: 18px 18px 0 0;
-  }
-
-  .wardrobe-products-header {
-    padding: 5px 35px 20px;
-  }
-
-  .wardrobe-products-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 14px;
-    padding: 22px 0;
-  }
-
-  .wardrobe-product-card h3 {
-    font-size: 12px;
-  }
-
-  .wardrobe-product-card > span {
-    font-size: 7px;
-  }
+/* Hide product drawer scrollbar */
+.wardrobe-products-grid::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .wardrobe-product-link {
   display: block;
+  width: 100%;
   color: inherit;
   text-decoration: none;
   cursor: pointer;
 }
 
 .wardrobe-product-card {
+  text-align: center;
   cursor: pointer;
   transition: transform 0.3s ease;
 }
@@ -1300,128 +1307,97 @@ img {
   transform: translateY(-5px);
 }
 
-/* Homepage Fragrance Wardrobe heading size */
-.wardrobe-page:not(.wardrobe-page-fullscreen) .wardrobe-heading h1 {
-  font-size: 14.5px;
+.wardrobe-product-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
 }
 
-/* Move curved subtitle up on homepage only */
-.wardrobe-page:not(.wardrobe-page-fullscreen) .wardrobe-curved-subtitle {
-  top: 115px;
-  width: 75%;
+.wardrobe-product-photo {
+  object-fit: contain;
+  padding: 5px;
 }
 
-/* Homepage glass size and position only */
-.wardrobe-page:not(.wardrobe-page-fullscreen) .wardrobe-gate {
-  top: 12.5%;
-  left: 29%;
-  width: 42.5%;
-  height: 80%;
+/* ALL DRAWER PRODUCT IMAGES — wider without cropping */
+.wardrobe-products-grid .wardrobe-product-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: visible;
 }
 
-/* =========================================
-   HOMEPAGE — GLOSSY FLUTED GLASS DOME
-   ========================================= */
-
-.wardrobe-page:not(.wardrobe-page-fullscreen) .wardrobe-gate {
-  /* Keep homepage dimensions */
-  top: 12.5%;
-  left: 29%;
-  width: 42.5%;
-  height: 80%;
-
-  /* Premium translucent glass */
-  background:
-    /* Main glossy reflection */
-    linear-gradient(
-      110deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.38) 12%,
-      rgba(255, 255, 255, 0.04) 22%,
-      transparent 35%,
-      rgba(255, 255, 255, 0.18) 52%,
-      transparent 68%,
-      rgba(255, 255, 255, 0.28) 88%,
-      transparent 100%
-    ),
-
-    /* Vertical fluted ribs */
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.28) 0px,
-      rgba(255, 255, 255, 0.06) 2px,
-      rgba(120, 82, 48, 0.06) 4px,
-      rgba(255, 255, 255, 0.20) 7px,
-      rgba(255, 255, 255, 0.02) 10px
-    ),
-
-    /* Dome lighting */
-    radial-gradient(
-      ellipse at 50% 5%,
-      rgba(255, 255, 255, 0.42),
-      transparent 58%
-    ),
-
-    /* Warm transparent glass */
-      linear-gradient(
-        135deg,
-        rgba(255, 245, 225, 0.10),
-        rgba(190, 145, 98, 0.04),
-        rgba(255, 250, 235, 0.12)
-      );
-
-  backdrop-filter: blur(1px) saturate(135%);
-  -webkit-backdrop-filter: blur(1px) saturate(135%);
-
-  border: 1px solid rgba(255, 238, 207, 0.45);
-
-  border-radius: 50% 50% 0 0 / 16% 16% 0 0;
-
-  box-shadow:
-    inset 0 0 18px rgba(255, 255, 255, 0.28),
-    inset 8px 0 18px rgba(255, 255, 255, 0.12),
-    inset -8px 0 18px rgba(255, 255, 255, 0.12),
-    0 0 25px rgba(255, 230, 190, 0.12);
+.wardrobe-products-grid .wardrobe-product-photo {
+  width: 115% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  padding: 0 !important;
+  transform: translate3d(0%, 17px, 0) scale(1.28) !important;
 }
 
-/* Subtle glossy vertical highlights */
-.wardrobe-page:not(.wardrobe-page-fullscreen) .wardrobe-gate::before {
-  content: "";
+.wardrobe-product-card h3 {
+  margin: 10px 0 5px;
+  color: #56391f;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.wardrobe-product-card > span {
+  color: #89643e;
+  font-size: 8px;
+  letter-spacing: 0.13em;
+}
+
+/* BOTTOM WOODEN DRAWER */
+.wardrobe-products-footer {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-
-  background:
-    linear-gradient(
-      90deg,
-      transparent 8%,
-      rgba(255, 255, 255, 0.38) 12%,
-      transparent 17%,
-      transparent 82%,
-      rgba(255, 255, 255, 0.32) 88%,
-      transparent 93%
-    );
-
-  opacity: 0.8;
-}
-
-/* Soft curved reflection near the dome top */
-.wardrobe-page:not(.wardrobe-page-fullscreen) .wardrobe-gate::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 12%;
-  width: 76%;
+  bottom: 8;
+  left: 4.7%;
+  width: 90%;
   height: 20%;
-  border-radius: 50%;
+  overflow: hidden;
   pointer-events: none;
+  border: 1px solid rgba(137, 99, 58, 0.5);
+  box-shadow: 0 5px 14px rgba(55, 31, 13, 0.2);
+}
 
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 255, 255, 0.24),
-    transparent 72%
-  );
+.wardrobe-bottom-drawer-image {
+  object-fit: cover;
+  object-position: top;
+  transform: translateY(-22px) scale(1.07);
+}
 
-  filter: blur(5px);
+/* MOBILE */
+@media (max-width: 768px) {
+  .wardrobe-products-header {
+    padding: 12px;
+  }
+
+  .wardrobe-products-header h2 {
+    font-size: 25px;
+  }
+
+  .wardrobe-products-header p {
+    font-size: 10px;
+  }
+
+  .wardrobe-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 5px;
+  }
+
+  .wardrobe-product-card h3 {
+    font-size: 11px;
+  }
+
+  .wardrobe-product-card > span {
+    font-size: 7px;
+  }
+
+  .wardrobe-products-footer {
+    font-size: 7px;
+  }
 }

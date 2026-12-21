@@ -74,7 +74,20 @@ export default function FAQPage() {
             className="mt-8 inline-flex items-center gap-4 border border-[#9b7950] bg-[#9b7950] px-8 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:border-[#302a23] hover:bg-[#302a23]"
           >
             Contact Us
-            <span aria-hidden="true">↗</span>
+            <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#b49a77"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
           </Link>
         </div>
       </section>

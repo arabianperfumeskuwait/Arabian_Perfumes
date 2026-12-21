@@ -24,7 +24,6 @@ const sections = [
           <li><strong>Personal information:</strong> Name, email address, telephone number, and account details.</li>
           <li><strong>Delivery information:</strong> Billing address, shipping address, country, city, and postal code.</li>
           <li><strong>Order information:</strong> Products purchased, order history, quantities, and transaction status.</li>
-          <li><strong>Technical information:</strong> IP address, browser type, device information, and website usage data.</li>
           <li><strong>Communication information:</strong> Information you provide when contacting our customer support team.</li>
         </ul>
       </>
@@ -68,7 +67,6 @@ const sections = [
         <p>Our website may use cookies and similar technologies to support website functionality and understand how visitors use our services.</p>
         <ul>
           <li><strong>Essential cookies:</strong> Support core website features, account sessions, security, and shopping functionality.</li>
-          <li><strong>Analytics cookies:</strong> Help us understand website traffic and visitor interactions through services such as Google Analytics 4.</li>
           <li><strong>Marketing technologies:</strong> Meta Pixel may be used to measure advertising performance and website activity.</li>
         </ul>
         <p>
@@ -81,32 +79,7 @@ const sections = [
     ),
   },
   {
-    title: "5. Google Analytics and Meta Pixel",
-    content: (
-      <>
-        <p>
-          We may use Google Analytics 4 to understand website usage,
-          performance, and visitor interactions.
-        </p>
-        <p>
-          We may also use Meta Pixel, a technology provided by Meta Platforms,
-          to measure advertising effectiveness and understand interactions
-          with our website.
-        </p>
-        <p>
-          These services may process technical identifiers, device and
-          browser information, and website interaction data in accordance
-          with their respective privacy policies and your consent choices.
-        </p>
-        <p>
-          You can learn more about their practices through the privacy
-          policies of Google and Meta.
-        </p>
-      </>
-    ),
-  },
-  {
-    title: "6. Sharing of Information",
+    title: "5. Sharing of Information",
     content: (
       <>
         <p>We do not sell customers' personal information. We may share relevant information with trusted third parties when necessary to operate our business, including:</p>
@@ -122,7 +95,7 @@ const sections = [
     ),
   },
   {
-    title: "7. Data Retention",
+    title: "6. Data Retention",
     content: (
       <p>
         We retain personal information only for as long as reasonably
@@ -135,7 +108,7 @@ const sections = [
     ),
   },
   {
-    title: "8. Data Security",
+    title: "7. Data Security",
     content: (
       <p>
         We use reasonable technical and organisational safeguards designed
@@ -147,7 +120,7 @@ const sections = [
     ),
   },
   {
-    title: "9. Your Privacy Rights",
+    title: "8. Your Privacy Rights",
     content: (
       <>
         <p>Depending on applicable law, you may have the right to:</p>
@@ -168,19 +141,7 @@ const sections = [
     ),
   },
   {
-    title: "10. International Data Transfers",
-    content: (
-      <p>
-        Our customers may access our services from different countries.
-        Some of our hosting, payment, analytics, or operational service
-        providers may process information in countries other than the
-        country where you reside. Where required, we take appropriate
-        steps to support lawful international transfers of personal data.
-      </p>
-    ),
-  },
-  {
-    title: "11. Children's Privacy",
+    title: "9. Children's Privacy",
     content: (
       <p>
         Our website is not intended to knowingly collect personal
@@ -192,18 +153,7 @@ const sections = [
     ),
   },
   {
-    title: "12. Third-Party Websites",
-    content: (
-      <p>
-        Our website may contain links to third-party websites and services.
-        We are not responsible for the privacy practices, content, or
-        security of external websites. We recommend reviewing their
-        privacy policies before sharing personal information.
-      </p>
-    ),
-  },
-  {
-    title: "13. Changes to This Privacy Policy",
+    title: "10. Changes to This Privacy Policy",
     content: (
       <p>
         We may update this Privacy Policy from time to time to reflect
@@ -239,7 +189,7 @@ export default function PrivacyPolicyPage() {
           <div className="mb-12 border-b border-[#e8e3da] pb-9">
             <p className="max-w-3xl text-[15px] leading-8 text-[#71695f] sm:text-base">
               This Privacy Policy explains how Arabian Perfumes
-              (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) handles personal information
+              handles personal information
               when you visit our website, create an account, or
               purchase our products.
             </p>
@@ -263,7 +213,7 @@ export default function PrivacyPolicyPage() {
 
             <section id="contact" className="scroll-mt-28 border-t border-[#e8e3da] pt-10">
               <h2 className="mb-4 font-serif text-2xl text-[#302a23] sm:text-3xl">
-                14. Contact Us
+                11. Contact Us
               </h2>
               <p className="text-sm leading-8 text-[#69635b] sm:text-base">
                 If you have questions about this Privacy Policy or how
@@ -273,10 +223,7 @@ export default function PrivacyPolicyPage() {
               <div className="mt-6 rounded-sm border border-[#e8e3da] bg-white p-6">
                 <p className="font-serif text-xl">Arabian Perfumes</p>
                 <p className="mt-3 text-sm text-[#777067]">
-                  Email: Replace with your official customer support email
-                </p>
-                <p className="mt-2 text-sm text-[#777067]">
-                  Website: arabian-perfumes-olive.vercel.app
+                  Email: arabianperfumes@gmail.com
                 </p>
               </div>
             </section>

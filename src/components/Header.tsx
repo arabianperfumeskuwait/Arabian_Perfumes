@@ -166,19 +166,9 @@ export default function Header() {
       label: "NEW ARRIVALS",
       children: [
         { label: "Signature Collection", href: "/signature-collections" },
-        { label: "Collection", href: "/collections" },
+        { label: "Luxury Collection", href: "/collection" },
         { label: "Impression Collection", href: "/impression-collection" },
       ],
-    },
-    {
-      label: "BEST SELLERS",
-      href: "/best-sellers",
-      children: [],
-    },
-    {
-      label: "FRAGRANCE WARDROBE",
-      href: "/fragrance-wardrobe",
-      children: [],
     },
     {
       label: "STANDARD COLLECTION",
@@ -191,7 +181,7 @@ export default function Header() {
       children: [],
     },
     {
-      label: "COLLECTION",
+      label: "LUXURY COLLECTION",
       href: "/collection",
       children: [],
     },
@@ -870,7 +860,7 @@ export default function Header() {
                     <div className="space-y-3">
                       {/* WHATSAPP */}
                       <a
-                        href="https://wa.me/919216995123"
+                        href="https://wa.me/96541195123?text=How%20can%20I%20order%20Arabian%20Perfumes%20....%20?"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="group flex min-h-[76px] items-center gap-4 rounded-xl border border-[#e8e2d8] bg-white px-4 py-3 transition-all duration-300 hover:border-[#b59a69] hover:bg-[#fbf9f5] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b59a69]"
@@ -884,29 +874,6 @@ export default function Header() {
                           </span>
                           <span className="mt-1 block text-[11px] leading-4 text-[#8a8378]">
                             Chat with our fragrance specialists
-                          </span>
-                        </span>
-                        <ArrowRight
-                          size={17}
-                          strokeWidth={1.4}
-                          className="shrink-0 text-[#a99a7d] transition-transform duration-300 group-hover:translate-x-1"
-                        />
-                      </a>
-                    
-                      {/* CALL */}
-                      <a
-                        href="tel:+919216995123"
-                        className="group flex min-h-[76px] items-center gap-4 rounded-xl border border-[#e8e2d8] bg-white px-4 py-3 transition-all duration-300 hover:border-[#b59a69] hover:bg-[#fbf9f5] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b59a69]"
-                      >
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f3f0e9] text-[#806c49] transition-colors group-hover:bg-[#eae3d5]">
-                          <FaPhone size={18} className="-scale-x-100" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[13px] font-medium tracking-wide text-[#25231f]">
-                            Call Us
-                          </span>
-                          <span className="mt-1 block text-[11px] leading-4 text-[#8a8378]">
-                            Speak directly with our team
                           </span>
                         </span>
                         <ArrowRight
@@ -989,7 +956,7 @@ export default function Header() {
                     </div>
 
                     <p className="mt-6 text-center text-[10px] leading-6 text-[#999187]">
-                      We look forward to assisting you with your OUDÉ experience.
+                      We look forward to assisting you with your shopping experience.
                     </p>
                   </div>
                 )}

@@ -4,36 +4,38 @@
 import Image from "next/image";
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Camera, Mail } from "lucide-react";
+import { ChevronDown, Mail } from "lucide-react";
+import {
+  FaInstagram,
+} from "react-icons/fa";
 
 const footerSections = [
   {
     title: "HELP",
     links: [
-      "Contact Us",
-      "Frequently Asked Questions",
-      "Shipping & Delivery",
-      "Returns & Exchanges",
-      "Track Your Order",
+      { label: "Contact Us", href: "/contact" },
+      { label: "Frequently Asked Questions", href: "/faq" },
+      { label: "Shipping & Delivery", href: "/shipping-&-returns" },
+      { label: "Returns & Exchanges", href: "/shipping-&-returns" },
+      { label: "Track Your Order", href: "/account/orders" },
     ],
   },
   {
     title: "SERVICES",
     links: [
-      "Personalisation",
-      "Gift Wrapping",
-      "Fragrance Consultation",
-      "Discover Our Collections",
+      { label: "Personalisation", href: "/personalisation" },
+      { label: "Gift Wrapping", href: "/gift-wrapping" },
+      { label: "Discover Our Collections", href: "/discover-collection" },
     ],
   },
   {
     title: "ABOUT ARABIAN PERFUMES",
     links: [
-      "Our Story",
-      "The Art of Perfumery",
-      "Our Ingredients",
-      "Our Philosophy",
-      "Journal",
+      { label: "Our Story", href: "/our-story" },
+      { label: "The Art of Perfumery", href: "/art-of-perfumery" },
+      { label: "Our Ingredients", href: "/ingredients" },
+      { label: "Our Philosophy", href: "/our-philosophy" },
+      { label: "Journal", href: "/journal" },
     ],
   },
 ];
@@ -80,13 +82,13 @@ export default function Footer() {
               >
                 <div className="flex flex-col gap-5">
                   {section.links.map((link) => (
-                    <a
-                      key={link}
-                      href="#"
+                    <Link
+                      key={link.label}
+                      href={link.href}
                       className="text-xs text-[#55524c] hover:text-[#b59a69] transition-colors"
                     >
-                      {link}
-                    </a>
+                      {link.label}
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -101,7 +103,7 @@ export default function Footer() {
 
             <p className="text-xs text-[#55524c] leading-6 mb-6">
               Join the world of ARABIAN PERFUMES. Receive exclusive updates, new
-              fragrance launches and invitations to discover our latest creations.
+              fragrance launches and invitations to discover our latest collections.
             </p>
 
             <div className="flex flex-col gap-5">
@@ -114,10 +116,12 @@ export default function Footer() {
               </a>
 
               <a
-                href="#"
+                href="https://www.instagram.com/arabianperfumeskwt"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-3 text-xs hover:text-[#b59a69] transition-colors"
               >
-                <Camera size={15} strokeWidth={1.3} />
+                <FaInstagram size={15} />
                 Follow ARABIAN PERFUMES
               </a>
             </div>
@@ -161,34 +165,6 @@ export default function Footer() {
               >
                 Cookies
               </button>
-            </div>
-          </div>
-
-          {/* Manufacturer and Importer Information */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-20">
-
-            <div>
-              <p className="text-[10px] tracking-wide text-[#77736b] mb-6">
-                MANUFACTURER INFORMATION
-              </p>
-
-              <div className="text-xs leading-6 text-[#77736b]">
-                <p>ARABIAN PERFUMES</p>
-                <p>Premium Arabian Perfumery</p>
-                <p>India</p>
-              </div>
-            </div>
-
-            <div>
-              <p className="text-[10px] tracking-wide text-[#77736b] mb-6">
-                CUSTOMER & BUSINESS INFORMATION
-              </p>
-
-              <div className="text-xs leading-6 text-[#77736b]">
-                <p>ARABIAN PERFUMES</p>
-                <p>Customer Care & Enquiries</p>
-                <p>India</p>
-              </div>
             </div>
           </div>
 

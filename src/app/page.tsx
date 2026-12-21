@@ -420,7 +420,7 @@ export default function Home() {
       </section>
 
       {/* Fragrance Wardrobe */}
-      <FragranceWardrobe />
+      
 
       {/* STANDARD COLLECTION */}
       <section

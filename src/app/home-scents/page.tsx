@@ -72,18 +72,6 @@ export default function HomeScentsPage() {
                 className="mx-auto my-8 h-px w-20 origin-center bg-[#b59a69] lg:mx-0 lg:origin-left"
               />
 
-              <motion.p
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.35 }}
-                className="mx-auto max-w-md text-sm leading-8 text-[#77736b] sm:text-base lg:mx-0"
-              >
-                Transform your surroundings with captivating
-                aromas. Discover the art of creating inviting
-                spaces through beautiful fragrances and
-                timeless Arabian elegance.
-              </motion.p>
-
               <motion.div
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}

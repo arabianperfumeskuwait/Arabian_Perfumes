@@ -25,7 +25,7 @@ export default function CollectionPage({
           <div className="mb-8 text-[9px] uppercase tracking-[0.16em] text-[#77736b]">
             <Link href="/">Home</Link>
             <span className="mx-2">/</span>
-            <span>Collection</span>
+            <span>Luxury Collection</span>
           </div>
 
           {/* COLLECTION HEADING */}
@@ -44,7 +44,7 @@ export default function CollectionPage({
               transition={{ duration: 0.7 }}
               className="heading-serif mb-6 text-3xl md:text-6xl"
             >
-              The Collection
+              LUXURY COLLECTION
             </motion.h1>
 
             <p className="mx-auto max-w-lg text-sm leading-7 text-[#77736b]">

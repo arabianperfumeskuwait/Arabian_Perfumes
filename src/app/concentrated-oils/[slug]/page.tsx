@@ -14,6 +14,7 @@ import {
   getProductBySlug,
   getRelatedProducts,
 } from "@/lib/product-repository";
+import { concentratedOilProducts } from "@/data/concentrated-oil-products";
 
 export const instant = false;
 
@@ -45,11 +46,25 @@ async function ProductContent({ params }: ProductPageProps) {
 
   const product = entry.product;
 
+  const accordsLayout = concentratedOilProducts.find(
+    (item) => item.slug === slug
+  );
+
+  const accordsImageScale = accordsLayout?.accordsImageScale ?? 1;
+  const accordsImagePositionY = accordsLayout?.accordsImagePositionY ?? 0;
+
   const relatedProducts = await getRelatedProducts(
     "concentrated-oil",
     slug,
     4,
   );
+
+  console.log("ACCORDS IMAGE SETTINGS:", {
+    slug,
+    image: product.accordsImage,
+    scale: accordsImageScale,
+    positionY: accordsImagePositionY,
+  });
 
   return (
     <>
@@ -219,37 +234,46 @@ async function ProductContent({ params }: ProductPageProps) {
           <div className="mx-auto grid max-w-6xl grid-cols-[0.9fr_1.1fr] items-center gap-3 sm:gap-8 md:grid-cols-2 md:gap-16">
 
             {/* PRODUCT IMAGE - LEFT */}
-            <div className="flex min-w-0 items-center justify-center">
-              <div className="flex h-[270px] w-full items-center justify-center sm:h-[380px] md:h-[480px]">
+            <div className="relative min-w-0">
+              <div className="relative h-[270px] w-full sm:h-[380px] md:h-[480px]">
+
                 {product.accordsImage && (
                   <Image
-                    width={800}
-                      height={1000}
-                      unoptimized
-
+                    key={product.slug}
                     src={product.accordsImage}
                     alt={`${product.name} Main Accords`}
-                    className="max-h-[50%] max-w-[50%] object-contain"
+                    width={800}
+                    height={1000}
+                    unoptimized
+                    draggable={false}
                     loading="lazy"
+                    className="absolute left-1/2 top-1/2 max-w-none object-contain"
+                    style={{
+                      height: `${accordsImageScale * 100}%`,
+                      width: "auto",
+                      maxHeight: "none",
+                      maxWidth: "none",
+                      transform: `translate(-50%, calc(-50% + ${accordsImagePositionY}px))`,
+                      transformOrigin: "center center",
+                    }}
                   />
                 )}
+
               </div>
             </div>
 
             {/* MAIN ACCORDS - RIGHT */}
             <div className="min-w-0 w-full">
 
-              {/* BRAND LOGO */}
-                <div className="mb-3 flex justify-center sm:mb-5">
-                  <Image
-                    width={240}
-                      height={80}
-
-                    src="/images/Logo.png"
-                    alt="Arabian Perfumes"
-                    className="h-10 w-auto object-contain sm:h-14 md:h-16"
-                  />
-                </div>
+              <div className="mb-3 flex justify-center sm:mb-5">
+                <Image
+                  width={240}
+                  height={80}
+                  src="/images/Logo.png"
+                  alt="Arabian Perfumes"
+                  className="h-10 w-auto object-contain sm:h-14 md:h-16"
+                />
+              </div>
 
               <h2 className="mb-5 text-center font-sans text-lg font-semibold capitalize text-[#3c3a3a] sm:mb-8 sm:text-3xl md:text-4xl">
                 Main Accords
@@ -260,7 +284,7 @@ async function ProductContent({ params }: ProductPageProps) {
                   accords={product.mainAccords ?? []}
                 />
               </div>
-
+      
             </div>
 
           </div>

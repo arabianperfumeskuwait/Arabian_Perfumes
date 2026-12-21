@@ -6,7 +6,20 @@ import Link from "next/link";
 import Image from "next/image";
 
 type Props = {
-  activePage?: "privacy" | "faq" | "shipping" | "terms";
+  activePage?:
+    | "privacy"
+    | "faq"
+    | "shipping"
+    | "terms"
+    | "personalisation"
+    | "gift-wrapping"
+    | "fragrance-consultation"
+    | "collection"
+    | "our-story"
+    | "art-of-perfumery"
+    | "ingredients"
+    | "our-philosophy"
+    | "journal";
 };
 
 const navigation = [
@@ -59,26 +72,22 @@ export default function PrivacyPolicyNavbar({
     >
       <div className="mx-auto flex h-[100px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:h-[84px] lg:px-12">
 
-        {/* TODO: Add logo here */}
-        <Image
-          src="/images/optimized/Logo-alpha.webp"
-          alt="Arabian Perfumes"
-          width={45}
-          height={45}
-        />
-
-        {/* Brand */}
+        {/* Centred Arabian Perfumes Brand */}
         <Link
           href="/"
           onClick={() => setMenuOpen(false)}
-          className="group flex flex-col"
+          className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0"
         >
-          <span className="font-serif text-[19px] tracking-[0.18em] text-[#302a23] transition-colors group-hover:text-[#9b7950] sm:text-[22px]">
-            ARABIAN PERFUMES
-          </span>
+          <Image
+            src="/images/optimized/Logo-alpha.webp"
+            alt="Arabian Perfumes"
+            width={38}
+            height={38}
+            className="h-[50px] w-[50px] object-contain"
+          />
 
-          <span className="mt-[5px] text-[8px] font-medium tracking-[0.42em] text-[#a1845e]">
-            THE ART OF FRAGRANCE
+          <span className="whitespace-nowrap font-serif text-[9px] font-semibold tracking-[0.24em] text-black">
+            ARABIAN PERFUMES
           </span>
         </Link>
 
@@ -190,7 +199,20 @@ export default function PrivacyPolicyNavbar({
               {isActive(item.key) ? (
                 <span className="h-1.5 w-1.5 rounded-full bg-[#a17d50]" />
               ) : (
-                <span className="text-[#b49a77]">↗</span>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#b49a77"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M7 17 17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
               )}
             </Link>
           ))}
@@ -210,7 +232,20 @@ export default function PrivacyPolicyNavbar({
             {activePage === "privacy" ? (
               <span className="h-1.5 w-1.5 rounded-full bg-[#a17d50]" />
             ) : (
-              <span className="text-[#b49a77]">↗</span>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#b49a77"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
             )}
           </Link>
         </nav>

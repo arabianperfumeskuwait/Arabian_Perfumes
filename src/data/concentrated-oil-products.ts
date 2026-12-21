@@ -11,6 +11,8 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     price: 1099,
     image: "/images/optimized/Oud al amiri 1.webp",
     accordsImage: "/images/accords/Oud al amiri-alpha.webp",
+    accordsImageScale: .7,
+    accordsImagePositionY: 10,
     galleryImages: [
       "/images/optimized/Oud al amiri main.webp",
       "/images/optimized/Oud al amiri box.webp",
@@ -50,6 +52,8 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     price: 1099,
     image: "/images/optimized/Oud ali qadar 1.webp",
     accordsImage: "/images/accords/Oud ali qadar-alpha.webp",
+    accordsImageScale: 1.7,
+    accordsImagePositionY: 40,
     galleryImages: [
       "/images/optimized/Oud ali qadar main.webp",
       "/images/optimized/Oud ali qadar box.webp",
@@ -94,6 +98,8 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     price: 1049,
     image: "/images/optimized/Pure musk 1.webp",
     accordsImage: "/images/accords/Pure musk-alpha.webp",
+    accordsImageScale: 1,
+    accordsImagePositionY: 50,
     galleryImages: [
       "/images/optimized/Pure musk main .webp",
       "/images/optimized/Pure musk box.webp",
@@ -139,6 +145,8 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     price: 1049,
     image: "/images/optimized/Silk e hayat 1.webp",
     accordsImage: "/images/accords/Silk e hayat-alpha.webp",
+    accordsImageScale: 1,
+    accordsImagePositionY: 50,
     galleryImages: [
       "/images/optimized/Silk e hayat main.webp",
       "/images/optimized/Silk e hayat box.webp",
@@ -184,6 +192,8 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     price: 899,
     image: "/images/optimized/Oud and roses 1.webp",
     accordsImage: "/images/accords/Oud and roses-alpha.webp",
+    accordsImageScale: 0.8,
+    accordsImagePositionY: 25,
     galleryImages: [
       "/images/optimized/Oud and roses main.webp",
       "/images/optimized/Oud and roses text.webp",
@@ -224,6 +234,8 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     price: 899,
     image: "/images/optimized/Sheikha box.webp",
     accordsImage: "/images/accords/Sheikha-alpha.webp",
+    accordsImageScale: 1.05,
+    accordsImagePositionY: 50,
     galleryImages: [],
     stockStatus: "IN_STOCK",
     tagline: "Warmth wrapped in Arabian elegance",

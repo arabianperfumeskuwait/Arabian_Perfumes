@@ -7,7 +7,7 @@ export const collectionProducts: PerfumeProduct[] = [
     slug: "burooj",
     name: "Burooj",
     nameSub: "",
-    subtitle: "THE COLLECTION",
+    subtitle: "LUXURY COLLECTION",
     storyTitle: "BUROOJ",
     price: 1299,
 
@@ -64,7 +64,7 @@ export const collectionProducts: PerfumeProduct[] = [
     slug: "hadaeq",
     name: "Hadaeq",
     nameSub: "",
-    subtitle: "THE COLLECTION",
+    subtitle: "LUXURY COLLECTION",
     storyTitle: "HADAEQ",
     price: 1299,
 
@@ -115,7 +115,7 @@ export const collectionProducts: PerfumeProduct[] = [
     slug: "hareer",
     name: "Hareer",
     nameSub: "",
-    subtitle: "THE COLLECTION",
+    subtitle: "LUXURY COLLECTION",
     storyTitle: "HAREER",
     price: 1299,
 
@@ -167,7 +167,7 @@ export const collectionProducts: PerfumeProduct[] = [
     slug: "kunooz",
     name: "Kunooz",
     nameSub: "",
-    subtitle: "THE COLLECTION",
+    subtitle: "LUXURY COLLECTION",
     storyTitle: "KUNOOZ",
     price: 1299,
 
@@ -221,7 +221,7 @@ export const collectionProducts: PerfumeProduct[] = [
     slug: "ritaj",
     name: "Ritaj",
     nameSub: "",
-    subtitle: "THE COLLECTION",
+    subtitle: "LUXURY COLLECTION",
     storyTitle: "RITAJ",
     price: 1299,
 
@@ -275,7 +275,7 @@ export const collectionProducts: PerfumeProduct[] = [
     slug: "zawaya",
     name: "Zawaya",
     nameSub: "",
-    subtitle: "THE COLLECTION",
+    subtitle: "LUXURY COLLECTION",
     storyTitle: "ZAWAYA",
     price: 1299,
 

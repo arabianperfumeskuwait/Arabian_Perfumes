@@ -60,36 +60,36 @@ function BottleDisplay({ enlarged = false }: { enlarged?: boolean }) {
 
 const drawerCollections = [
   {
-    label: "SIGNATURE COLLECTION",
+    label: "OFFICE",
     products: [
-      "Blush bomb 1.jpeg",
-      "Dahab 1.jpeg",
+      "Urban Legend.jpeg",
+      "Dahab.jpeg",
       "Essence elixir 1.jpeg",
     ],
   },
   {
-    label: "EXCLUSIVE EDITION",
+    label: "SPORTS",
     products: [
       "Velvety vanille 1.jpeg",
       "Urban legend 1.jpeg",
     ],
   },
   {
-    label: "ROYAL COLLECTION",
+    label: "GIRLIES",
     products: [
       "Heritage noir 1.jpeg",
       "Burooj 1.jpeg",
     ],
   },
   {
-    label: "HERITAGE SERIES",
+    label: "DAILY",
     products: [
       "Zawaya 1.png",
       "Ritaj 1.jpeg",
     ],
   },
   {
-    label: "PRESTIGE COLLECTION",
+    label: "PARTY",
     products: [
       "Hadaeq 1.jpeg",
       "hareer 1.jpeg",
@@ -97,7 +97,7 @@ const drawerCollections = [
     ],
   },
   {
-    label: "DISCOVERY COLLECTION",
+    label: "TRAVEL",
     products: [
       "Addiction 1.png",
       "Oud Absolute 1.png",
@@ -146,6 +146,7 @@ function DrawerLabels({
   );
 }
 
+
 function DrawerProducts({
   drawerIndex,
   onClose,
@@ -154,102 +155,110 @@ function DrawerProducts({
   onClose: () => void;
 }) {
   const drawer =
-    drawerIndex !== null
-      ? drawerCollections[drawerIndex]
-      : null;
+    drawerIndex !== null ? drawerCollections[drawerIndex] : null;
 
   return (
     <AnimatePresence>
       {drawer && (
         <motion.div
           className="wardrobe-products-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
+          initial={{ opacity: 0, y: "100%" }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: "100%" }}
+          transition={{
+            duration: 0.8,
+            ease: [0.22, 1, 0.36, 1],
+          }}
         >
+          {/* TOP WOODEN DRAWER */}
           <motion.div
-            className="wardrobe-products-panel"
-            initial={{ y: "100%", opacity: 0 }}
+            className="wardrobe-products-header"
+            initial={{ y: -20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: "100%", opacity: 0 }}
-            transition={{
-              duration: 0.65,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-label={drawer.label}
+            exit={{ y: -10, opacity: 0 }}
           >
-            <div className="wardrobe-products-header">
-              <div>
-                <span>ARABIAN PERFUMES</span>
-                <h2>{drawer.label}</h2>
-                <p>Discover your signature fragrance.</p>
+            <div>
+              <span>ARABIAN PERFUMES</span>
+              <h2>{drawer.label}</h2>
+              <p>Discover your signature fragrance.</p> 
+              <div className="wardrobe-header-drawer">
+                <Image
+                  src="/images/wardrobe-bottom-drawer 1.png"
+                  alt="Wooden drawer with gold handle"
+                  fill
+                  sizes="90vw"
+                  className="wardrobe-header-drawer-image"
+                />
               </div>
-
-              <button
-                type="button"
-                className="wardrobe-products-close"
-                onClick={onClose}
-                aria-label="Close drawer"
-              >
-                <X size={22} />
-              </button>
             </div>
 
-            <div className="wardrobe-products-grid">
-              {drawer.products.map((product, index) => {
-                const productName = product
-                  .replace(/\s+\d+(?=\.)/, "")
-                  .replace(/\.[^.]+$/, "")
-                  .replace(/\b\w/g, (char) =>
-                    char.toUpperCase()
-                  );
-
-                return (
-                  <Link
-                    href={productRoutes[product] || "/"}
-                    key={product}
-                    className="wardrobe-product-link"
-                  >
-                    <motion.div
-                      className="wardrobe-product-card"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        delay: index * 0.08,
-                        duration: 0.4,
-                      }}
-                    >
-                      <div className="wardrobe-product-image">
-                        <Image
-                          src={`/images/fragrance-bottles/${product}`}
-                          alt={productName}
-                          fill
-                          sizes="(max-width: 768px) 40vw, 180px"
-                          className="wardrobe-product-photo"
-                        />
-                      </div>
-                
-                      <h3>{productName}</h3>
-                      <span>EXPLORE FRAGRANCE</span>
-                    </motion.div>
-                  </Link>
-                );
-              })}
-            </div>
-
-            <div className="wardrobe-products-footer">
-              <span>THE ARABIAN PERFUMES EXPERIENCE</span>
-            </div>
+            <button
+              type="button"
+              className="wardrobe-products-close"
+              onClick={onClose}
+              aria-label="Close drawer"
+            >
+              <X size={22} />
+            </button>
           </motion.div>
+
+          {/* OPEN MIDDLE SECTION — CLICKABLE PRODUCTS */}
+          <div className="wardrobe-products-grid">
+            {drawer.products.map((product, index) => {
+              const productName = product
+                .replace(/\s+\d+(?=\.)/, "")
+                .replace(/\.[^.]+$/, "")
+                .replace(/\b\w/g, (char) => char.toUpperCase());
+
+              return (
+                <Link
+                  href={productRoutes[product] || "/"}
+                  key={product}
+                  className="wardrobe-product-link"
+                >
+                  <motion.div
+                    className="wardrobe-product-card"
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      delay: index * 0.08,
+                      duration: 0.4,
+                    }}
+                  >
+                    <div className="wardrobe-product-image">
+                      <Image
+                        src={`/images/fragrance-bottles/${product}`}
+                        alt={productName}
+                        fill
+                        sizes="(max-width: 768px) 40vw, 180px"
+                        className="wardrobe-product-photo"
+                      />
+                    </div>
+
+                    <h3>{productName}</h3>
+                    <span>EXPLORE FRAGRANCE</span>
+                  </motion.div>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* BOTTOM WOODEN DRAWER */}
+          <div className="wardrobe-products-footer">
+            <Image
+              src="/images/wardrobe-bottom-drawer.png"
+              alt="Luxury wooden drawer with gold handle"
+              fill
+              sizes="90vw"
+              className="wardrobe-bottom-drawer-image"
+            />
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
   );
 }
+
 
 export default function FragranceWardrobePage() {
   const [isOpen, setIsOpen] = useState(false);

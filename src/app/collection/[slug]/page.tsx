@@ -52,7 +52,7 @@ export default async function CollectionProductPage({
             <span className="mx-2">/</span>
 
             <Link href="/collection">
-              Collection
+              Luxury Collection
             </Link>
 
             <span className="mx-2">/</span>

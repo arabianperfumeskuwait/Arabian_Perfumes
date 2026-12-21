@@ -3,6 +3,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import type { PerfumeProduct } from "@/components/ProductCard";
+import { concentratedOilProducts } from "@/data/concentrated-oil-products";
 
 export type StoreCollection =
   | "standard"
@@ -115,6 +116,10 @@ function mapProduct(record: {
       )
     : [];
 
+  const accordsLayout = concentratedOilProducts.find(
+    (item) => item.slug === record.slug
+  );
+
   const product: PerfumeProduct = {
     id: record.id,
     slug: record.slug,
@@ -127,6 +132,8 @@ function mapProduct(record: {
 
     // Read the dedicated Main Accords image from Neon.
     accordsImage: record.accordsImage ?? undefined,
+    accordsImageScale: accordsLayout?.accordsImageScale ?? 1,
+    accordsImagePositionY: accordsLayout?.accordsImagePositionY ?? 0,
 
     galleryImages,
     stockStatus:

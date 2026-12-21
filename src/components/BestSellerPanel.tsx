@@ -301,7 +301,7 @@ export default function BestSellerPanel({
               {/* Heading */}
               <div className="relative flex h-[64px] items-center justify-center border-b border-[#eeeae4]">
                 <h2 className="text-[13px] font-normal tracking-[0.24em]">
-                  SHOP BEST SELLER
+                  THE STANDARD COLLECTION
                 </h2>
 
                 <button
