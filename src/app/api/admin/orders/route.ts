@@ -1,12 +1,12 @@
 
 import { NextResponse } from "next/server";
-import { getAdminAccess } from "@/lib/admin";
+import { getOrderManagementAccess } from "@/lib/order-access";
 import { prisma } from "@/lib/prisma";
 
 export const instant = false;
 
 export async function GET(request: Request) {
-  const access = await getAdminAccess();
+  const access = await getOrderManagementAccess();
 
   if (access.status === "unauthenticated") {
     return NextResponse.json(

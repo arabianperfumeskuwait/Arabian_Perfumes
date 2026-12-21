@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-import { getAdminAccess } from "@/lib/admin";
+import { getOrderManagementAccess } from "@/lib/order-access";
 import { prisma } from "@/lib/prisma";
 
 export const instant = false;
@@ -13,7 +13,7 @@ export async function GET(
   _request: Request,
   { params }: RouteContext,
 ) {
-  const access = await getAdminAccess();
+  const access = await getOrderManagementAccess();
 
   if (access.status === "unauthenticated") {
     return NextResponse.json(
@@ -137,7 +137,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const access = await getAdminAccess();
+  const access = await getOrderManagementAccess();
 
   if (access.status === "unauthenticated") {
     return NextResponse.json(
@@ -170,7 +170,7 @@ export async function PATCH(
       );
     }
 
-    const adminEmail = access.session?.user?.email ?? "Admin";
+    const actorEmail = access.session?.user?.email ?? "Unknown";
 
     const result = await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
@@ -269,7 +269,7 @@ export async function PATCH(
           oldStatus: order.status,
           newStatus,
           note: `Delivery status updated to ${newStatus.replaceAll("_", " ")}.`,
-          changedBy: adminEmail,
+          changedBy: actorEmail,
         },
       });
 
