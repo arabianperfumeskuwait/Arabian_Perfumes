@@ -44,11 +44,21 @@ async function ProductContent({ params }: ProductPageProps) {
 
   if (!entry) notFound();
 
-  const product = entry.product;
-
-  const accordsLayout = concentratedOilProducts.find(
+  const localProduct = concentratedOilProducts.find(
     (item) => item.slug === slug
   );
+
+  const product = {
+    ...entry.product,
+
+    // Always use local product image order instead of Neon gallery order.
+    image: localProduct?.image ?? entry.product.image,
+
+    galleryImages:
+      localProduct?.galleryImages ?? entry.product.galleryImages,
+  };
+
+  const accordsLayout = localProduct;
 
   const accordsImageScale = accordsLayout?.accordsImageScale ?? 1;
   const accordsImagePositionY = accordsLayout?.accordsImagePositionY ?? 0;

@@ -1,0 +1,7 @@
+﻿Original,Profile,Output,Original MB,Output MB,Original Resolution,Output Resolution,Saved %,Status
+01.MOV,desktop,01-desktop.mp4,39.44,0.65,3840x2160,608x1080,98.35,Success
+01.MOV,mobile,01-mobile.mp4,39.44,0.85,3840x2160,720x1280,97.85,Success
+02.MOV,desktop,02-desktop.mp4,34.09,0.48,3840x2160,608x1080,98.59,Success
+02.MOV,mobile,02-mobile.mp4,34.09,0.62,3840x2160,720x1280,98.17,Success
+03.mp4,desktop,03-desktop.mp4,70.11,2.0,2160x3840,608x1080,97.15,Success
+03.mp4,mobile,03-mobile.mp4,70.11,2.66,2160x3840,720x1280,96.2,Success

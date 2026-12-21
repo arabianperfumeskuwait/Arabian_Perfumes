@@ -1,4 +1,5 @@
 import ConcentratedOilCollections from "@/components/ConcentratedOilCollections";
+import { concentratedOilProducts } from "@/data/concentrated-oil-products";
 import { getProductsByCollection } from "@/lib/product-repository";
 import type { Metadata } from "next";
 export const instant = false;
@@ -10,7 +11,21 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const products = await getProductsByCollection("concentrated-oil");
+  const dbProducts = await getProductsByCollection("concentrated-oil");
+
+  const products = dbProducts.map((product) => {
+    const localProduct = concentratedOilProducts.find(
+      (item) => item.slug === product.slug
+    );
+
+    if (!localProduct) return product;
+
+    return {
+      ...product,
+      image: localProduct.image,
+      galleryImages: localProduct.galleryImages,
+    };
+  });
 
   return <ConcentratedOilCollections products={products} />;
 }

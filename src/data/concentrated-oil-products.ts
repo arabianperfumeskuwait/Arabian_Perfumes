@@ -1,4 +1,4 @@
-
+﻿
 import type { PerfumeProduct } from "@/components/ProductCard";
 
 export const concentratedOilProducts: PerfumeProduct[] = [
@@ -10,7 +10,7 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     subtitle: "THE STANDARD COLLECTION",
     price: 1099,
     image: "/images/optimized/Oud al amiri 1.webp",
-    accordsImage: "/images/accords/Oud al amiri-alpha.webp",
+    accordsImage: "/images/optimized/accords/Oud al amiri.webp",
     accordsImageScale: .7,
     accordsImagePositionY: 10,
     galleryImages: [
@@ -51,8 +51,8 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     subtitle: "THE STANDARD COLLECTION",
     price: 1099,
     image: "/images/optimized/Oud ali qadar 1.webp",
-    accordsImage: "/images/accords/Oud ali qadar-alpha.webp",
-    accordsImageScale: 1.7,
+    accordsImage: "/images/optimized/accords/Oud ali qadar.webp",
+    accordsImageScale: 1,
     accordsImagePositionY: 40,
     galleryImages: [
       "/images/optimized/Oud ali qadar main.webp",
@@ -97,7 +97,7 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     subtitle: "THE STANDARD COLLECTION",
     price: 1049,
     image: "/images/optimized/Pure musk 1.webp",
-    accordsImage: "/images/accords/Pure musk-alpha.webp",
+    accordsImage: "/images/optimized/accords/Pure musk.webp",
     accordsImageScale: 1,
     accordsImagePositionY: 50,
     galleryImages: [
@@ -144,7 +144,7 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     subtitle: "THE STANDARD COLLECTION",
     price: 1049,
     image: "/images/optimized/Silk e hayat 1.webp",
-    accordsImage: "/images/accords/Silk e hayat-alpha.webp",
+    accordsImage: "/images/optimized/accords/Silk e hayat.webp",
     accordsImageScale: 1,
     accordsImagePositionY: 50,
     galleryImages: [
@@ -191,7 +191,7 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     subtitle: "THE STANDARD COLLECTION",
     price: 899,
     image: "/images/optimized/Oud and roses 1.webp",
-    accordsImage: "/images/accords/Oud and roses-alpha.webp",
+    accordsImage: "/images/optimized/accords/Oud and roses.webp",
     accordsImageScale: 0.8,
     accordsImagePositionY: 25,
     galleryImages: [
@@ -232,11 +232,13 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     storyTitle: "The Essence of Sheikha",
     subtitle: "THE STANDARD COLLECTION",
     price: 899,
-    image: "/images/optimized/Sheikha box.webp",
-    accordsImage: "/images/accords/Sheikha-alpha.webp",
+    image: "/images/optimized/Sheikha 1.webp",
+    accordsImage: "/images/optimized/accords/Sheikha-alpha.webp",
     accordsImageScale: 1.05,
     accordsImagePositionY: 50,
-    galleryImages: [],
+    galleryImages: [
+      "/images/optimized/Sheikha box.webp",
+    ],
     stockStatus: "IN_STOCK",
     tagline: "Warmth wrapped in Arabian elegance",
     description:
@@ -269,3 +271,4 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     ],
   },
 ];
+
