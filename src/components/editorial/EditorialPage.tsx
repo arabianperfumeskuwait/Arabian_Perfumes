@@ -7,6 +7,12 @@ import {
   journalArticles,
 } from "./editorial-content";
 
+const journalVideos = [
+  "/videos/optimized/01-desktop.mp4",
+  "/videos/optimized/02-desktop.mp4",
+  "/videos/optimized/03-desktop.mp4",
+];
+
 type Props = {
   page: string;
   activePage: string;
@@ -61,11 +67,25 @@ export default function EditorialPage({
                 key={article.title}
                 className="group border border-[#e9e2d8] bg-[#f7f5f0] transition-colors hover:border-[#b49a77]"
               >
-                <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#eee9df]">
-                  <span className="font-serif text-7xl italic text-[#c7b89f] transition-transform duration-700 group-hover:scale-110">
-                    0{index + 1}
-                  </span>
-                  <span className="absolute bottom-5 left-6 text-[9px] uppercase tracking-[0.25em] text-[#8e806e]">
+                <div className="group/video relative aspect-[9/16] w-full overflow-hidden bg-[#eee9df]">
+                  <video
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    aria-label={`Arabian Perfumes Journal video ${index + 1}`}
+                  >
+                    <source
+                      src={journalVideos[index % journalVideos.length]}
+                      type="video/mp4"
+                    />
+                  </video>
+
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+
+                  <span className="absolute bottom-5 left-6 text-[9px] uppercase tracking-[0.25em] text-white">
                     ARABIAN PERFUMES
                   </span>
                 </div>
