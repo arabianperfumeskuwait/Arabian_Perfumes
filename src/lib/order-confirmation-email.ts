@@ -186,14 +186,16 @@ export function createOrderConfirmationEmail(order: OrderConfirmationData) {
                 Subtotal
                 <span style="float:right;">${formatPrice(order.subtotal, currency)}</span>
               </div>
-              <div style="padding:7px 0;">
-                ${order.discountCode
-                  ? `Coupon Applied (${escapeHtml(order.discountCode)})`
-                  : "Discount"}
-                <span style="float:right;color:#287a45;">
-                  -${formatPrice(order.discountAmount, currency)}
-                </span>
-              </div>
+              ${order.discountCode
+                ? `
+                  <div style="padding:7px 0;">
+                    Coupon Applied (${escapeHtml(order.discountCode)})
+                    <span style="float:right;color:#287a45;">
+                      -${formatPrice(order.discountAmount, currency)}
+                    </span>
+                  </div>
+                `
+                : ""}
               <div style="padding:7px 0;">
                 Shipping
                 <span style="float:right;">${formatPrice(order.shippingAmount, currency)}</span>
@@ -241,9 +243,9 @@ export function createOrderConfirmationEmail(order: OrderConfirmationData) {
     ),
     "",
     `Subtotal: ${formatPrice(order.subtotal, currency)}`,
-    order.discountCode
-      ? `Coupon Applied (${order.discountCode}): -${formatPrice(order.discountAmount, currency)}`
-      : `Discount: -${formatPrice(order.discountAmount, currency)}`,
+    ...(order.discountCode
+      ? [`Coupon Applied (${order.discountCode}): -${formatPrice(order.discountAmount, currency)}`]
+      : []),
     `Shipping: ${formatPrice(order.shippingAmount, currency)}`,
     `Total Paid: ${formatPrice(order.totalAmount, currency)}`,
     "",
