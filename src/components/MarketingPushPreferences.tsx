@@ -298,9 +298,11 @@ export default function MarketingPushPreferences({
             />
 
             <span>
-              I agree to receive marketing notifications from ARABIAN PERFUMES
-              on this device. I can disable them at any time.
-              <span className="ml-1 text-[#b59a69]">Optional</span>
+              I would like to receive exclusive ARABIAN PERFUMES fragrance
+              launches, news and curated offers by notifications on this device.
+              <span className="ml-1 text-[11px] text-[#99938a]">
+                (Optional)
+              </span>
             </span>
           </label>
 

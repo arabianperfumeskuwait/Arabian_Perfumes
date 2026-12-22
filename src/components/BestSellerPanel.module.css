@@ -1,0 +1,156 @@
+
+/* Shared hotspot styling */
+.bannerHotspot {
+  position: absolute;
+  z-index: 10;
+  left: var(--hotspot-left, 50%);
+  top: var(--hotspot-top, 50%);
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  background: #fff;
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow:
+    0 0 0 5px rgba(255, 255, 255, 0.2),
+    0 0 12px 5px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+/* Main promotional banner */
+.mainBanner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 320 / 179;
+  overflow: hidden;
+  background: #eee2ca;
+}
+
+/* Drawer banner */
+.drawerBanner {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #eee2ca;
+}
+
+.drawerBanner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Desktop coordinates - drawer */
+.drawerBanner [data-device="desktop"] [data-hotspot="blush-bomb"] {
+  --hotspot-left: 50.26%;
+  --hotspot-top: 12.5%;
+}
+.drawerBanner [data-device="desktop"] [data-hotspot="heritage-noir"] {
+  --hotspot-left: 40.30%;
+  --hotspot-top: 36.50%;
+}
+.drawerBanner [data-device="desktop"] [data-hotspot="dahab"] {
+  --hotspot-left: 59.82%;
+  --hotspot-top: 36.55%;
+}
+.drawerBanner [data-device="desktop"] [data-hotspot="velvety-vanille"] {
+  --hotspot-left: 30.70%;
+  --hotspot-top: 60.97%;
+}
+.drawerBanner [data-device="desktop"] [data-hotspot="essence-elixir"] {
+  --hotspot-left: 50.24%;
+  --hotspot-top: 61.06%;
+}
+.drawerBanner [data-device="desktop"] [data-hotspot="urban-legend"] {
+  --hotspot-left: 69.66%;
+  --hotspot-top: 60.98%;
+}
+
+/* Android coordinates - drawer */
+.drawerBanner[data-device="android"] [data-hotspot="blush-bomb"] {
+  --hotspot-left: 48%;
+  --hotspot-top: 12%;
+}
+.drawerBanner[data-device="android"] [data-hotspot="heritage-noir"] {
+  --hotspot-left: 38%;
+  --hotspot-top: 32%;
+}
+.drawerBanner[data-device="android"] [data-hotspot="dahab"] {
+  --hotspot-left: 58%;
+  --hotspot-top: 32%;
+}
+.drawerBanner[data-device="android"] [data-hotspot="velvety-vanille"] {
+  --hotspot-left: 28.6%;
+  --hotspot-top: 55%;
+}
+.drawerBanner[data-device="android"] [data-hotspot="essence-elixir"] {
+  --hotspot-left: 48%;
+  --hotspot-top: 55%;
+}
+.drawerBanner[data-device="android"] [data-hotspot="urban-legend"] {
+  --hotspot-left: 67.2%;
+  --hotspot-top: 55%;
+}
+
+/* iPhone / iPad coordinates - drawer */
+.drawerBanner[data-device="apple"] [data-hotspot="blush-bomb"] {
+  --hotspot-left: 48%;
+  --hotspot-top: 12%;
+}
+.drawerBanner[data-device="apple"] [data-hotspot="heritage-noir"] {
+  --hotspot-left: 38%;
+  --hotspot-top: 32%;
+}
+.drawerBanner[data-device="apple"] [data-hotspot="dahab"] {
+  --hotspot-left: 58%;
+  --hotspot-top: 32%;
+}
+.drawerBanner[data-device="apple"] [data-hotspot="velvety-vanille"] {
+  --hotspot-left: 28.6%;
+  --hotspot-top: 55%;
+}
+.drawerBanner[data-device="apple"] [data-hotspot="essence-elixir"] {
+  --hotspot-left: 48%;
+  --hotspot-top: 55%;
+}
+.drawerBanner[data-device="apple"] [data-hotspot="urban-legend"] {
+  --hotspot-left: 67.2%;
+  --hotspot-top: 55%;
+}
+
+/* Main banner coordinates */
+.mainBanner [data-hotspot="blush-bomb"] {
+  --hotspot-left: 47.7%;
+  --hotspot-top: 11.5%;
+}
+.mainBanner [data-hotspot="heritage-noir"] {
+  --hotspot-left: 37.8%;
+  --hotspot-top: 31.5%;
+}
+.mainBanner [data-hotspot="dahab"] {
+  --hotspot-left: 57.7%;
+  --hotspot-top: 31.5%;
+}
+.mainBanner [data-hotspot="velvety-vanille"] {
+  --hotspot-left: 28.55%;
+  --hotspot-top: 54.5%;
+}
+.mainBanner [data-hotspot="essence-elixir"] {
+  --hotspot-left: 47.8%;
+  --hotspot-top: 54.5%;
+}
+.mainBanner [data-hotspot="urban-legend"] {
+  --hotspot-left: 67%;
+  --hotspot-top: 54.5%;
+}
+
+/* Slightly larger touch targets on phones */
+@media (max-width: 600px) {
+  .bannerHotspot {
+    width: 16px;
+    height: 16px;
+  }
+}

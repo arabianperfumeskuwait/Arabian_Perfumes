@@ -146,20 +146,6 @@ async function ProductContent({ params }: ProductPageProps) {
         </div>
       </section>
 
-      {/* RELATED PRODUCTS */}
-      <section className="bg-[#f7f5f0] py-16 sm:py-20">
-        <div className="container-luxury">
-          <div className="mb-10 text-center">
-            <p className="section-label !text-xl !font-bold !text-black mb-4">Related Products</p>
-          </div>
-
-          <RelatedProducts
-            products={relatedProducts}
-            routePrefix="/products"
-          />
-        </div>
-      </section>
-
       {/* PRODUCT STORY */}
       <section className="bg-[#f7f5f0] px-5 py-20 md:py-28">
         <div className="container-luxury mx-auto max-w-4xl text-center">
@@ -213,6 +199,20 @@ async function ProductContent({ params }: ProductPageProps) {
 
           </div>
 
+        </div>
+      </section>
+
+      {/* RELATED PRODUCTS */}
+      <section className="bg-[#f7f5f0] py-16 sm:py-20">
+        <div className="container-luxury">
+          <div className="mb-10 text-center">
+            <p className="section-label !text-xl !font-bold !text-black mb-4">Related Products</p>
+          </div>
+
+          <RelatedProducts
+            products={relatedProducts}
+            routePrefix="/products"
+          />
         </div>
       </section>
 

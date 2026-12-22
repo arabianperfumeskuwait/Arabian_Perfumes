@@ -6,7 +6,6 @@ import { Country, State, City } from "country-state-city";
 import { useRouter } from "next/navigation";
 import { getCountryByCode } from "countries-cities-ar";
 import { getCitiesByCountry } from "arabic-geo-search";
-import MarketingPushPreferences from "@/components/MarketingPushPreferences";
 
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
@@ -143,6 +142,61 @@ async function registerPushSubscription() {
   return subscription;
 }
 
+async function registerMarketingPushSubscription() {
+  if (
+    !("serviceWorker" in navigator) ||
+    !("PushManager" in window) ||
+    !("Notification" in window)
+  ) {
+    throw new Error("Browser push notifications are not supported.");
+  }
+
+  if (Notification.permission !== "granted") {
+    throw new Error("Browser notification permission was not granted.");
+  }
+
+  const keyResponse = await fetch("/api/account/push/public-key", {
+    cache: "no-store",
+  });
+
+  const keyResult = await keyResponse.json();
+
+  if (!keyResponse.ok || !keyResult.publicKey) {
+    throw new Error("Unable to retrieve the notification public key.");
+  }
+
+  const registration = await navigator.serviceWorker.register("/sw.js");
+
+  await navigator.serviceWorker.ready;
+
+  let subscription = await registration.pushManager.getSubscription();
+
+  if (!subscription) {
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(keyResult.publicKey),
+    });
+  }
+
+  const response = await fetch("/api/marketing/push/subscribe", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      ...subscription.toJSON(),
+      marketingConsent: true,
+    }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      result.error || "Unable to enable marketing notifications."
+    );
+  }
+}
 
 function isIphoneSafariBrowser() {
   const userAgent = navigator.userAgent;
@@ -290,13 +344,6 @@ export default function CompleteProfileForm({
       }
 
       if (pinLookupSequence.current !== requestId) return;
-
-      const areas = Array.isArray(result.areas)
-        ? result.areas.filter(
-            (item: unknown): item is string =>
-              typeof item === "string" && item.trim().length > 0,
-          )
-        : [];
 
       setCity(result.city);
       setState(result.state);
@@ -674,6 +721,17 @@ export default function CompleteProfileForm({
     setIsSubmitting(true);
 
     try {
+      // Request permission while still in the submit interaction.
+      let notificationPermission: NotificationPermission | "unsupported" =
+        "unsupported";
+
+      if (marketingConsent && "Notification" in window) {
+        notificationPermission =
+          Notification.permission === "default"
+            ? await Notification.requestPermission()
+            : Notification.permission;
+      }
+
       const response = await fetch("/api/account/complete-profile", {
         method: "POST",
         headers: {
@@ -699,24 +757,35 @@ export default function CompleteProfileForm({
 
       const result = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || !result.success) {
         throw new Error(
           result.error || "Unable to save your account details."
         );
       }
 
-      if (result.success) {
-        if (marketingConsent) {
-          // Keep the customer on this page to enable browser notifications.
-          setProfileSaved(true);
-          setStatus("");
-        } else {
-          // No marketing consent: continue directly to the store.
-          router.push("/");
+      setProfileSaved(true);
+
+      if (marketingConsent) {
+        if (notificationPermission !== "granted") {
+          setStatus(
+            "Your profile was saved, but browser notifications were not enabled. You can enable them in your browser settings."
+          );
+          return;
         }
-      } else {
-        throw new Error("Your account could not be saved. Please try again.");
+
+        try {
+          await registerMarketingPushSubscription();
+        } catch (pushError) {
+          setStatus(
+            pushError instanceof Error
+              ? `Your profile was saved, but notifications could not be enabled: ${pushError.message}`
+              : "Your profile was saved, but notifications could not be enabled."
+          );
+          return;
+        }
       }
+
+      router.push("/");
     } catch (error) {
       setStatus(
         error instanceof Error
@@ -1375,20 +1444,6 @@ export default function CompleteProfileForm({
             </span>
           </label>
 
-          {marketingConsent && !profileSaved && (
-            <MarketingPushPreferences
-              visible={true}
-              canEnable={false}
-            />
-          )}
-          
-          {marketingConsent && profileSaved && (
-            <MarketingPushPreferences
-              visible={true}
-              canEnable={true}
-            />
-          )}
-
           {/* PRIVACY ACCEPTANCE */}
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e8e4dc] p-4 transition-colors hover:border-[#c9b58f] sm:p-5">
             <input
@@ -1447,7 +1502,6 @@ export default function CompleteProfileForm({
           <div className="mt-5">
             <p className="mb-4 text-center text-sm text-[#567c61]">
               Your profile has been saved successfully.
-              You can now enable browser notifications.
             </p>
 
             <button

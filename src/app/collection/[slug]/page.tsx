@@ -149,26 +149,6 @@ export default async function CollectionProductPage({
         </div>
       </section>
 
-      {/* RELATED PRODUCTS */}
-      {relatedProducts.length > 0 && (
-        <section className="bg-[#f7f5f0] py-16 sm:py-20">
-          <div className="container-luxury">
-
-            <div className="mb-10 text-center">
-              <p className="section-label mb-4 !text-xl !font-bold !text-black">
-                Related Products
-              </p>
-            </div>
-
-            <RelatedProducts
-              products={relatedProducts}
-              routePrefix="/collection"
-            />
-
-          </div>
-        </section>
-      )}
-
       {/* PRODUCT STORY */}
       {product.story && (
         <section className="bg-[#f7f5f0] px-5 py-20 md:py-28">
@@ -299,7 +279,27 @@ export default async function CollectionProductPage({
       
           </div>
         </div>
-      </section>  
+      </section>
+
+      {/* RELATED PRODUCTS */}
+      {relatedProducts.length > 0 && (
+        <section className="bg-[#f7f5f0] py-16 sm:py-20">
+          <div className="container-luxury">
+
+            <div className="mb-10 text-center">
+              <p className="section-label mb-4 !text-xl !font-bold !text-black">
+                Related Products
+              </p>
+            </div>
+
+            <RelatedProducts
+              products={relatedProducts}
+              routePrefix="/collection"
+            />
+
+          </div>
+        </section>
+      )}  
 
       {/* BACK TO COLLECTION */}
       <section className="bg-[#171614] px-5 py-16 text-center text-[#f7f5f0]">

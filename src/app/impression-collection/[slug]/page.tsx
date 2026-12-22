@@ -144,26 +144,6 @@ export default async function ImpressionProductPage({
         </div>
       </section>
 
-      {/* RELATED PRODUCTS */}
-      {relatedProducts.length > 0 && (
-        <section className="bg-[#f7f5f0] py-16 sm:py-20">
-          <div className="container-luxury">
-
-            <div className="mb-10 text-center">
-              <p className="section-label mb-4 !text-xl !font-bold !text-black">
-                Related Products
-              </p>
-            </div>
-
-            <RelatedProducts 
-              products={relatedProducts}
-              routePrefix="/impression-collection"
-            />
-
-          </div>
-        </section>
-      )}
-
       {/* PRODUCT STORY */}
       <section className="bg-[#f7f5f0] px-5 py-0 md:py-28">
         <div className="container-luxury mx-auto max-w-4xl text-center">
@@ -217,6 +197,26 @@ export default async function ImpressionProductPage({
 
         </div>
       </section>
+
+      {/* RELATED PRODUCTS */}
+      {relatedProducts.length > 0 && (
+        <section className="bg-[#f7f5f0] py-16 sm:py-20">
+          <div className="container-luxury">
+
+            <div className="mb-10 text-center">
+              <p className="section-label mb-4 !text-xl !font-bold !text-black">
+                Related Products
+              </p>
+            </div>
+
+            <RelatedProducts 
+              products={relatedProducts}
+              routePrefix="/impression-collection"
+            />
+
+          </div>
+        </section>
+      )}
 
       {/* BACK TO COLLECTION */}
       <section className="bg-[#171614] px-5 py-16 text-center text-[#f7f5f0]">

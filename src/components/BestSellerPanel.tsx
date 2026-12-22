@@ -2,51 +2,32 @@
 "use client";
 
 import Image from "next/image";
-import { useSyncExternalStore, useState } from "react";
+import { useEffect, useState } from "react";
+import styles from "./BestSellerPanel.module.css";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { Plus, X } from "lucide-react";
+import { X, ShoppingBag } from "lucide-react";
 import type { PerfumeProduct } from "@/components/ProductCard";
+
+import { addToCart } from "@/lib/cart";
+
+import {
+  toAnalyticsItem,
+  trackEcommerceEvent,
+  trackMetaEvent,
+} from "@/lib/analytics";
 
 interface BestSellerPanelProps {
   products: PerfumeProduct[];
 }
 
-const desktopHotspots = [
-  { slug: "blush-bomb", left: "50.26%", top: "12.5%" },
-  { slug: "heritage-noir", left: "40.30%", top: "36.50%" },
-  { slug: "dahab", left: "59.82%", top: "36.55%" },
-  { slug: "velvety-vanille", left: "30.70%", top: "60.97%" },
-  { slug: "essence-elixir", left: "50.24%", top: "61.06%" },
-  { slug: "urban-legend", left: "69.66%", top: "60.98%" },
-];
-
-const mobileHotspots = [
-  { slug: "blush-bomb", left: "50%", top: "15.5%" },
-  { slug: "heritage-noir", left: "38%", top: "35.5%" },
-  { slug: "dahab", left: "60%", top: "35.5%" },
-  { slug: "velvety-vanille", left: "28%", top: "59%" },
-  { slug: "essence-elixir", left: "50%", top: "59%" },
-  { slug: "urban-legend", left: "72%", top: "59%" },
-];
-
-// ANDROID HOTSPOTS
-const androidHotspots = [
-  { slug: "blush-bomb", left: "49.90%", top: "14.70%" },
-  { slug: "heritage-noir", left: "40.10%", top: "34.60%" },
-  { slug: "dahab", left: "59.90%", top: "34.60%" },
-  { slug: "velvety-vanille", left: "30.70%", top: "57.70%" },
-  { slug: "essence-elixir", left: "50.00%", top: "57.70%" },
-  { slug: "urban-legend", left: "69.30%", top: "57.70%" },
-];
-
-const fixedBannerHotspots = [
-  { slug: "blush-bomb", left: "50%", top: "15.5%" },
-  { slug: "heritage-noir", left: "40%", top: "35.5%" },
-  { slug: "dahab", left: "60%", top: "35.5%" },
-  { slug: "velvety-vanille", left: "31%", top: "58.5%" },
-  { slug: "essence-elixir", left: "50%", top: "58.5%" },
-  { slug: "urban-legend", left: "69.5%", top: "58.5%" },
+const hotspotSlugs = [
+  "blush-bomb",
+  "heritage-noir",
+  "dahab",
+  "velvety-vanille",
+  "essence-elixir",
+  "urban-legend",
 ];
 
 const subscribeToDevice = (callback: () => void) => {
@@ -83,14 +64,30 @@ export default function BestSellerPanel({
 }: BestSellerPanelProps) {
   const [selectedProduct, setSelectedProduct] =
     useState<PerfumeProduct | null>(null);
+  const [added, setAdded] = useState(false);
 
   const [isOpen, setIsOpen] = useState(false);
 
-  const isLongAndroid = useSyncExternalStore(
-    subscribeToDevice,
-    getAndroidSnapshot,
-    getServerSnapshot
-  );
+  const [device, setDevice] = useState<
+    "desktop" | "android" | "apple"
+  >("desktop");
+
+  useEffect(() => {
+    const ua = navigator.userAgent;
+
+    const isApple =
+      /iPhone|iPad|iPod/i.test(ua) ||
+      (navigator.platform === "MacIntel" &&
+        navigator.maxTouchPoints > 1);
+
+    if (isApple) {
+      setDevice("apple");
+    } else if (/Android/i.test(ua)) {
+      setDevice("android");
+    } else {
+      setDevice("desktop");
+    }
+  }, []);
 
   const handleHotspotClick = (slug: string) => {
     const product = products.find(
@@ -107,7 +104,45 @@ export default function BestSellerPanel({
     }
 
     setSelectedProduct(product);
+    setAdded(false);
     setIsOpen(true);
+  };
+
+  const handleAddToCart = () => {
+    if (!selectedProduct || selectedProduct.stockStatus !== "IN_STOCK") {
+      return;
+    }
+
+    const selectedSize = "50ml";
+    const quantity = 1;
+    const price = Number(selectedProduct.price) || 0;
+
+    addToCart(selectedProduct, selectedSize, quantity);
+
+    trackEcommerceEvent("add_to_cart", {
+      currency: "INR",
+      value: price,
+      items: [toAnalyticsItem(selectedProduct, selectedSize, quantity)],
+    });
+
+    trackMetaEvent("AddToCart", {
+      content_ids: [selectedProduct.slug],
+      content_type: "product",
+      content_name: selectedProduct.name,
+      value: price,
+      currency: "INR",
+      contents: [
+        {
+          id: selectedProduct.slug,
+          quantity,
+          item_price: price,
+        },
+      ],
+    });
+
+    setAdded(true);
+
+    window.dispatchEvent(new Event("open-shopping-bag"));
   };
 
   const productHref = selectedProduct
@@ -125,36 +160,26 @@ export default function BestSellerPanel({
           </h2>
 
           {/* Banner with hotspots */}
-          <div className="relative aspect-[320/179] w-full overflow-hidden bg-[#eee2ca]">
+          <div
+            className={styles.mainBanner}
+            data-device={device}
+          >
             <Image
-                fill
-                sizes="(max-width: 768px) 100vw, 960px"
-                src="/images/optimized/standard-fragrances-banner.webp"
-                alt="Arabian Perfumes Standard Fragrances"
-                className="object-fill"
-              />
+              fill
+              sizes="(max-width: 768px) 100vw, 960px"
+              src="/images/optimized/standard-fragrances-banner.webp"
+              alt="Arabian Perfumes Standard Fragrances"
+              className="object-fill"
+            />
 
-            {fixedBannerHotspots.map((hotspot, index) => (
+            {hotspotSlugs.map((slug, index) => (
               <motion.button
-                key={hotspot.slug}
+                key={slug}
                 type="button"
-                aria-label={`View ${hotspot.slug}`}
-                onClick={() => handleHotspotClick(hotspot.slug)}
-                className="absolute z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-white shadow-[0_0_0_7px_rgba(255,255,255,0.20),0_0_18px_12px_rgba(0,0,0,0.50)] sm:h-7 sm:w-7"
-                style={{
-                  left: hotspot.left,
-                  top: hotspot.top,
-                  width: "15px",
-                  height: "15px",
-                  padding: 0,
-                  border: "1px solid rgba(255,255,255,0.4)",
-                  borderRadius: "50%",
-                  backgroundColor: "#ffffff",
-                  appearance: "none",
-                  WebkitAppearance: "none",
-                  boxShadow:
-                    "0 0 0 5px rgba(255,255,255,0.2), 0 0 12px 5px rgba(0,0,0,0.25)",
-                }}
+                data-hotspot={slug}
+                aria-label={`View ${slug}`}
+                onClick={() => handleHotspotClick(slug)}
+                className={styles.bannerHotspot}
                 animate={{ scale: [1, 1.08, 1] }}
                 transition={{
                   duration: 2,
@@ -192,7 +217,10 @@ export default function BestSellerPanel({
               }}
               className="fixed inset-x-0 top-0 z-[102] w-full bg-transparent p-0"
             >
-              <div className="relative w-full overflow-hidden bg-[#eee2ca]">
+              <div
+                className={styles.drawerBanner}
+                data-device={device}
+              >
                 <Image
                   src="/images/optimized/standard-fragrances-banner.webp"
                   alt="Arabian Perfumes Standard Fragrances"
@@ -200,78 +228,26 @@ export default function BestSellerPanel({
                   height={1074}
                   priority
                   sizes="100vw"
-                  className="block w-full h-auto"
+                  className="block h-auto w-full"
                 />
 
-                {/* Desktop Hotspots */}
-                <div className="hidden sm:block">
-                  {desktopHotspots.map((hotspot, index) => (
-                    <motion.button
-                      key={hotspot.slug}
-                      type="button"
-                      aria-label={`View ${hotspot.slug}`}
-                      onClick={() => handleHotspotClick(hotspot.slug)}
-                      className="absolute z-10 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-white shadow-[0_0_0_7px_rgba(255,255,255,0.20),0_0_18px_12px_rgba(0,0,0,0.50)]"
-                      style={{
-                        left: hotspot.left,
-                        top: hotspot.top,
-                        width: "15px",
-                        height: "15px",
-                        padding: 0,
-                        border: "1px solid rgba(255,255,255,0.4)",
-                        borderRadius: "50%",
-                        backgroundColor: "#ffffff",
-                        appearance: "none",
-                        WebkitAppearance: "none",
-                        boxShadow:
-                          "0 0 0 5px rgba(255,255,255,0.2), 0 0 12px 5px rgba(0,0,0,0.25)",
-                      }}
-                      animate={{ scale: [1, 1.08, 1] }}
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                        delay: index * 0.2,
-                        ease: "easeInOut",
-                      }}
-                    />
-                  ))}
-                </div>
-
-                {/* Mobile Hotspots */}
-                <div className="block sm:hidden">
-                  {(isLongAndroid ? androidHotspots : mobileHotspots).map(
-                    (hotspot, index) => (
-                    <motion.button
-                      key={hotspot.slug}
-                      type="button"
-                      aria-label={`View ${hotspot.slug}`}
-                      onClick={() => handleHotspotClick(hotspot.slug)}
-                      className="absolute z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-white shadow-[0_0_0_7px_rgba(255,255,255,0.20),0_0_18px_12px_rgba(0,0,0,0.50)]"
-                      style={{
-                        left: hotspot.left,
-                        top: hotspot.top,
-                        width: "15px",
-                        height: "15px",
-                        padding: 0,
-                        border: "1px solid rgba(255,255,255,0.4)",
-                        borderRadius: "50%",
-                        backgroundColor: "#ffffff",
-                        appearance: "none",
-                        WebkitAppearance: "none",
-                        boxShadow:
-                          "0 0 0 5px rgba(255,255,255,0.2), 0 0 12px 5px rgba(0,0,0,0.25)",
-                      }}
-                      animate={{ scale: [1, 1.08, 1] }}
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                        delay: index * 0.2,
-                        ease: "easeInOut",
-                      }}
-                    />
-                  ))}
-                </div>
-
+                {hotspotSlugs.map((slug, index) => (
+                  <motion.button
+                    key={slug}
+                    type="button"
+                    data-hotspot={slug}
+                    aria-label={`View ${slug}`}
+                    onClick={() => handleHotspotClick(slug)}
+                    className={styles.bannerHotspot}
+                    animate={{ scale: [1, 1.08, 1] }}
+                    transition={{
+                      duration: 2,
+                      repeat: Infinity,
+                      delay: index * 0.2,
+                      ease: "easeInOut",
+                    }}
+                  />
+                ))}
               </div>
             </motion.div>
 
@@ -332,22 +308,10 @@ export default function BestSellerPanel({
                       className="h-full w-full object-cover object-center scale-110"
                     />
                   </Link>
-
-                  {/* Quick Add */}
-                  <button
-                    type="button"
-                    aria-label={`Quick add ${selectedProduct.name}`}
-                    onClick={() => {
-                      // Quick Add action can be connected here.
-                    }}
-                    className="absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center bg-white text-[#26332c] shadow-sm"
-                  >
-                    <Plus size={19} strokeWidth={1.5} />
-                  </button>
                 </div>
 
                 {/* Product details */}
-                <div className="pb-8 pt-6 text-center">
+                <div className="flex w-full max-w-[240px] flex-col items-center pb-8 pt-6 text-center">
                   <h3 className="text-[14px] font-medium tracking-[0.18em] text-[#26332c]">
                     {selectedProduct.name.toUpperCase()}
                   </h3>
@@ -359,6 +323,31 @@ export default function BestSellerPanel({
                   <p className="mt-3 text-[14px] tracking-[0.08em] text-[#77736b]">
                     ₹{selectedProduct.price.toLocaleString("en-IN")}
                   </p>
+
+                  <button
+                    type="button"
+                    onClick={handleAddToCart}
+                    disabled={selectedProduct.stockStatus !== "IN_STOCK"}
+                    className="mt-5 flex w-full items-center rounded-md justify-center gap-2 bg-[#9a8259] px-5 py-3.5 text-[11px] font-medium tracking-[0.2em] text-white transition-colors duration-300 hover:bg-[#a17d50] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <ShoppingBag size={15} strokeWidth={1.5} />
+
+                    {selectedProduct.stockStatus !== "IN_STOCK"
+                      ? "OUT OF STOCK"
+                      : added
+                        ? "ADDED TO BAG ✓"
+                        : "ADD TO CART"}
+                  </button>
+
+                  {added && (
+                    <Link
+                      href="/cart"
+                      onClick={() => setIsOpen(false)}
+                      className="mt-3 text-[11px] uppercase tracking-[0.16em] text-[#9a8259] underline underline-offset-4"
+                    >
+                      View Shopping Bag
+                    </Link>
+                  )}
                 </div>
               </div>
             </motion.section>

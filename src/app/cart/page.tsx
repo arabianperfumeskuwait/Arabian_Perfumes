@@ -4,7 +4,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ShoppingBag, Trash2, Plus, Minus, Tag, X } from "lucide-react";
+import { ShoppingBag, Trash2, Plus, Minus, Tag, X, LockKeyhole, } from "lucide-react";
 
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -33,6 +33,8 @@ export default function CartPage() {
   const [couponMessage, setCouponMessage] = useState("");
   const [couponMessageType, setCouponMessageType] =
     useState<"success" | "error" | "">("");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -49,6 +51,38 @@ export default function CartPage() {
     });
 
     return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function checkAuthentication() {
+      try {
+        const response = await fetch("/api/auth/session", {
+          cache: "no-store",
+        });
+
+        const session = await response.json();
+
+        if (active) {
+          setIsAuthenticated(Boolean(session?.user));
+        }
+      } catch {
+        if (active) {
+          setIsAuthenticated(false);
+        }
+      } finally {
+        if (active) {
+          setAuthLoading(false);
+        }
+      }
+    }
+
+    void checkAuthentication();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const subtotal = cartItems.reduce(
@@ -349,7 +383,21 @@ export default function CartPage() {
                   </h3>
                 </div>
 
-                {appliedCoupon ? (
+                {authLoading ? (
+                  <p className="text-xs text-[#77736b]">
+                    Checking account...
+                  </p>
+                ) : !isAuthenticated ? (
+                  <Link
+                    href="/?callbackUrl=/cart"
+                    className="flex min-h-[46px] w-full items-center justify-center gap-2 border border-[#b49a77] bg-[#e9e5dc] px-4 py-3 text-center text-[10px] font-semibold uppercase tracking-[0.12em] !text-[#302a23] transition-colors duration-300 hover:bg-[#dcd3c4]"
+                  >
+                    <LockKeyhole size={14} className="shrink-0" />
+                    <span className="!text-[#302a23]">
+                      Sign In to use coupon code
+                    </span>
+                  </Link>
+                ) : appliedCoupon ? (
                   <div className="flex items-center justify-between border border-[#9a8259]/40 bg-[#e9e5dc] p-3">
                     <div>
                       <p className="text-xs font-medium tracking-wider">

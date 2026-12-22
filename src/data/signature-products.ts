@@ -8,7 +8,7 @@ export const signatureProducts: PerfumeProduct[] = [
     name: "Addiction",
     storyTitle: "The Royal Scent",
     subtitle: "THE SIGNATURE COLLECTION",
-    price: 1799,
+    price: 1699,
     image: "/images/optimized/Addiction 1.webp",
     galleryImages: [
     ],
@@ -37,7 +37,7 @@ export const signatureProducts: PerfumeProduct[] = [
     name: "Oud Absolute",
     storyTitle: "The Amber Scent",
     subtitle: "THE SIGNATURE COLLECTION",
-    price: 1799,
+    price: 1899,
     image: "/images/optimized/Oud Absolute 1.webp",
     galleryImages: [
     ],

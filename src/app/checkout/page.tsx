@@ -198,7 +198,7 @@ export default function CheckoutPage() {
   const [fulfilmentMethod, setFulfilmentMethod] = useState<FulfilmentMethod>("DELIVERY");
   const [selectedPickupLocation, setSelectedPickupLocation] = useState("");
   const [marketingConsent, setMarketingConsent] = useState(false);
-
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [shippingFeePaise, setShippingFeePaise] = useState(0);
   const [couponCode, setCouponCode] = useState("");
   const [couponDiscountPaise, setCouponDiscountPaise] = useState(0);
@@ -468,6 +468,23 @@ export default function CheckoutPage() {
 
     async function initialize() {
       try {
+        // Check authentication before requesting saved addresses.
+        const sessionResponse = await fetch("/api/auth/session", {
+          cache: "no-store",
+        });
+
+        const session = await sessionResponse.json();
+
+        if (!active) return;
+
+        if (!session?.user) {
+          setIsAuthenticated(false);
+          setError("");
+          return;
+        }
+
+        setIsAuthenticated(true);
+
         const [summaryResponse, addressResponse] = await Promise.all([
           fetch("/api/checkout", { cache: "no-store" }),
           fetch("/api/account/addresses", { cache: "no-store" }),
@@ -484,27 +501,34 @@ export default function CheckoutPage() {
 
         if (!addressResponse.ok) {
           throw new Error(
-            addressData.error || "Please sign in to continue checkout.",
+            addressData.error || "Unable to load delivery addresses."
           );
         }
 
         const list: Address[] = addressData.addresses || [];
+
         setAddresses(list);
         setSelectedAddress(
-          list.find((address) => address.isDefault)?.id || list[0]?.id || "",
+          list.find((address) => address.isDefault)?.id ||
+            list[0]?.id ||
+            ""
         );
       } catch (err) {
         if (active) {
           setError(
-            err instanceof Error ? err.message : "Unable to load checkout.",
+            err instanceof Error
+              ? err.message
+              : "Unable to load checkout."
           );
         }
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
-    initialize();
+    void initialize();
 
     return () => {
       active = false;
@@ -552,6 +576,10 @@ export default function CheckoutPage() {
 
   async function handleCheckout(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!isAuthenticated) {
+      setError("Please sign in before proceeding to payment.");
+      return;
+    }
     setError("");
     setSuccessMessage("");
 
@@ -1271,34 +1299,6 @@ export default function CheckoutPage() {
                       {paymentMethod === "RAZORPAY" && <Check size={12} />}
                     </span>
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod("COD")}
-                    className={`flex w-full items-center justify-between border p-5 text-left transition-colors ${
-                      paymentMethod === "COD"
-                        ? "border-[#9a8259] bg-[#f3f0e9]"
-                        : "border-[#ded9d0]"
-                    }`}
-                  >
-                    <div>
-                      <p className="text-sm font-medium">
-                        Cash on Delivery
-                      </p>
-                      <p className="mt-1 text-xs text-[#77736b]">
-                        Pay when your order is delivered
-                      </p>
-                    </div>
-                    <span
-                      className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                        paymentMethod === "COD"
-                          ? "border-[#9a8259] bg-[#9a8259] text-white"
-                          : "border-[#bdb6aa]"
-                      }`}
-                    >
-                      {paymentMethod === "COD" && <Check size={12} />}
-                    </span>
-                  </button>
                 </div>
               </section>
 
@@ -1410,21 +1410,25 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={
+                  !isAuthenticated ||
                   submitting ||
                   loading ||
                   !selectedAddress ||
-                  (fulfilmentMethod === "SELF_PICKUP" && (!selectedPickupLocation || PICKUP_LOCATIONS.length === 0)) ||
+                  (fulfilmentMethod === "SELF_PICKUP" &&
+                    (!selectedPickupLocation || PICKUP_LOCATIONS.length === 0)) ||
                   (paymentMethod === "RAZORPAY" && !scriptReady)
                 }
                 className="w-full bg-[#171614] px-6 py-5 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#9a8259] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {submitting
-                  ? "Processing..."
-                  : paymentMethod === "COD"
-                    ? "Place Order"
-                    : !scriptReady
-                      ? "Loading Payment..."
-                      : "Proceed to Payment"}
+                {!isAuthenticated
+                  ? "Sign In to Continue"
+                  : submitting
+                    ? "Processing..."
+                    : paymentMethod === "COD"
+                      ? "Place Order"
+                      : !scriptReady
+                        ? "Loading Payment..."
+                        : "Proceed to Payment"}
               </button>
 
               <div className="mt-5 space-y-3">

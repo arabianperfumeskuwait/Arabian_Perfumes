@@ -1345,11 +1345,19 @@ export default function Header() {
                           </p>
 
                           <a
+                            href="/"
+                            onClick={() => setActivePanel(null)}
+                            className="mt-6 flex w-full items-center justify-center border border-black px-6 py-4 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#7a6a49]"
+                          >
+                            Continue Shopping
+                          </a>
+
+                          <a
                             href="/cart"
                             onClick={() => setActivePanel(null)}
                             className="mt-6 flex w-full items-center justify-center bg-[#9a8259] px-6 py-4 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#7a6a49]"
                           >
-                            Continue Shopping
+                            <span className="text-white">Checkout</span>
                           </a>
                         </div>
                       </>
