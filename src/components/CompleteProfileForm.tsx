@@ -214,8 +214,6 @@ export default function CompleteProfileForm({
   const [pinLookupError, setPinLookupError] = useState("");
   const pinLookupSequence = useRef(0);
   const pinLookupTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [area, setArea] = useState("");
-  const [areaOptions, setAreaOptions] = useState<string[]>([]);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [profileSaved, setProfileSaved] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
@@ -259,7 +257,6 @@ export default function CompleteProfileForm({
       const kuwaitLocation = KUWAIT_POSTAL_LOCATIONS[nextPostalCode];
 
       if (kuwaitLocation) {
-        setArea("");
         setState(kuwaitLocation.state);
         setCity(kuwaitLocation.city);
         setPinLookupError("");
@@ -301,8 +298,6 @@ export default function CompleteProfileForm({
           )
         : [];
 
-      setAreaOptions(areas);
-      setArea("");
       setCity(result.city);
       setState(result.state);
     } catch (error) {
@@ -693,7 +688,6 @@ export default function CompleteProfileForm({
           addressLine1,
           addressLine2,
           landmark,
-          area,
           country,
           state,
           city,
@@ -1135,7 +1129,7 @@ export default function CompleteProfileForm({
               value={addressLine2}
               onChange={(event) => setAddressLine2(event.target.value)}
               className={inputClass}
-              placeholder="Area, apartment or locality (optional)"
+              placeholder="Apartment, suite, floor or building (optional)"
               autoComplete="address-line2"
               maxLength={200}
             />
@@ -1169,8 +1163,6 @@ export default function CompleteProfileForm({
               value={country}
               onChange={(event) => {
                 setCountry(event.target.value);
-                setArea("");
-                setAreaOptions([]);
                 setState("");
                 setCity("");
                 setPostalCode("");
@@ -1214,8 +1206,6 @@ export default function CompleteProfileForm({
                 }
 
                 setPostalCode(value);
-                setArea("");
-                setAreaOptions([]);
                 setCity("");
                 setState("");
                 setPinLookupError("");
@@ -1274,8 +1264,6 @@ export default function CompleteProfileForm({
               onChange={(event) => {
                 setState(event.target.value);
                 setCity("");
-                setArea("");
-                setAreaOptions([]);
               }}
               className={inputClass}
               autoComplete="address-level1"
@@ -1312,8 +1300,6 @@ export default function CompleteProfileForm({
               value={city}
               onChange={(event) => {
                 setCity(event.target.value);
-                setArea("");
-                setAreaOptions([]);
               }}
               className={inputClass}
               autoComplete="address-level2"
@@ -1349,41 +1335,6 @@ export default function CompleteProfileForm({
             {state && cityOptions.length === 0 && (
               <p className="mt-2 text-xs text-[#99938a]">
                 No cities are available for this state in the location database.
-              </p>
-            )}
-          </div>
-
-          {/* AREA / LOCALITY */}
-          <div>
-            <label htmlFor="area" className={labelClass}>
-              Area / Locality <span className="text-red-500">*</span>
-            </label>
-
-            <select
-              id="area"
-              value={area}
-              onChange={(event) => setArea(event.target.value)}
-              className={inputClass}
-              autoComplete="address-level3"
-              required
-              disabled={areaOptions.length === 0}
-            >
-              <option value="">
-                {areaOptions.length > 0
-                  ? "Select area / locality"
-                  : "No locality list available"}
-              </option>
-
-              {areaOptions.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-
-            {areaOptions.length === 0 && (
-              <p className="mt-2 text-xs text-[#99938a]">
-                If your locality is not listed, enter it in Address Line 2.
               </p>
             )}
           </div>

@@ -84,7 +84,6 @@ model Address {
   addressLine1 String
   addressLine2 String?
   landmark     String?
-  area         String?
   city         String
   state        String
   postalCode   String
@@ -271,7 +270,6 @@ model Order {
   shippingAddressLine1 String
   shippingAddressLine2 String?
   shippingLandmark     String?
-  shippingArea         String?
   shippingCity         String
   shippingState        String
   shippingPostalCode   String

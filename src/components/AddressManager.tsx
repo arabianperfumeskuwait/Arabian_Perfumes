@@ -337,7 +337,7 @@ export default function AddressManager({
                 ["fullName", "FULL NAME", "Enter recipient name"],
                 ["phone", "PHONE NUMBER", "Enter contact number"],
                 ["addressLine1", "HOUSE / FLAT / BUILDING", "Address line 1"],
-                ["addressLine2", "STREET / AREA", "Address line 2 (optional)"],
+                ["addressLine2", "APARTMENT / SUITE / FLOOR", "Apartment, suite, floor or building (optional)"],
                 ["landmark", "LANDMARK", "Nearby landmark (optional)"],
                 ["city", "CITY", "Enter city"],
                 ["state", "STATE / PROVINCE", "Enter state"],
