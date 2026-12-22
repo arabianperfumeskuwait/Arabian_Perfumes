@@ -200,6 +200,8 @@ export default function CheckoutPage() {
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [shippingFeePaise, setShippingFeePaise] = useState(0);
+  const [shippingQuoteLoading, setShippingQuoteLoading] = useState(false);
+  const [shippingQuoteError, setShippingQuoteError] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [couponDiscountPaise, setCouponDiscountPaise] = useState(0);
   const [couponMessage, setCouponMessage] = useState("");
@@ -536,6 +538,72 @@ export default function CheckoutPage() {
   }, []);
 
   useEffect(() => {
+    if (fulfilmentMethod === "SELF_PICKUP") {
+      setShippingFeePaise(0);
+      setShippingQuoteError("");
+      setShippingQuoteLoading(false);
+      return;
+    }
+
+    if (!selectedAddress || !isAuthenticated) {
+      setShippingFeePaise(0);
+      setShippingQuoteError("");
+      setShippingQuoteLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    async function calculateShipping() {
+      setShippingQuoteLoading(true);
+      setShippingQuoteError("");
+
+      try {
+        const response = await fetch("/api/checkout/shipping-quote", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            addressId: selectedAddress,
+          }),
+          cache: "no-store",
+          signal: controller.signal,
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.error || "Unable to calculate delivery charge.",
+          );
+        }
+
+        setShippingFeePaise(data.shippingFeePaise);
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") {
+          return;
+        }
+
+        setShippingFeePaise(0);
+        setShippingQuoteError(
+          error instanceof Error
+            ? error.message
+            : "Unable to calculate delivery charge.",
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setShippingQuoteLoading(false);
+        }
+      }
+    }
+
+    void calculateShipping();
+
+    return () => controller.abort();
+  }, [selectedAddress, fulfilmentMethod, isAuthenticated]);
+
+  useEffect(() => {
     if (paymentMethod !== "RAZORPAY") {
       return;
     }
@@ -582,6 +650,18 @@ export default function CheckoutPage() {
     }
     setError("");
     setSuccessMessage("");
+
+    if (fulfilmentMethod === "DELIVERY") {
+      if (shippingQuoteLoading) {
+        setError("Please wait while we calculate your delivery charge.");
+        return;
+      }
+
+      if (shippingQuoteError) {
+        setError("Unable to calculate delivery charge. Please check your address and try again.");
+        return;
+      }
+    }
 
     if (!cartItems.length) {
       setError("Your shopping bag is empty.");
@@ -901,7 +981,10 @@ export default function CheckoutPage() {
                       <button
                         type="button"
                         key={address.id}
-                        onClick={() => setSelectedAddress(address.id)}
+                        onClick={() => {
+                          setSelectedAddress(address.id);
+                          idempotencyKey.current = "";
+                        }}
                         className={`relative border p-5 text-left transition-colors ${
                           selectedAddress === address.id
                             ? "border-[#9a8259] bg-[#f3f0e9]"
@@ -1369,9 +1452,27 @@ export default function CheckoutPage() {
                 <div className="flex justify-between text-sm">
                   <span className="text-[#77736b]">Shipping</span>
                   <span>
-                    {shippingFee === 0 ? "Free" : formatPrice(shippingFee)}
+                    {shippingQuoteLoading
+                      ? "Calculating..."
+                      : shippingQuoteError
+                        ? "Unable to calculate"
+                        : shippingFee === 0
+                          ? "Free"
+                          : formatPrice(shippingFee)}
                   </span>
                 </div>
+
+                {fulfilmentMethod === "DELIVERY" && !shippingQuoteLoading && !shippingQuoteError && (
+                  <p className="text-[10px] text-[#77736b]">
+                    Delivery charge is based on driving distance from Undri Chowk, Pune.
+                  </p>
+                )}
+
+                {shippingQuoteError && (
+                  <p className="text-xs text-red-600">
+                    {shippingQuoteError}
+                  </p>
+                )}
 
                 {couponMessage && (
                   <p className="text-xs text-[#9a8259]">
@@ -1413,6 +1514,8 @@ export default function CheckoutPage() {
                   !isAuthenticated ||
                   submitting ||
                   loading ||
+                  (fulfilmentMethod === "DELIVERY" &&
+                    (shippingQuoteLoading || !!shippingQuoteError)) ||
                   !selectedAddress ||
                   (fulfilmentMethod === "SELF_PICKUP" &&
                     (!selectedPickupLocation || PICKUP_LOCATIONS.length === 0)) ||

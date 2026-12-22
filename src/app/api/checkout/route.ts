@@ -9,6 +9,7 @@ import {
   generateOrderNumber,
   getCheckoutUser,
   getRazorpayClient,
+  getShippingFeeForAddress,
   getShippingFeePaise,
   isValidIdempotencyKey,
   paiseToRupees,
@@ -166,7 +167,10 @@ export async function POST(request: Request) {
       });
     }
 
-    const shippingPaise = fulfilmentMethod === "SELF_PICKUP" ? 0 : getShippingFeePaise();
+    const shippingPaise =
+      fulfilmentMethod === "SELF_PICKUP"
+        ? 0
+        : (await getShippingFeeForAddress(address)).shippingFeePaise;
     const subtotalPaise = validated.subtotalPaise;
 
     if (

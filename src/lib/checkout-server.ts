@@ -38,6 +38,83 @@ export function getShippingFeePaise(): number {
   return Math.round(configured * 100);
 }
 
+export async function getShippingFeeForAddress(address: {
+  addressLine1: string;
+  addressLine2: string | null;
+  landmark: string | null;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+}) {
+  const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("Google Maps Routes API key is not configured.");
+  }
+
+  if (address.country.trim().toLowerCase() !== "india") {
+    throw new Error("Delivery distance calculation is currently available only for Indian addresses.");
+  }
+
+  const destination = [
+    address.addressLine1,
+    address.addressLine2,
+    address.landmark,
+    address.city,
+    address.state,
+    address.postalCode,
+    address.country,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const response = await fetch(
+    "https://routes.googleapis.com/directions/v2:computeRoutes",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": apiKey,
+        "X-Goog-FieldMask": "routes.distanceMeters",
+      },
+      body: JSON.stringify({
+        origin: {
+          address: "Undri Chowk, Pune, Maharashtra, India",
+        },
+        destination: {
+          address: destination,
+        },
+        travelMode: "DRIVE",
+        routingPreference: "TRAFFIC_UNAWARE",
+        units: "METRIC",
+      }),
+      cache: "no-store",
+    },
+  );
+
+  if (!response.ok) {
+    const details = await response.text();
+    console.error("Google Routes API error:", details);
+    throw new Error("Unable to calculate delivery distance. Please try again.");
+  }
+
+  const data = await response.json();
+  const distanceMeters = data.routes?.[0]?.distanceMeters;
+
+  if (
+    typeof distanceMeters !== "number" ||
+    !Number.isFinite(distanceMeters)
+  ) {
+    throw new Error("No driving route was found for this delivery address.");
+  }
+
+  return {
+    distanceMeters,
+    shippingFeePaise: distanceMeters <= 16000 ? 9900 : 18000,
+  };
+}
+
 export function paiseToRupees(paise: number): string {
   return (paise / 100).toFixed(2);
 }
