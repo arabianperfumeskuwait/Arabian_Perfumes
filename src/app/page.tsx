@@ -18,80 +18,7 @@ import GenderShopBanner from "@/components/GenderShopBanner";
 import HeroVideo from "@/components/HeroVideo";
 import FragranceWardrobe from "@/components/FragranceWardrobe";
 
-const products: PerfumeProduct[] = [
-  {
-    id: 1,
-    slug: "essence-elixir",
-    name: "Essence Elixir",
-    subtitle: "THE STANDARD COLLECTION",
-    price: 1399,
-    image: "/images/optimized/Essence elixir 1.webp",
-    stockStatus: "IN_STOCK",
-    volume: "50ml",
-    storyTitle: "The Story of Essence Elixir",
-    galleryImages: ["/images/optimized/Essence elixir main.webp"],
-    fragranceDetails: [
-      { label: "Top Notes", value: "Sandalwood, Cedar, Amber" },
-      { label: "Middle Notes", value: "Rose, Jasmine, Lavender" },
-      { label: "Base Notes", value: "Oud, Patchouli, Vanilla" },
-    ],
-  },
-  {
-    id: 2,
-    slug: "heritage-noir",
-    name: "Heritage Noir",
-    subtitle: "THE STANDARD COLLECTION",
-    price: 1399,
-    image: "/images/optimized/Heritage noir 1.webp",
-    stockStatus: "IN_STOCK",
-    volume: "50ml",
-    storyTitle: "The Story of Heritage Noir",
-    galleryImages: ["/images/optimized/Heritage noir 1.webp"],
-    fragranceDetails: [
-      { label: "Top Notes", value: "Cedar, Lime, Sea Salt" },
-      { label: "Middle Notes", value: "Sandalwood, Patchouli, Amber" },
-      { label: "Base Notes", value: "Oud, Vanilla, Musk" },
-    ],
-  },
-  {
-    id: 3,
-    slug: "dahab",
-    name: "Dahab",
-    subtitle: "THE STANDARD COLLECTION",
-    price: 1399,
-    image: "/images/optimized/Dahab 1.webp",
-    stockStatus: "IN_STOCK",
-    volume: "50ml",
-    storyTitle: "The Story of Dahab",
-    galleryImages: [
-      "/images/optimized/Dahab main .webp",
-    ],
-    fragranceDetails: [
-      { label: "Top Notes", value: "Sandalwood, Cedar, Amber" },
-      { label: "Middle Notes", value: "Rose, Jasmine, Lavender" },
-      { label: "Base Notes", value: "Oud, Patchouli, Vanilla" },
-    ],
-  },
-  {
-    id: 4,
-    slug: "urban-legend",
-    name: "Urban Legend",
-    nameSub: "965",
-    subtitle: "THE STANDARD COLLECTION",
-    price: 1499,
-    image: "/images/optimized/Urban legend 1.webp",
-    stockStatus: "IN_STOCK",
-    volume: "50ml",
-    storyTitle: "The Story of Urban Legend",
-    galleryImages: ["/images/optimized/Urban legend 1.webp"],
-    fragranceDetails: [
-      { label: "Top Notes", value: "Sandalwood, Cedar, Amber" },
-      { label: "Middle Notes", value: "Rose, Jasmine, Lavender" },
-      { label: "Base Notes", value: "Oud, Patchouli, Vanilla" },
-    ],
-  },
-];
-
+const products: PerfumeProduct[] = standardProducts;
 
 const signatureProducts: PerfumeProduct[] = [
   {
@@ -457,7 +384,10 @@ export default function Home() {
           </div>
 
           {/* Product Carousel */}
-          <ProductCarousel products={products} eagerFirstImage />
+          <ProductCarousel 
+            products={products.slice(0, 4)}
+            eagerFirstImage 
+          />
 
           {/* View All */}
           <div className="text-center mt-14">

@@ -354,3 +354,95 @@ export async function getProductsByGender(
       collection: entry.collection,
     }));
 }
+
+export type ProductSearchResult = {
+  id: string;
+  slug: string;
+  name: string;
+  collection: StoreCollection;
+  image: string;
+  fragranceDetails: {
+    label: string;
+    value: string;
+  }[];
+};
+
+export async function searchProducts(
+  query: string,
+): Promise<ProductSearchResult[]> {
+  const searchTerm = query.trim();
+
+  if (searchTerm.length < 2) return [];
+
+  const records = await prisma.product.findMany({
+    where: {
+      isPublished: true,
+      OR: [
+        {
+          name: {
+            contains: searchTerm,
+            mode: "insensitive",
+          },
+        },
+        {
+          fragranceNotes: {
+            some: {
+              OR: [
+                {
+                  name: {
+                    contains: searchTerm,
+                    mode: "insensitive",
+                  },
+                },
+                {
+                  type: {
+                    contains: searchTerm,
+                    mode: "insensitive",
+                  },
+                },
+              ],
+            },
+          },
+        },
+      ],
+    },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      collection: true,
+      images: {
+        orderBy: { position: "asc" },
+        select: {
+          url: true,
+          isPrimary: true,
+        },
+      },
+      fragranceNotes: {
+        orderBy: { position: "asc" },
+        select: {
+          type: true,
+          name: true,
+        },
+      },
+    },
+    take: 50,
+  });
+
+  return records
+    .filter((record) => isStoreCollection(record.collection))
+    .map((record) => ({
+      id: record.id,
+      slug: record.slug,
+      name: record.name,
+      collection: record.collection as StoreCollection,
+      image:
+        record.images.find((image) => image.isPrimary)?.url ??
+        record.images[0]?.url ??
+        "",
+      fragranceDetails: record.fragranceNotes.map((note) => ({
+        label: note.type,
+        value: note.name,
+      })),
+    }));
+}

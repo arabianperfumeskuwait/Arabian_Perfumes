@@ -179,7 +179,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const orderNumber = generateOrderNumber();
+    const orderNumber = await generateOrderNumber();
 
     // Coupon validation, usage reservation and order creation
     // happen in one database transaction.

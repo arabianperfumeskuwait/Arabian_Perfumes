@@ -109,7 +109,7 @@ export default function ProductCard({
     >
       {/* PRODUCT IMAGE */}
       <div className="relative aspect-[4/5] overflow-hidden bg-[#e9e5dc]">
-        <Link href={productHref} className="block h-full w-full">
+        <Link href={productHref} className="relative block h-full w-full">
           <Image
             width={800}
             height={1000}
@@ -121,6 +121,27 @@ export default function ProductCard({
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
             onContextMenu={(e) => e.preventDefault()}
           />
+
+          {/* PRODUCT TAGLINE - TOP LEFT */}
+          {product.tagline?.trim() && (
+            <div
+              className={`pointer-events-none absolute left-2 top-2 z-10 px-2 py-1 shadow-sm ${
+                product.slug === "dahab"
+                  ? "bg-white/95"
+                  : "bg-white/95"
+              }`}
+            >
+              <span
+                className={`block text-[5px] font-medium uppercase tracking-[0.12em] sm:text-[8px] ${
+                  product.slug === "dahab"
+                    ? "text-red-600"
+                    : "text-[#8a7658]"
+                }`}
+              >
+                {product.tagline}
+              </span>
+            </div>
+          )}
         </Link>
 
         {/* WISHLIST BUTTON */}

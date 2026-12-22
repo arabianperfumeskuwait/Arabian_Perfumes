@@ -53,7 +53,7 @@ export const products: PerfumeProduct[] = [
       "/images/optimized/Heritage noir ingredients.webp"
     ],
     stockStatus: "IN_STOCK",
-    tagline: "",
+    tagline: "GYM WEAR",
     description:
       "",
     story:
@@ -95,7 +95,7 @@ export const products: PerfumeProduct[] = [
       "/images/optimized/Dahab box.webp"
     ],
     stockStatus: "IN_STOCK",
-    tagline: "",
+    tagline: "BEST SELLER",
     description:
       "",
     story:
@@ -139,7 +139,7 @@ export const products: PerfumeProduct[] = [
       "/images/optimized/Urban legend ingredients 2.webp"
     ],
     stockStatus: "IN_STOCK",
-    tagline: "",
+    tagline: "MEN'S FAVOURITES",
     description:
       "",
     story:
@@ -185,7 +185,7 @@ export const products: PerfumeProduct[] = [
       "/images/optimized/Velvety vanille box.webp"
     ],
     stockStatus: "IN_STOCK",
-    tagline: "",
+    tagline: "WOMEN'S FAVOURITES",
     description:
       "",
     story:

@@ -328,14 +328,14 @@ export default function BestSellerPanel({
                     type="button"
                     onClick={handleAddToCart}
                     disabled={selectedProduct.stockStatus !== "IN_STOCK"}
-                    className="mt-5 flex w-full items-center rounded-md justify-center gap-2 bg-[#9a8259] px-5 py-3.5 text-[11px] font-medium tracking-[0.2em] text-white transition-colors duration-300 hover:bg-[#a17d50] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 flex w-full max-w-[180px] items-center justify-center gap-1.5 bg-[#9a8259] px-3 py-2 text-[5px] font-medium tracking-[0.12em] text-white transition-colors duration-300 hover:bg-[#a17d50] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <ShoppingBag size={15} strokeWidth={1.5} />
+                    <ShoppingBag size={12} strokeWidth={1.5} />
 
                     {selectedProduct.stockStatus !== "IN_STOCK"
                       ? "OUT OF STOCK"
                       : added
-                        ? "ADDED TO BAG ✓"
+                        ? "ADDED TO BAG"
                         : "ADD TO CART"}
                   </button>
 

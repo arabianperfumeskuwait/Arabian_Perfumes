@@ -1,7 +1,6 @@
 ﻿
 import "server-only";
 
-import { randomUUID } from "node:crypto";
 import { getServerSession } from "next-auth";
 import Razorpay from "razorpay";
 
@@ -43,11 +42,32 @@ export function paiseToRupees(paise: number): string {
   return (paise / 100).toFixed(2);
 }
 
-export function generateOrderNumber(): string {
-  return `OUD-${Date.now().toString(36).toUpperCase()}-${randomUUID()
-    .replace(/-/g, "")
-    .slice(0, 6)
-    .toUpperCase()}`;
+export async function generateOrderNumber(): Promise<string> {
+  const result = await prisma.$queryRaw<Array<{ value: bigint }>>`
+    SELECT nextval('"arabian_perfumes_order_number_seq"') AS value
+  `;
+
+  if (!result.length) {
+    throw new Error("Unable to generate order number.");
+  }
+
+  const sequenceNumber = result[0].value.toString();
+
+  const dateParts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kuwait",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const parts = Object.fromEntries(
+    dateParts.map(({ type, value }) => [type, value]),
+  );
+
+  const date =
+    `${parts.year}${parts.month}${parts.day}`;
+
+  return `APK-${date}-${sequenceNumber}`;
 }
 
 export function getRazorpayClient() {

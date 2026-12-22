@@ -52,6 +52,24 @@ type CustomerNotification = {
   createdAt: string;
 };
 
+type SearchProduct = {
+  id: string;
+  slug: string;
+  name: string;
+  collection:
+    | "standard"
+    | "signature"
+    | "concentrated-oil"
+    | "bakhoor"
+    | "impression"
+    | "collection";
+  image: string;
+  fragranceDetails: {
+    label: string;
+    value: string;
+  }[];
+};
+
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -65,6 +83,9 @@ export default function Header() {
   const [loadingNotifications, setLoadingNotifications] = useState(false);
   const [notificationError, setNotificationError] = useState("");
   const [totalNotifications, setTotalNotifications] = useState(0);
+  const [searchResults, setSearchResults] = useState<SearchProduct[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState("");
   const {
     items: wishlistItems,
     count: wishlistCount,
@@ -146,6 +167,58 @@ export default function Header() {
     };
   }, [activePanel]);
 
+  useEffect(() => {
+    const query = searchQuery.trim();
+
+    if (!searchOpen || query.length < 2) {
+      setSearchResults([]);
+      setSearchLoading(false);
+      setSearchError("");
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(async () => {
+      try {
+        setSearchLoading(true);
+        setSearchError("");
+
+        const response = await fetch(
+          `/api/products/search?q=${encodeURIComponent(query)}`,
+          {
+            signal: controller.signal,
+            cache: "no-store",
+          },
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to search products.");
+        }
+
+        setSearchResults(data.products ?? []);
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") {
+          return;
+        }
+
+        setSearchError("Unable to search products. Please try again.");
+        setSearchResults([]);
+      } finally {
+        if (!controller.signal.aborted) {
+          setSearchLoading(false);
+        }
+      }
+    }, 300);
+
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [searchQuery, searchOpen]);
+
   const cartCount = cartItems.reduce(
     (total, item) => total + item.quantity,
     0
@@ -211,25 +284,6 @@ export default function Header() {
       ],
     },
   ];
-
-  const categories = [
-    { label: "Standard Collection", href: "/standard-collections" },
-    { label: "Signature Collection", href: "/signature-collections" },
-    { label: "Concentrated Oils", href: "/concentrated-oils" },
-    { label: "Rose", href: "/standard-collections" },
-    { label: "Bakhoor", href: "/bakhoors" },
-    { label: "Attars", href: "/attars" },
-    { label: "Men", href: "/standard-collections" },
-    { label: "Women", href: "/standard-collections" },
-    { label: "Unisex", href: "/signature-collections" },
-    { label: "New Arrivals", href: "/standard-collections" },
-    { label: "Best Sellers", href: "/signature-collections" },
-    { label: "Gifting", href: "/gifting" },
-  ];
-
-  const filteredResults = categories.filter((item) =>
-    item.label.toLowerCase().includes(searchQuery.toLowerCase())
-  );
 
   const closeAll = () => {
     setMenuOpen(false);
@@ -589,35 +643,100 @@ export default function Header() {
                       <X size={19} />
                     </button>
                   </div>
+                  {/* PRODUCT SEARCH RESULTS */}
+                  <div className="mt-5 max-h-[420px] overflow-y-auto">
 
-                  {/* SEARCH RESULTS */}
-                  <div className="pt-5">
-                    <p className="text-[9px] tracking-[0.18em] uppercase text-[#f7f5f0] mb-4">
-                      {searchQuery ? "Search results" : "Explore"}
-                    </p>
-
-                    {filteredResults.length > 0 ? (
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        {filteredResults.map((item) => (
-                          <a
-                            key={item.label}
-                            href={item.href}
-                            onClick={() => {
-                              setSearchOpen(false);
-                              setSearchQuery("");
-                            }}
-                            className="flex items-center justify-between border border-[#ded9d0] px-3 py-3 text-xs hover:bg-[#ece7dd] transition-colors"
-                          >
-                            {item.label}
-                            <ArrowRight size={14} />
-                          </a>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-sm text-[#77736b] py-5">
-                        No categories found. Try searching for Oud, Musk, Amber
-                        or Rose.
+                    {!searchQuery.trim() && (
+                      <p className="py-5 text-center text-xs text-white/50">
+                        Search by fragrance name or notes such as Oud, Rose, Musk and Amber.
                       </p>
+                    )}
+
+                    {searchQuery.trim().length === 1 && (
+                      <p className="py-5 text-center text-xs text-white/50">
+                        Enter at least 2 characters to search.
+                      </p>
+                    )}
+
+                    {searchLoading && (
+                      <p className="py-5 text-center text-xs text-white/60">
+                        Searching fragrances...
+                      </p>
+                    )}
+
+                    {!searchLoading && searchError && (
+                      <p className="py-5 text-center text-xs text-red-400">
+                        {searchError}
+                      </p>
+                    )}
+
+                    {!searchLoading &&
+                      !searchError &&
+                      searchQuery.trim().length >= 2 &&
+                      searchResults.length === 0 && (
+                        <p className="py-5 text-center text-xs text-white/60">
+                          No fragrances found. Try another product name or fragrance note.
+                        </p>
+                      )}
+
+                    {!searchLoading && searchResults.length > 0 && (
+                      <div className="divide-y divide-white/10">
+                        {searchResults.map((product) => {
+                          const collectionPaths: Record<string, string> = {
+                            standard: "/standard-collections",
+                            signature: "/signature-collections",
+                            "concentrated-oil": "/concentrated-oils",
+                            bakhoor: "/bakhoors",
+                            impression: "/impression-collection",
+                            collection: "/collection",
+                          };
+
+                          const productUrl =
+                            `${collectionPaths[product.collection]}/${product.slug}`;
+
+                          return (
+                            <Link
+                              key={product.id}
+                              href={productUrl}
+                              onClick={() => {
+                                setSearchOpen(false);
+                                setSearchQuery("");
+                                setSearchResults([]);
+                              }}
+                              className="flex items-center gap-4 py-3 transition-colors hover:bg-white/5"
+                            >
+                              <div className="relative h-16 w-14 shrink-0 overflow-hidden bg-white/5">
+                                {product.image && (
+                                  <Image
+                                    src={product.image}
+                                    alt={product.name}
+                                    fill
+                                    sizes="56px"
+                                    className="object-cover"
+                                  />
+                                )}
+                              </div>
+
+                              <div className="min-w-0 flex-1">
+                                <h4 className="font-serif text-sm text-white">
+                                  {product.name}
+                                </h4>
+
+                                <p className="mt-1 line-clamp-2 text-[10px] leading-5 text-white/50">
+                                  {product.fragranceDetails
+                                    .map((note) => note.value)
+                                    .join(" · ")}
+                                </p>
+                              </div>
+                  
+                              <ArrowRight
+                                size={16}
+                                className="shrink-0 text-[#b59a69]"
+                              />
+                            </Link>
+                          );
+                        })}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1250,9 +1369,8 @@ export default function Header() {
                               <div className="h-28 w-24 shrink-0 overflow-hidden bg-[#e9e5dc]">
                                 <Image
                                   width={800}
-                      height={1000}
-                      unoptimized
-
+                                  height={1000}
+                                  unoptimized
                                   src={item.image}
                                   alt={item.name}
                                   className="h-full w-full object-cover"
