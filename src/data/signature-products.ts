@@ -6,11 +6,15 @@ export const signatureProducts: PerfumeProduct[] = [
     id: 101,
     slug: "addiction",
     name: "Addiction",
-    storyTitle: "The Royal Scent",
+    storyTitle: "Addiction",
     subtitle: "THE SIGNATURE COLLECTION",
     price: 1699,
     image: "/images/optimized/Addiction 1.webp",
     galleryImages: [
+      "/images/optimized/Addiction 2.webp",
+      "/images/optimized/Addiction 3.webp",
+      "/images/optimized/Addiction 4.webp",
+      "/images/optimized/Addiction 5.webp"
     ],
     stockStatus: "IN_STOCK",
     tagline: "",
@@ -26,16 +30,16 @@ export const signatureProducts: PerfumeProduct[] = [
     ],
     volume: "50ml",
     fragranceDetails: [
-      { label: "Top Notes", value: "Saffron & Bergamot" },
-      { label: "Heart Notes", value: "Rose & Oud" },
-      { label: "Base Notes", value: "Amber & Sandalwood" },
+      { label: "Top Notes", value: "Blackcurrant & Pink Pepper" },
+      { label: "Heart Notes", value: "Jasmine & Aromatic Sage" },
+      { label: "Base Notes", value: "Smoked Vetiver, Vanilla & Cashmeran" },
     ],
   },
   {
     id: 102,
     slug: "oud-absolute",
     name: "Oud Absolute",
-    storyTitle: "The Amber Scent",
+    storyTitle: "Oud Absolute",
     subtitle: "THE SIGNATURE COLLECTION",
     price: 1899,
     image: "/images/optimized/Oud Absolute 1.webp",
@@ -55,9 +59,9 @@ export const signatureProducts: PerfumeProduct[] = [
     ],
     volume: "50ml",
     fragranceDetails: [
-      { label: "Top Notes", value: "Pink Pepper & Citrus" },
-      { label: "Heart Notes", value: "Jasmine & Amber" },
-      { label: "Base Notes", value: "Musk & Vanilla" },
+      { label: "Top Notes", value: "Turkish Rose, Saffron & Vanilla Orchid" },
+      { label: "Heart Notes", value: "Indian Oud & Tonka Absolute" },
+      { label: "Base Notes", value: "Amber, Sandalwood, Musk & Patchouli" },
     ],
   },
   {
@@ -69,6 +73,9 @@ export const signatureProducts: PerfumeProduct[] = [
     price: 1799,
     image: "/images/optimized/Seduction 1.webp",
     galleryImages: [
+      "/images/optimized/Seduction 2.webp",
+      "/images/optimized/Seduction 3.webp",
+      "/images/optimized/Seduction 4.webp"
     ],
     stockStatus: "IN_STOCK",
     tagline: "",
@@ -84,9 +91,9 @@ export const signatureProducts: PerfumeProduct[] = [
     ],
     volume: "50ml",
     fragranceDetails: [
-      { label: "Top Notes", value: "Black Pepper & Cardamom" },
-      { label: "Heart Notes", value: "Cedarwood & Leather" },
-      { label: "Base Notes", value: "Oud & Patchouli" },
+      { label: "Top Notes", value: "Palisander Rosewood, Cardamom & Orange Blossom" },
+      { label: "Heart Notes", value: "Cedarwood, Praline & GuaiacWood" },
+      { label: "Base Notes", value: "Loatian Oud, Amber Musk, Sandalwood & Vanilla" },
     ],
   },
 ];
