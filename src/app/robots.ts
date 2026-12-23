@@ -1,12 +1,12 @@
 
-import type { MetadataRoute } from 'next'
+import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
-      userAgent: '*',
-      allow: '/',
+      userAgent: "*",
+      allow: "/",
     },
-    sitemap: 'https://arabianperfumeskwt.com/sitemap.xml',
-  }
+    sitemap: "https://www.arabianperfumeskwt.com/sitemap.xml",
+  };
 }
