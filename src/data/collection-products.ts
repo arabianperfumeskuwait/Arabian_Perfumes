@@ -130,8 +130,8 @@ export const collectionProducts: PerfumeProduct[] = [
     accordsImageScale: .8,
     accordsImagePositionY: 39,
     galleryImages: [
-      "/images/optimized/hareer photo.webp",
-      "/images/optimized/hareer Notes.webp",
+      "/images/optimized/Hareer photo.webp",
+      "/images/optimized/Hareer Notes.webp",
     ],
 
     stockStatus: "IN_STOCK",
