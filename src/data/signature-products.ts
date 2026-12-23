@@ -11,10 +11,10 @@ export const signatureProducts: PerfumeProduct[] = [
     price: 1699,
     image: "/images/optimized/Addiction 1.webp",
     galleryImages: [
+      "/images/optimized/Addiction 5.webp",
       "/images/optimized/Addiction 2.webp",
       "/images/optimized/Addiction 3.webp",
-      "/images/optimized/Addiction 4.webp",
-      "/images/optimized/Addiction 5.webp"
+      "/images/optimized/Addiction 4.webp"
     ],
     stockStatus: "IN_STOCK",
     tagline: "",
