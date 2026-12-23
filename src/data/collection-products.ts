@@ -16,7 +16,7 @@ export const collectionProducts: PerfumeProduct[] = [
     accordsImageScale: 1,
     accordsImagePositionY: 50,
     galleryImages: [
-      "/images/optimized/Burooj photo.webp",
+      "/images/optimized/burooj photo.webp",
       "/images/optimized/Burooj Notes.webp",
     ],
 
@@ -130,7 +130,7 @@ export const collectionProducts: PerfumeProduct[] = [
     accordsImageScale: .8,
     accordsImagePositionY: 39,
     galleryImages: [
-      "/images/optimized/Hareer photo.webp",
+      "/images/optimized/hareer photo.webp",
       "/images/optimized/Hareer Notes.webp",
     ],
 
@@ -185,7 +185,7 @@ export const collectionProducts: PerfumeProduct[] = [
     accordsImageScale: .9,
     accordsImagePositionY: 49,
     galleryImages: [
-      "/images/optimized/Kunooz photo.webp",
+      "/images/optimized/kunooz photo.webp",
       "/images/optimized/Kunooz Notes.webp",
     ],
 
@@ -242,7 +242,7 @@ export const collectionProducts: PerfumeProduct[] = [
     accordsImageScale: .9,
     accordsImagePositionY: 55,
     galleryImages: [
-      "/images/optimized/Ritaj photo.webp",
+      "/images/optimized/ritaj photo.webp",
       "/images/optimized/Ritaj Notes.webp",
     ],
 
@@ -299,7 +299,7 @@ export const collectionProducts: PerfumeProduct[] = [
     accordsImageScale: .7,
     accordsImagePositionY: 39,
     galleryImages: [
-      "/images/optimized/Zawaya photo.webp",
+      "/images/optimized/zawaya photo.webp",
       "/images/optimized/Zawaya Notes.webp",
     ],
 
