@@ -199,7 +199,7 @@ export const concentratedOilProducts: PerfumeProduct[] = [
       "/images/optimized/Oud and roses text.webp",
     ],
     stockStatus: "IN_STOCK",
-    tagline: "Warmth wrapped in Arabian elegance",
+    tagline: "",
     description:
       "A concentrated amber fragrance with warm oriental accords, delicate florals and sophisticated woods.",
     story:
@@ -229,7 +229,7 @@ export const concentratedOilProducts: PerfumeProduct[] = [
     id: 206,
     slug: "sheikha",
     name: "Sheikha",
-    storyTitle: "The Essence of Sheikha",
+    storyTitle: "Sheikha",
     subtitle: "THE STANDARD COLLECTION",
     price: 899,
     image: "/images/optimized/Sheikha 1.webp",
@@ -240,11 +240,11 @@ export const concentratedOilProducts: PerfumeProduct[] = [
       "/images/optimized/Sheikha box.webp",
     ],
     stockStatus: "IN_STOCK",
-    tagline: "Warmth wrapped in Arabian elegance",
+    tagline: "",
     description:
-      "A concentrated amber fragrance with warm oriental accords, delicate florals and sophisticated woods.",
+      "",
     story:
-      "ROYAL AMBER by Arabian Perfumes. A warm composition balancing delicate florals with rich amber, precious oud and sophisticated woods.",
+      "SHEIKHA by Arabian Perfumes, a fragrance for women who carry themselves with grace and contidence. A golden-toned liquid sits inside a gold-capped bottle with a burgundy label, in a 6 ml size that's made to be carried, gifted and loved.",
     character: "Warm, elegant and captivating",
     highlights: [
       "Amber-inspired identity",

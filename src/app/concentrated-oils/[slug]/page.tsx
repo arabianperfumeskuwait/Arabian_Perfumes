@@ -187,10 +187,10 @@ async function ProductContent({ params }: ProductPageProps) {
       </section>
 
       {/* PRODUCT STORY */}
-      <section className="bg-[#f7f5f0] px-5 py-1 md:py-28">
+      <section className="bg-[#f7f5f0] px-5 pt-10 pb-10 md:pt-28 md:pb-28">
         <div className="container-luxury mx-auto max-w-4xl text-center">
 
-          <h2 className="heading-serif mb-8 text-3xl md:text-5xl">
+          <h2 className="heading-serif mb-5 text-3xl md:text-5xl">
             {product.storyTitle}
           </h2>
 
