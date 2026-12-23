@@ -20,6 +20,7 @@ self.addEventListener("push", (event) => {
   }
 
   const isMarketing = data.type === "marketing";
+  const isOrderConfirmation = data.type === "order_confirmation";
 
   const title = data.title || "Arabian Perfumes";
 
@@ -38,7 +39,7 @@ self.addEventListener("push", (event) => {
         : "arabian-perfumes-account"),
     renotify: false,
     data: {
-      type: isMarketing ? "marketing" : "account",
+      type: data.type || (isMarketing ? "marketing" : "account"),
       url:
         data.url ||
         (isMarketing
@@ -57,10 +58,14 @@ self.addEventListener("notificationclick", (event) => {
     (async () => {
       const notificationData = event.notification.data || {};
       const isMarketing = notificationData.type === "marketing";
+      const isOrderConfirmation =
+        notificationData.type === "order_confirmation";
 
       const fallbackUrl = isMarketing
         ? "/"
-        : "/account/complete-profile?verification=1";
+        : isOrderConfirmation
+          ? "/"
+          : "/account/complete-profile?verification=1";
 
       let targetUrl;
 
@@ -83,7 +88,7 @@ self.addEventListener("notificationclick", (event) => {
         includeUncontrolled: true,
       });
 
-      if (!isMarketing) {
+      if (!isMarketing && !isOrderConfirmation) {
         // Preserve the existing OTP verification behavior.
         const accountClient = clients.find((client) => {
           const url = new URL(client.url);

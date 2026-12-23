@@ -949,7 +949,7 @@ export default function CheckoutPage() {
                       <option value="">{PICKUP_LOCATIONS.length ? "Choose a pickup location" : "Pickup locations will be added soon"}</option>
                       {PICKUP_LOCATIONS.map((location) => (
                         <option key={location.id} value={location.id}>
-                          {location.name} — {location.city}, {location.country}
+                          {location.name}
                         </option>
                       ))}
                     </select>
@@ -1508,31 +1508,37 @@ export default function CheckoutPage() {
                 </p>
               )}
 
-              <button
-                type="submit"
-                disabled={
-                  !isAuthenticated ||
-                  submitting ||
-                  loading ||
-                  (fulfilmentMethod === "DELIVERY" &&
-                    (shippingQuoteLoading || !!shippingQuoteError)) ||
-                  !selectedAddress ||
-                  (fulfilmentMethod === "SELF_PICKUP" &&
-                    (!selectedPickupLocation || PICKUP_LOCATIONS.length === 0)) ||
-                  (paymentMethod === "RAZORPAY" && !scriptReady)
-                }
-                className="w-full bg-[#171614] px-6 py-5 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#9a8259] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {!isAuthenticated
-                  ? "Sign In to Continue"
-                  : submitting
+              {!isAuthenticated ? (
+                <Link
+                  href="/signin?callbackUrl=%2Fcart"
+                  className="flex w-full items-center justify-center bg-[#9a8259] px-6 py-5 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#9a8259]"
+                >
+                  Sign In to Continue
+                </Link>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={
+                    submitting ||
+                    loading ||
+                    (fulfilmentMethod === "DELIVERY" &&
+                      (shippingQuoteLoading || !!shippingQuoteError)) ||
+                    !selectedAddress ||
+                    (fulfilmentMethod === "SELF_PICKUP" &&
+                      (!selectedPickupLocation || PICKUP_LOCATIONS.length === 0)) ||
+                    (paymentMethod === "RAZORPAY" && !scriptReady)
+                  }
+                  className="w-full bg-[#171614] px-6 py-5 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#9a8259] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {submitting
                     ? "Processing..."
                     : paymentMethod === "COD"
                       ? "Place Order"
                       : !scriptReady
                         ? "Loading Payment..."
                         : "Proceed to Payment"}
-              </button>
+                </button>
+              )}
 
               <div className="mt-5 space-y-3">
                 <div className="flex items-center justify-center gap-2 text-[10px] text-[#77736b]">

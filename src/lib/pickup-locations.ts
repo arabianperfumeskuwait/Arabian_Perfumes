@@ -12,21 +12,12 @@ export type PickupLocation = {
 // Example fields: id, name, address, city, state, postalCode, country.
 export const PICKUP_LOCATIONS: PickupLocation[] = [
   {
-    id: "pune-test-01",
-    name: "Pune Test Pickup Centre",
-    address: "Shop No. 1, Main Road, Near City Centre",
+    id: "pune",
+    name: "B-801, 38 Park Majestic, Undri, Pune, Maharashtra, India, 411060",
+    address: "B-801, 38 Park Majestic, Undri, Pune",
     city: "Pune",
     state: "Maharashtra",
-    postalCode: "411001",
+    postalCode: "411060",
     country: "India",
-  },
-  {
-    id: "kuwait-test-01",
-    name: "Kuwait Test Pickup Centre",
-    address: "Shop No. 1, Salmiya Main Road",
-    city: "Salmiya",
-    state: "Hawalli",
-    postalCode: "20001",
-    country: "Kuwait",
   },
 ];

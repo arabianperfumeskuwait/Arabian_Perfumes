@@ -2,10 +2,13 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { createOrderConfirmationEmail } from "@/lib/order-confirmation-email";
+import { sendOrderConfirmationPush } from "@/lib/order-push-notifications";
 
 const NOTIFICATION_TYPE = "ORDER_CONFIRMATION";
 
 export async function sendOrderConfirmationEmail(orderId: string) {
+  let pushPromise: Promise<void> | null = null;
+
   try {
     // Fetch the order and its purchased items.
     const order = await prisma.order.findUnique({
@@ -18,6 +21,8 @@ export async function sendOrderConfirmationEmail(orderId: string) {
     if (!order || order.paymentStatus !== "PAID") {
       return;
     }
+
+    pushPromise = sendOrderConfirmationPush(order);
 
     // Create or retrieve the notification record.
     const notification = await prisma.emailNotification.upsert({
@@ -88,6 +93,7 @@ export async function sendOrderConfirmationEmail(orderId: string) {
         discountCode: order.discountCode,
         shippingAmount: order.shippingAmount.toString(),
         totalAmount: order.totalAmount.toString(),
+        shippingMethod: order.shippingMethod,
 
         shippingFullName: order.shippingFullName,
         shippingPhone: order.shippingPhone,
@@ -151,5 +157,9 @@ export async function sendOrderConfirmationEmail(orderId: string) {
   } catch (error) {
     // Email notification errors must not break payment processing.
     console.error("Order email notification service error:", error);
+  } finally {
+    if (pushPromise) {
+      await pushPromise;
+    }
   }
 }

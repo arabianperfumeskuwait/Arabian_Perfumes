@@ -52,6 +52,66 @@ type CustomerNotification = {
   createdAt: string;
 };
 
+
+function getCartProductUrl(item: {
+  slug: string;
+  collection?: string;
+  subtitle?: string;
+  volume?: string;
+}): string {
+  const collection = item.collection?.trim().toLowerCase() || "";
+  const subtitle = item.subtitle?.trim().toLowerCase() || "";
+  const volume = item.volume?.replace(/\s/g, "").toLowerCase() || "";
+
+  if (
+    collection === "signature" ||
+    subtitle.includes("signature collection")
+  ) {
+    return `/signature-collections/${item.slug}`;
+  }
+
+  // Concentrated oils must be checked before Standard Collection.
+  if (
+    collection === "concentrated-oil" ||
+    subtitle.includes("concentrated perfume oil") ||
+    volume === "6ml"
+  ) {
+    return `/concentrated-oils/${item.slug}`;
+  }
+
+  if (
+    collection === "bakhoor" ||
+    subtitle.includes("bakhoor")
+  ) {
+    return `/bakhoors/${item.slug}`;
+  }
+
+  if (
+    collection === "impression" ||
+    subtitle.includes("impression")
+  ) {
+    return `/impression-collection/${item.slug}`;
+  }
+
+  if (
+    collection === "collection" ||
+    subtitle.includes("luxury collection")
+  ) {
+    return `/collection/${item.slug}`;
+  }
+
+  // Standard Collection product detail pages.
+  if (
+    collection === "standard" ||
+    subtitle.includes("standard collection")
+  ) {
+    return `/products/${item.slug}`;
+  }
+
+  return `/products/${item.slug}`;
+}
+
+
 type SearchProduct = {
   id: string;
   slug: string;
@@ -1263,24 +1323,29 @@ export default function Header() {
                               key={item.slug}
                               className="flex gap-4 py-5"
                             >
-                              <div className="h-28 w-24 shrink-0 overflow-hidden bg-[#e9e5dc]">
-                                {item.image && (
-                                  <Image
-                                    width={800}
-                      height={1000}
-                      unoptimized
-
-                                    src={item.image}
-                                    alt={item.name}
-                                    className="h-full w-full object-cover"
-                                  />
-                                )}
-                              </div>
+                              <Link
+                                href={getCartProductUrl(item)}
+                                onClick={() => setActivePanel(null)}
+                                className="h-28 w-24 shrink-0 overflow-hidden bg-[#e9e5dc]"
+                              >
+                                <Image
+                                  width={800}
+                                  height={1000}
+                                  unoptimized
+                                  src={item.image}
+                                  alt={item.name}
+                                  className="h-full w-full object-cover"
+                                />
+                              </Link>
 
                               <div className="min-w-0 flex-1">
-                                <h4 className="heading-serif text-lg leading-tight">
+                                <Link
+                                  href={getCartProductUrl(item)}
+                                  onClick={() => setActivePanel(null)}
+                                  className="heading-serif text-lg leading-tight hover:text-[#9a8259] transition-colors"
+                                >
                                   {item.name}
-                                </h4>
+                                </Link>
 
                                 <p className="mt-2 text-xs text-[#77736b]">
                                   {item.subtitle}
@@ -1356,7 +1421,7 @@ export default function Header() {
                         </p>
 
                         <a
-                          href="#collections"
+                          href="/signature-collections"
                           onClick={() => setActivePanel(null)}
                           className="inline-block bg-[#b59a69] px-7 py-4 text-[10px] uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#39352f]"
                         >
@@ -1371,7 +1436,11 @@ export default function Header() {
                               key={`${item.slug}-${item.selectedSize}`}
                               className="flex gap-4 py-5"
                             >
-                              <div className="h-28 w-24 shrink-0 overflow-hidden bg-[#e9e5dc]">
+                              <Link
+                                href={getCartProductUrl(item)}
+                                onClick={() => setActivePanel(null)}
+                                className="h-28 w-24 shrink-0 overflow-hidden bg-[#e9e5dc]"
+                              >
                                 <Image
                                   width={800}
                                   height={1000}
@@ -1380,12 +1449,16 @@ export default function Header() {
                                   alt={item.name}
                                   className="h-full w-full object-cover"
                                 />
-                              </div>
+                              </Link>
 
                               <div className="min-w-0 flex-1">
-                                <h4 className="heading-serif text-lg leading-tight">
+                                <Link
+                                  href={getCartProductUrl(item)}
+                                  onClick={() => setActivePanel(null)}
+                                  className="heading-serif text-lg leading-tight hover:text-[#9a8259] transition-colors"
+                                >
                                   {item.name}
-                                </h4>
+                                </Link>
 
                                 <p className="mt-2 text-xs text-[#77736b]">
                                   Size: {item.selectedSize}

@@ -116,7 +116,7 @@ export default function ProductCard({
             unoptimized
             src={product.image}
             alt={product.name}
-            loading={eagerImage ? "eager" : "lazy"}
+            priority={eagerImage}
             draggable={false}
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
             onContextMenu={(e) => e.preventDefault()}
@@ -127,14 +127,14 @@ export default function ProductCard({
             <div
               className={`pointer-events-none absolute left-2 top-2 z-10 px-2 py-1 shadow-sm ${
                 product.slug === "dahab"
-                  ? "bg-white/95"
+                  ? "bg-red-600"
                   : "bg-white/95"
               }`}
             >
               <span
                 className={`block text-[5px] font-medium uppercase tracking-[0.12em] sm:text-[8px] ${
                   product.slug === "dahab"
-                    ? "text-red-600"
+                    ? "text-white"
                     : "text-[#8a7658]"
                 }`}
               >

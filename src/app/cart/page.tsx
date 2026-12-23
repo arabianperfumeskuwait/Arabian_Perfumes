@@ -389,7 +389,7 @@ export default function CartPage() {
                   </p>
                 ) : !isAuthenticated ? (
                   <Link
-                    href="/?callbackUrl=/cart"
+                    href="/signin?callbackUrl=%2Fcart"
                     className="flex min-h-[46px] w-full items-center justify-center gap-2 border border-[#b49a77] bg-[#e9e5dc] px-4 py-3 text-center text-[10px] font-semibold uppercase tracking-[0.12em] !text-[#302a23] transition-colors duration-300 hover:bg-[#dcd3c4]"
                   >
                     <LockKeyhole size={14} className="shrink-0" />

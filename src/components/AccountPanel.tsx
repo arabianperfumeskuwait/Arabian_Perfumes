@@ -21,6 +21,8 @@ import Link from "next/link";
 
 interface AccountPanelProps {
   onClose?: () => void;
+  callbackUrl?: string;
+  standalone?: boolean;
 }
 
 type AuthStep =
@@ -56,7 +58,11 @@ interface CustomerOrder {
   items: OrderItem[];
 }
 
-export default function AccountPanel({ onClose }: AccountPanelProps) {
+export default function AccountPanel({
+  onClose,
+  callbackUrl = "/",
+  standalone = false,
+}: AccountPanelProps) {
   const { data: session, status } = useSession();
   const router = useRouter();
 
@@ -72,6 +78,11 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
   const [error, setError] = useState("");
 
   const isAuthenticated = status === "authenticated";
+  useEffect(() => {
+    if (standalone && isAuthenticated) {
+      router.replace(callbackUrl);
+    }
+  }, [standalone, isAuthenticated, callbackUrl, router]);
 
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
@@ -182,7 +193,7 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
         router.push("/account/complete-profile");
       } else {
         // Refresh NextAuth session after login.
-        window.location.reload();
+        window.location.assign(callbackUrl);
       }
     } catch {
       setError("Unable to connect. Please check your internet connection.");
@@ -265,31 +276,59 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
   const visibleOrders = orders.slice(0, 2);
 
   return (
-    <div className="fixed inset-0 z-[200] flex bg-black/65">
+    <div
+      className={
+        standalone
+          ? "min-h-screen w-full bg-white text-[#171614]"
+          : "fixed inset-0 z-[200] flex bg-black/65"
+      }
+    >
       {/* LEFT OVERLAY */}
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close account panel"
-        className="hidden flex-1 cursor-default md:block"
-      />
+      {!standalone && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close account panel"
+          className="hidden flex-1 cursor-default md:block"
+        />
+      )}
 
       {/* ACCOUNT PANEL */}
-      <aside className="relative h-full w-full overflow-y-auto bg-white text-[#171614] md:w-1/2">
+      <aside
+        className={
+          standalone
+            ? "relative min-h-screen w-full overflow-y-auto bg-white text-[#171614]"
+            : "relative h-full w-full overflow-y-auto bg-white text-[#171614] md:w-1/2"
+        }
+      >
         <div className="mx-auto w-full max-w-[680px] px-6 sm:px-10 md:px-12 lg:px-16">
 
           {/* HEADER */}
           <div className="flex items-center justify-between py-10">
-            <h2 className="text-xl">My Account</h2>
+            <h2 className="text-xl">
+              {isAuthenticated ? "My Account" : "Sign in"}
+            </h2>
 
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close account panel"
-              className="p-2 transition-opacity hover:opacity-60"
-            >
-              <X size={22} strokeWidth={1.3} />
-            </button>
+            {standalone ? (
+              <button
+                type="button"
+                onClick={() => router.push("/cart")}
+                aria-label="Back to shopping bag"
+                title="Back to shopping bag"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-[#171614] transition-colors hover:bg-[#f3f0e9]"
+              >
+                <X size={22} strokeWidth={1.3} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close account panel"
+                className="p-2 transition-opacity hover:opacity-60"
+              >
+                <X size={22} strokeWidth={1.3} />
+              </button>
+            )}
           </div>
 
           {/* LOADING SESSION */}
@@ -638,7 +677,7 @@ export default function AccountPanel({ onClose }: AccountPanelProps) {
                       type="button"
                       onClick={() =>
                         signIn("google", {
-                          callbackUrl: "/api/auth/post-login",
+                          callbackUrl,
                         })
                       }
                       className="mt-5 flex h-12 w-full items-center justify-center gap-3 rounded-xl border-2 border-[#a58aff] bg-[#5132ed] text-sm font-semibold text-white shadow-[0_2px_5px_rgba(81,50,237,0.2)] transition-all hover:bg-[#4325d5] active:scale-[0.99]"

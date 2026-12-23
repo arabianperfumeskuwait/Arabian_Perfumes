@@ -269,12 +269,14 @@ export default async function OrderConfirmationPage({
                 </span>
               </div>
 
-              <div className="flex justify-between text-sm">
-                <span className="text-[#77736b]">Discount</span>
-                <span>
-                  {formatPrice(order.discountAmount, order.currency)}
-                </span>
-              </div>
+              {Number(order.discountAmount) > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-[#77736b]">Discount</span>
+                  <span>
+                    -{formatPrice(order.discountAmount, order.currency)}
+                  </span>
+                </div>
+              )}
 
               <div className="flex justify-between text-sm">
                 <span className="text-[#77736b]">Shipping</span>

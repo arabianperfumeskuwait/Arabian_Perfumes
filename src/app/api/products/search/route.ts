@@ -1,7 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { searchProducts } from "@/lib/product-repository";
 
 export async function GET(request: NextRequest) {
+  await connection();
+  
   try {
     const query = request.nextUrl.searchParams.get("q")?.trim() ?? "";
 

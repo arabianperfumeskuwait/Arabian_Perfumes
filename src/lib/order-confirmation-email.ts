@@ -17,6 +17,7 @@ export type OrderConfirmationData = {
   discountCode: string | null;
   shippingAmount: number | string;
   totalAmount: number | string;
+  shippingMethod: string;
   shippingFullName: string;
   shippingPhone: string;
   shippingAddressLine1: string;
@@ -197,7 +198,7 @@ export function createOrderConfirmationEmail(order: OrderConfirmationData) {
                 `
                 : ""}
               <div style="padding:7px 0;">
-                Shipping
+                ${order.shippingMethod === "SELF_PICKUP" ? "Self Pickup" : "Shipping"}
                 <span style="float:right;">${formatPrice(order.shippingAmount, currency)}</span>
               </div>
               <div style="padding:14px 0;border-top:1px solid #dcd3c8;font-size:17px;font-weight:bold;">
@@ -208,13 +209,22 @@ export function createOrderConfirmationEmail(order: OrderConfirmationData) {
 
             <div style="margin-top:30px;padding-top:22px;border-top:1px solid #e9e3dc;">
               <h2 style="font-family:Georgia,serif;font-size:20px;font-weight:normal;">
-                Delivery Details
+                ${order.shippingMethod === "SELF_PICKUP" ? "Self Pickup Details" : "Delivery Details"}
               </h2>
+            
               <p style="font-size:13px;line-height:1.8;color:#716860;">
                 <strong>${customerName}</strong><br />
                 ${address}<br />
                 Phone: ${escapeHtml(order.shippingPhone)}
               </p>
+
+              ${
+                order.shippingMethod === "SELF_PICKUP"
+                  ? `<p style="font-size:13px;line-height:1.8;color:#716860;">
+                      Your order is confirmed for self pickup. Please wait for pickup instructions before visiting the location.
+                    </p>`
+                  : ""
+              }
             </div>
           </div>
 
@@ -246,13 +256,18 @@ export function createOrderConfirmationEmail(order: OrderConfirmationData) {
     ...(order.discountCode
       ? [`Coupon Applied (${order.discountCode}): -${formatPrice(order.discountAmount, currency)}`]
       : []),
-    `Shipping: ${formatPrice(order.shippingAmount, currency)}`,
+    `${order.shippingMethod === "SELF_PICKUP" ? "Self Pickup" : "Shipping"}: ${formatPrice(order.shippingAmount, currency)}`,
     `Total Paid: ${formatPrice(order.totalAmount, currency)}`,
     "",
-    "DELIVERY DETAILS",
+    order.shippingMethod === "SELF_PICKUP"
+      ? "SELF PICKUP DETAILS"
+      : "DELIVERY DETAILS",
     order.shippingFullName,
     address,
     `Phone: ${order.shippingPhone}`,
+    ...(order.shippingMethod === "SELF_PICKUP"
+      ? ["Your order is confirmed for self pickup. Please wait for pickup instructions before visiting the location."]
+      : []),
     "",
     "Thank you for choosing Arabian Perfumes.",
   ].join("\n");
