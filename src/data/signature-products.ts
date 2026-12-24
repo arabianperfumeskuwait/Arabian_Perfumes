@@ -70,7 +70,7 @@ export const signatureProducts: PerfumeProduct[] = [
     id: 103,
     slug: "seduction",
     name: "Seduction",
-    storyTitle: "The Midnight Scent",
+    storyTitle: "Seduction",
     storyEyebrow: "The art of leaving them wanting more.",
     subtitle: "THE SIGNATURE COLLECTION",
     price: 1799,
@@ -78,7 +78,9 @@ export const signatureProducts: PerfumeProduct[] = [
     galleryImages: [
       "/images/optimized/Seduction 2.webp",
       "/images/optimized/Seduction 3.webp",
-      "/images/optimized/Seduction 4.webp"
+      "/images/optimized/Seduction 4.webp",
+      "/images/optimized/Seduction 6.webp",
+      "/images/optimized/Seduction 5.webp",
     ],
     stockStatus: "IN_STOCK",
     tagline: "",
