@@ -52,6 +52,9 @@ export default function AIChatbot() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [mobileViewportHeight, setMobileViewportHeight] = useState<number | null>(
+    null,
+  );
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -64,6 +67,28 @@ export default function AIChatbot() {
     if (isOpen) {
       inputRef.current?.focus();
     }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || typeof window === "undefined") return;
+
+    const viewport = window.visualViewport;
+
+    if (!viewport) return;
+
+    const updateViewport = () => {
+      setMobileViewportHeight(viewport.height);
+    };
+
+    updateViewport();
+
+    viewport.addEventListener("resize", updateViewport);
+    viewport.addEventListener("scroll", updateViewport);
+
+    return () => {
+      viewport.removeEventListener("resize", updateViewport);
+      viewport.removeEventListener("scroll", updateViewport);
+    };
   }, [isOpen]);
 
   async function sendMessage(text: string) {
@@ -142,13 +167,23 @@ export default function AIChatbot() {
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-[90] flex flex-col items-end gap-3 sm:bottom-7 sm:right-7">
+    <div
+      className="fixed right-3 z-[90] flex flex-col items-end gap-3 sm:bottom-7 sm:right-7 sm:right-7 sm:top-auto"
+      style={{
+        bottom: "max(12px, env(safe-area-inset-bottom))",
+      }}
+    >
 
       {/* Chat window */}
       {isOpen && (
         <section
           aria-label="Arabian Perfumes AI Assistant"
-          className="flex h-[min(650px,calc(100dvh-105px))] w-[min(390px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-[#c9b17d]/50 bg-[#faf9f6] shadow-[0_18px_60px_rgba(0,0,0,0.25)]"
+          className="flex w-[min(390px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-[#c9b17d]/50 bg-[#faf9f6] shadow-[0_18px_60px_rgba(0,0,0,0.25)] sm:h-[min(650px,calc(100dvh-105px))]"
+          style={{
+            height: mobileViewportHeight
+              ? `${Math.max(280, Math.min(650, mobileViewportHeight - 24))}px`
+              : "min(650px, calc(100dvh - 105px))",
+          }}
         >
           {/* Header */}
           <header className="flex shrink-0 items-center justify-between bg-[#171717] px-4 py-3.5 text-white">
@@ -322,7 +357,7 @@ export default function AIChatbot() {
               maxLength={2000}
               placeholder="Ask about fragrances..."
               aria-label="Your message"
-              className="min-w-0 flex-1 bg-transparent px-2 py-2.5 text-sm text-[#252525] outline-none placeholder:text-[#aaa39a]"
+              className="min-w-0 flex-1 bg-transparent px-2 py-2.5 text-base text-[#252525] outline-none placeholder:text-[#aaa39a] sm:text-sm"
             />
 
             <button
