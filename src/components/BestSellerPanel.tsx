@@ -152,7 +152,7 @@ export default function BestSellerPanel({
   return (
     <>
       {/* SIGNATURE FRAGRANCES PROMOTION */}
-      <section className="bg-white px-5 py-10 text-[#26332c]">
+      <section className="bg-[#eeeae1] px-5 py-10 text-[#26332c]">
         <div className="mx-auto max-w-5xl text-center">
 
           <h2 className="mb-8 text-xl font-light tracking-[0.2em] sm:text-2xl">

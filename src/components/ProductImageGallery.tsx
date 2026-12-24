@@ -70,7 +70,7 @@ export default function ProductImageGallery({
             key={`${image}-${index}`}
             className="w-full min-w-full snap-center"
           >
-            <div className="aspect-[4/5] overflow-hidden bg-[#e9e5dc]">
+            <div className="aspect-[4/5] overflow-hidden bg-transparent">
               <Image
                 width={800}
                 height={1000}
@@ -113,7 +113,7 @@ export default function ProductImageGallery({
       )}
 
       {images.length > 1 && (
-        <div className="product-gallery-pagination mt-4 flex items-center justify-center gap-2">
+        <div className="product-gallery-pagination mt-2 flex items-center justify-center gap-2">
           {images.map((_, index) => (
             <span
               key={index}

@@ -416,8 +416,8 @@ export default function Home() {
         </div>
 
         {/* Product Image */}
-        <div className="w-full bg-[#eeeae1]">
-          <div className="product-of-week-gallery [&_.product-gallery-wishlist]:!right-7 [&_.product-gallery-image]:scale-[1.18] [&_.product-gallery-image]:origin-[center_58%] [&_.product-gallery-pagination]:!hidden -mx-4 sm:mx-0">
+        <div className="w-full bg-white">
+          <div className="product-of-week-gallery [&_.product-gallery-wishlist]:!right-7 -mx-4 sm:mx-0">
             <ProductImageGallery
               images={[
                 products[0].image,
