@@ -145,7 +145,7 @@ export default async function ImpressionProductPage({
       </section>
 
       {/* PRODUCT STORY */}
-      <section className="bg-[#f7f5f0] px-5 py-0 md:py-28">
+      <section className="bg-[#f7f5f0] px-5 py-10 md:py-28">
         <div className="container-luxury mx-auto max-w-4xl text-center">
 
           <h2 className="heading-serif mb-8 text-3xl md:text-5xl">
