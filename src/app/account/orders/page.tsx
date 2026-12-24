@@ -133,7 +133,7 @@ export default function OrdersPage() {
             </p>
             <Link
               href="/"
-              className="mt-6 inline-block rounded-full bg-[#171614] px-8 py-3 text-sm text-white"
+              className="mt-6 inline-block rounded-full bg-[#b59a69] px-8 py-3 text-sm text-black"
             >
               Return to Home
             </Link>

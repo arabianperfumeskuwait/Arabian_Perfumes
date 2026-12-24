@@ -93,6 +93,17 @@ export default function OrdersDashboard() {
   const [error, setError] = useState("");
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState("");
+  const [sendingReminderOrderId, setSendingReminderOrderId] =
+    useState<string | null>(null);
+
+  const [reminderSentOrderIds, setReminderSentOrderIds] =
+    useState<string[]>([]);
+
+  const [reminderFeedback, setReminderFeedback] = useState<{
+    orderId: string;
+    message: string;
+    success: boolean;
+  } | null>(null);
 
   const updateDeliveryStatus = async (
     orderId: string,
@@ -128,6 +139,50 @@ export default function OrdersDashboard() {
       );
     } finally {
       setUpdatingOrderId(null);
+    }
+  };
+
+  const sendPaymentReminder = async (orderId: string) => {
+    setSendingReminderOrderId(orderId);
+    setReminderFeedback(null);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `/api/order-management/orders/${encodeURIComponent(orderId)}/payment-reminder`,
+        {
+          method: "POST",
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.error || "Unable to send payment reminder.",
+        );
+      }
+
+      setReminderSentOrderIds((current) =>
+        current.includes(orderId) ? current : [...current, orderId],
+      );
+
+      setReminderFeedback({
+        orderId,
+        message: "Payment reminder email sent successfully.",
+        success: true,
+      });
+    } catch (err) {
+      setReminderFeedback({
+        orderId,
+        message:
+          err instanceof Error
+            ? err.message
+            : "Unable to send payment reminder.",
+        success: false,
+      });
+    } finally {
+      setSendingReminderOrderId(null);
     }
   };
 
@@ -416,8 +471,43 @@ export default function OrdersDashboard() {
                         )}
                       </td>
 
-                      <td className="px-5 py-5">
-                        <StatusBadge value={order.paymentStatus} />
+                      <td className="px-1 py-5">
+                        <div className="space-y-2">
+                          <StatusBadge value={order.paymentStatus} />
+                      
+                          {order.paymentStatus === "PENDING" &&
+                            order.paymentMethod !== "COD" && (
+                              <div>
+                                <button
+                                  type="button"
+                                  onClick={() => void sendPaymentReminder(order.id)}
+                                  disabled={
+                                    sendingReminderOrderId === order.id ||
+                                    reminderSentOrderIds.includes(order.id)
+                                  }
+                                  className="whitespace-nowrap border border-[#a58a5d] px-1.5 py-0.5 text-[6px] leading-tight uppercase tracking-normal text-[#8b7047] transition hover:bg-[#a58a5d] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                  {sendingReminderOrderId === order.id
+                                    ? "Sending..."
+                                    : reminderSentOrderIds.includes(order.id)
+                                      ? "Sent"
+                                      : "Send Reminder"}
+                                </button>
+
+                                {reminderFeedback?.orderId === order.id && (
+                                  <p
+                                    className={`mt-1 max-w-28 text-[8px] leading-tight ${
+                                      reminderFeedback.success
+                                        ? "text-green-700"
+                                        : "text-red-600"
+                                    }`}
+                                  >
+                                    {reminderFeedback.message}
+                                  </p>
+                                )}
+                              </div>
+                            )}
+                        </div>
                       </td>
 
                       <td className="px-5 py-5">
