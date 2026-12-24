@@ -223,7 +223,7 @@ export async function POST(
 
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center">
                 <tr>
-                  <td align="center" bgcolor="#ffffff" style="padding:15px 32px;">
+                  <td align="center" bgcolor="#b59a69" style="padding:15px 32px;">
                     <a href="${safePaymentUrl}"
                       target="_blank"
                       style="display:inline-block;color:#ffffff;text-decoration:none;font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;">
