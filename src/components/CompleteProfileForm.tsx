@@ -775,13 +775,29 @@ export default function CompleteProfileForm({
 
         try {
           await registerMarketingPushSubscription();
-        } catch (pushError) {
-          setStatus(
-            pushError instanceof Error
-              ? `Your profile was saved, but notifications could not be enabled: ${pushError.message}`
-              : "Your profile was saved, but notifications could not be enabled."
+      
+          const welcomeResponse = await fetch(
+            "/api/account/welcome-notifications",
+            {
+              method: "POST",
+              credentials: "same-origin",
+              cache: "no-store",
+            },
           );
-          return;
+
+          const welcomeResult = await welcomeResponse.json();
+      
+          if (!welcomeResponse.ok || !welcomeResult.success) {
+            console.warn(
+              "Welcome notifications could not be processed:",
+              welcomeResult.error,
+            );
+          }
+        } catch (pushError) {
+          console.warn(
+            "Welcome notification registration or delivery failed:",
+            pushError,
+          );
         }
       }
 
