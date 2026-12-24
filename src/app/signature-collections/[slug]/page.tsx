@@ -159,9 +159,9 @@ async function ProductContent({ params }: ProductPageProps) {
           <h2 className="heading-serif mb-8 text-3xl md:text-5xl">
             {product.storyTitle}
           </h2>
-          
+
           <p className="section-label mb-5">
-            THE INSPIRATION
+            Some Addictions are impossible to resist.
           </p>
 
           <p className="mx-auto max-w-2xl whitespace-pre-line text-sm leading-8 text-[#77736b]">
