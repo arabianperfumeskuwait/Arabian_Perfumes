@@ -33,14 +33,14 @@ function ProductLoading() {
 async function ProductContent({ params }: ProductPageProps) {
   const { slug } = await params;
 
-  const entry = await getProductBySlug(slug, "standard");
+  const entry = await getProductBySlug(slug);
 
   if (!entry) notFound();
 
   const product = entry.product;
 
   const relatedProducts = await getRelatedProducts(
-    "standard",
+    entry.collection,
     slug,
     4,
   );

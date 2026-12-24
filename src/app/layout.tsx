@@ -4,6 +4,7 @@ import CookieConsent from "@/components/CookieConsent";
 import Providers from "@/components/Providers";
 import type { Viewport } from "next";
 import ImageProtection from "@/components/ImageProtection";
+import AIChatbot from "@/components/AIChatbot";
 
 export const metadata: Metadata = {
   title: "ARABIAN PERFUMES | Arabian Heritage Crafted into Scents",
@@ -26,7 +27,8 @@ export default function RootLayout({
       <body className="antialiased">
         <Providers>
           <ImageProtection />
-          {children}
+          {children}  
+          <AIChatbot />
           <CookieConsent />
         </Providers>
       </body>
