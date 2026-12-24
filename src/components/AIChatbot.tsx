@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   MessageCircle,
   X,
@@ -255,79 +256,91 @@ export default function AIChatbot() {
             {messages.map((message, index) => (
               <div
                 key={index}
-                className={`flex flex-col ${
-                  message.role === "user" ? "items-end" : "items-start"
+                className={`flex w-full items-start gap-2 ${
+                  message.role === "user" ? "justify-end" : "justify-start"
                 }`}
               >
-                <div
-                  className={`max-w-[90%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                    message.role === "user"
-                      ? "rounded-tr-sm bg-[#202020] text-white"
-                      : "rounded-tl-sm border border-[#e5dfd2] bg-white text-[#39352e]"
-                  }`}
-                >
-                  {renderMessageText(message.content)}
-                </div>
+                {message.role === "assistant" && (
+                  <Image
+                    src="/images/optimized/ai-robot.webp"
+                    alt="AI"
+                    width={24}
+                    height={24}
+                    className="mt-2 h-6 w-6 shrink-0 object-contain"
+                  />
+                )}
 
-                {/* Product recommendation cards */}
-                {message.role === "assistant" &&
-                  message.products &&
-                  message.products.length > 0 && (
-                    <div className="mt-3 grid w-full grid-cols-2 gap-2">
-                      {message.products.map((product) => (
-                        <article
-                          key={product.url}
-                          className="overflow-hidden rounded-xl border border-[#e4ddcf] bg-white"
-                        >
-                          <Link
-                            href={product.url}
-                            onClick={() => setIsOpen(false)}
-                            className="block"
+                <div className="flex max-w-[85%] flex-col">
+                  <div
+                    className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                      message.role === "user"
+                        ? "rounded-tr-sm bg-[#202020] text-white"
+                        : "rounded-tl-sm border border-[#e5dfd2] bg-white text-[#39352e]"
+                    }`}
+                  >
+                    {renderMessageText(message.content)}
+                  </div>
+
+                  {/* Product recommendation cards */}
+                  {message.role === "assistant" &&
+                    message.products &&
+                    message.products.length > 0 && (
+                      <div className="mt-3 grid w-full grid-cols-2 gap-2">
+                        {message.products.map((product) => (
+                          <article
+                            key={product.url}
+                            className="overflow-hidden rounded-xl border border-[#e4ddcf] bg-white"
                           >
-                            <div className="relative aspect-[4/5] overflow-hidden bg-[#eeeae2]">
-                              {product.image ? (
-                                <img
-                                  src={product.image}
-                                  alt={product.imageAlt || product.name}
-                                  loading="lazy"
-                                  className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
-                                />
-                              ) : (
-                                <div className="flex h-full items-center justify-center text-[#aa9976]">
-                                  <Sparkles size={30} />
-                                </div>
-                              )}
-                            </div>
+                            <Link
+                              href={product.url}
+                              onClick={() => setIsOpen(false)}
+                              className="block"
+                            >
+                              <div className="relative aspect-[4/5] overflow-hidden bg-[#eeeae2]">
+                                {product.image ? (
+                                  <img
+                                    src={product.image}
+                                    alt={product.imageAlt || product.name}
+                                    loading="lazy"
+                                    className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                                  />
+                                ) : (
+                                  <div className="flex h-full items-center justify-center text-[#aa9976]">
+                                    <Sparkles size={30} />
+                                  </div>
+                                )}
+                              </div>
 
-                            <div className="space-y-1.5 p-2.5">
-                              <h3 className="line-clamp-2 text-xs font-medium text-[#27231d]">
-                                {product.name}
-                              </h3>
+                              <div className="space-y-1.5 p-2.5">
+                                <h3 className="line-clamp-2 text-xs font-semibold text-[#27231d]">
+                                  {product.name}
+                                </h3>
+            
+                                {product.subtitle && (
+                                  <p className="line-clamp-1 text-[10px] text-[#8a8172]">
+                                    {product.subtitle}
+                                  </p>
+                                )}
 
-                              {product.subtitle && (
-                                <p className="line-clamp-1 text-[10px] text-[#8a8172]">
-                                  {product.subtitle}
+                                <p className="text-xs font-semibold text-[#8a7047]">
+                                  {product.price}
                                 </p>
-                              )}
 
-                              <p className="text-xs font-semibold text-[#8a7047]">
-                                {product.price}
-                              </p>
+                                <p className="text-[9px] text-[#777064]">
+                                  {product.availability.replaceAll("_", " ")}
+                                </p>
 
-                              <p className="text-[9px] text-[#777064]">
-                                {product.availability.replaceAll("_", " ")}
-                              </p>
-
-                              <span className="flex items-center justify-between border-t border-[#eee9df] pt-2 text-[10px] font-medium tracking-wide text-[#8a7047]">
-                                VIEW PRODUCT
-                                <ArrowUpRight size={13} />
-                              </span>
-                            </div>
-                          </Link>
-                        </article>
-                      ))}
-                    </div>
-                  )}
+                                <span className="flex items-center justify-between border-t border-[#eee9df] pt-2 text-[10px] font-medium tracking-wide text-[#8a7047]">
+                                  VIEW PRODUCT
+                                  <ArrowUpRight size={13} />
+                                </span>
+                              </div>
+                            </Link>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                </div>
               </div>
             ))}
 
@@ -384,7 +397,17 @@ export default function AIChatbot() {
         aria-expanded={isOpen}
         className="group flex h-12 items-center gap-2.5 rounded-full border border-[#c9ad72]/70 bg-[#171717] px-4 text-[#e0c58c] shadow-[0_5px_22px_rgba(0,0,0,0.22)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#29241d]"
       >
-        {isOpen ? <X size={19} /> : <MessageCircle size={19} />}
+        {isOpen ? (
+          <X size={19} />
+        ) : (
+          <Image
+            src="/images/optimized/ai-robot.webp"
+            alt="Scent Guide"
+            width={32}
+            height={32}
+            className="h-8 w-8 object-contain"
+          />
+        )}
 
         <span className="text-[11px] font-medium tracking-[0.13em]">
           {isOpen ? "CLOSE" : "SCENT GUIDE"}
