@@ -79,7 +79,7 @@ export default function ProductImageGallery({
                 alt={`${name} - Image ${index + 1}`}
                 loading={index === 0 ? "eager" : "lazy"}
                 draggable={false}
-                className="h-full w-full select-none object-cover"
+                className="product-gallery-image h-full w-full select-none object-cover"
               />
             </div>
           </div>
@@ -113,7 +113,7 @@ export default function ProductImageGallery({
       )}
 
       {images.length > 1 && (
-        <div className="mt-4 flex items-center justify-center gap-2">
+        <div className="product-gallery-pagination mt-4 flex items-center justify-center gap-2">
           {images.map((_, index) => (
             <span
               key={index}
