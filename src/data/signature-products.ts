@@ -46,6 +46,9 @@ export const signatureProducts: PerfumeProduct[] = [
     price: 1899,
     image: "/images/optimized/Oud Absolute 1.webp",
     galleryImages: [
+      "/images/optimized/Oud Absolute 2.webp",
+      "/images/optimized/Oud Absolute 3.webp",
+      "/images/optimized/Oud Absolute 4.webp"
     ],
     stockStatus: "IN_STOCK",
     tagline: "",
