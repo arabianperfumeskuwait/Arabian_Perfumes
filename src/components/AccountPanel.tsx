@@ -677,7 +677,7 @@ export default function AccountPanel({
                       type="button"
                       onClick={() =>
                         signIn("google", {
-                          callbackUrl,
+                          callbackUrl: "/api/auth/post-login",
                         })
                       }
                       className="mt-5 flex h-12 w-full items-center justify-center gap-3 rounded-xl border-2 border-[#a58aff] bg-[#5132ed] text-sm font-semibold text-white shadow-[0_2px_5px_rgba(81,50,237,0.2)] transition-all hover:bg-[#4325d5] active:scale-[0.99]"

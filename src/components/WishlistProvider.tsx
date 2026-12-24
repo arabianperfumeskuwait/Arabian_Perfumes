@@ -188,27 +188,15 @@ export function WishlistProvider({
         syncing.current = true;
 
         try {
-          const localItems = readLocalWishlist();
-
-          for (const product of localItems) {
-            await fetch("/api/wishlist", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({ slug: product.slug }),
-            });
-          }
-
+          // Load only products already saved in the customer's database.
+          // Do not automatically add products from localStorage.
           await refreshWishlist();
         } catch (error) {
-          console.error("Wishlist synchronization failed:", error);
+          console.error("Wishlist loading failed:", error);
         } finally {
           syncing.current = false;
           if (!cancelled) setLoading(false);
         }
-      } else {
-        if (!cancelled) setLoading(false);
       }
     }
 
