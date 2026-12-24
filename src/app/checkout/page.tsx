@@ -1683,12 +1683,6 @@ export default function CheckoutPage() {
                     </p>
                   )}
 
-                {fulfilmentMethod === "DELIVERY" && !shippingQuoteLoading && !shippingQuoteError && (
-                  <p className="text-[10px] text-[#77736b]">
-                    Delivery charge is based on driving distance from Undri Chowk, Pune.
-                  </p>
-                )}
-
                 {shippingQuoteError && (
                   <p className="text-xs text-red-600">
                     {shippingQuoteError}
