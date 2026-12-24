@@ -324,11 +324,6 @@ export default function Header() {
       children: [],
     },
     {
-      label: "APOLOGY SECTION",
-      href: "/apology-section",
-      children: [],
-    },
-    {
       label: "ATTARS",
       children: [
         { label: "The Standard Collection", href: "/concentrated-oils" },
