@@ -64,8 +64,92 @@ async function seed() {
     });
 
     if (existing) {
-      console.log(`SKIPPED: ${product.name} (${product.slug}) already exists`);
-      skipped++;
+      // Update existing Signature Collection products only.
+      // Other existing collections remain untouched.
+      if (collection === "signature") {
+        const imageUrls = [
+          ...new Set([product.image, ...(product.galleryImages ?? [])]),
+        ].filter(Boolean);
+
+        const highlights = product.highlights
+          ? (product.highlights as Prisma.InputJsonValue)
+          : undefined;
+
+        const mainAccords = product.mainAccords
+          ? (product.mainAccords as unknown as Prisma.InputJsonValue)
+          : undefined;
+
+        await prisma.$transaction(async (tx) => {
+          await tx.product.update({
+            where: { id: existing.id },
+            data: {
+              name: product.name,
+              nameSub: product.nameSub ?? null,
+              subtitle: product.subtitle ?? null,
+              shortDescription: product.tagline?.trim() || null,
+              description: product.description ?? "",
+              storyTitle: product.storyTitle ?? null,
+              storyEyebrow: product.storyEyebrow ?? null,
+              story: product.story ?? null,
+              storyHighlight: product.storyHighlight ?? null,
+              character: product.character ?? null,
+              highlights,
+              mainAccords,
+              price: product.price,
+              stockStatus: product.stockStatus,
+              isPublished: true,
+            },
+          });
+
+          // Replace existing product images.
+          await tx.productImage.deleteMany({
+            where: { productId: existing.id },
+          });
+
+          await tx.productImage.createMany({
+            data: imageUrls.map((url, index) => ({
+              productId: existing.id,
+              url,
+              alt: `${product.name} - ${
+                index === 0 ? "Main image" : `Gallery image ${index}`
+              }`,
+              position: index,
+              isPrimary: index === 0,
+            })),
+          });
+
+          // Replace existing fragrance notes.
+          await tx.fragranceNote.deleteMany({
+            where: { productId: existing.id },
+          });
+
+          await tx.fragranceNote.createMany({
+            data: product.fragranceDetails.map((note, index) => ({
+              productId: existing.id,
+              type: note.label,
+              name: note.value,
+              position: index,
+            })),
+          });
+
+          // Update active variant prices without changing stock or SKU.
+          await tx.productVariant.updateMany({
+            where: {
+              productId: existing.id,
+              isActive: true,
+            },
+            data: {
+              price: product.price,
+            },
+          });
+        });
+
+        console.log(`UPDATED: ${product.name} (${product.slug})`);
+      } else {
+        console.log(`SKIPPED: ${product.name} (${product.slug}) already exists`);
+        skipped++;
+      }
+
       continue;
     }
 
@@ -90,6 +174,7 @@ async function seed() {
         shortDescription: product.tagline?.trim() || null,
         description: product.description ?? "",
         storyTitle: product.storyTitle ?? null,
+        storyEyebrow: product.storyEyebrow ?? null,
         story: product.story ?? null,
         storyHighlight: product.storyHighlight ?? null,
         character: product.character ?? null,

@@ -49,6 +49,7 @@ function mapProduct(record: {
   description: string;
   shortDescription: string | null;
   storyTitle: string | null;
+  storyEyebrow: string | null;
   story: string | null;
   storyHighlight: string | null;
   tagline: string | null;
@@ -151,6 +152,7 @@ function mapProduct(record: {
     tagline: record.tagline ?? undefined,
     description: record.description,
     storyTitle: record.storyTitle ?? record.name,
+    storyEyebrow: record.storyEyebrow ?? undefined,
     story: record.story ?? undefined,
     storyHighlight: record.storyHighlight ?? undefined,
     character: record.character ?? undefined,
