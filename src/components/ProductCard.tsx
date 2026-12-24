@@ -21,6 +21,7 @@ export type PerfumeProduct = {
   highlights?: string[];
   name: string;
   storyTitle: string;
+  storyEyebrow?: string;
   nameSub?: string;
   subtitle: string;
   price: number;

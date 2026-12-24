@@ -7,6 +7,7 @@ export const signatureProducts: PerfumeProduct[] = [
     slug: "addiction",
     name: "Addiction",
     storyTitle: "Addiction",
+    storyEyebrow: "Some Addictions are impossible to resist.",
     subtitle: "THE SIGNATURE COLLECTION",
     price: 1699,
     image: "/images/optimized/Addiction 1.webp",
@@ -21,7 +22,7 @@ export const signatureProducts: PerfumeProduct[] = [
     description:
       "",
     story:
-      "ROYAL OUD by Arabian Perfumes. A luxurious blend of precious woods, warm spices and elegant oriental accords, created for those who appreciate distinction.",
+      "A fragrance by Arabian Perfumes KWT. A captivating blend of fresh green notes, delicate florals and smoky warmth. The kind of scent that doesn't just catch attention, it keeps it.",
     character: "Rich, powerful and sophisticated",
     highlights: [
       "Oud-inspired character",
@@ -40,6 +41,7 @@ export const signatureProducts: PerfumeProduct[] = [
     slug: "oud-absolute",
     name: "Oud Absolute",
     storyTitle: "Oud Absolute",
+    storyEyebrow: "Some fragrances are worn. Others become a signature.",
     subtitle: "THE SIGNATURE COLLECTION",
     price: 1899,
     image: "/images/optimized/Oud Absolute 1.webp",
@@ -50,7 +52,7 @@ export const signatureProducts: PerfumeProduct[] = [
     description:
       "",
     story:
-      "IMPERIAL AMBER by Arabian Perfumes. A warm composition that balances delicate florals with rich amber and sophisticated woods.",
+      "A fragrance by Arabian Perfumes KWT. An exquisite blend of delicate florals, precious spices and rich oud, crafted to embody timeless elegance and leave an impression that speaks long after you've left.",
     character: "Warm, elegant and captivating",
     highlights: [
       "Amber-inspired identity",
@@ -69,6 +71,7 @@ export const signatureProducts: PerfumeProduct[] = [
     slug: "seduction",
     name: "Seduction",
     storyTitle: "The Midnight Scent",
+    storyEyebrow: "The art of leaving them wanting more.",
     subtitle: "THE SIGNATURE COLLECTION",
     price: 1799,
     image: "/images/optimized/Seduction 1.webp",
@@ -82,7 +85,7 @@ export const signatureProducts: PerfumeProduct[] = [
     description:
       "",
     story:
-      "MIDNIGHT MAJESTY by Arabian Perfumes. An expressive fragrance inspired by the mystery of the night and the elegance of Arabian luxury.",
+      "A fragrance by Arabian Perfumes KWT. An irresistible blend of warm spices, delicate florals, rich woods and a touch of sweetness. Carefully layered to captivate the senses and leave behind a trail that lingers long after you've left.",
     character: "Bold, mysterious and distinctive",
     highlights: [
       "Spicy aromatic character",

@@ -107,6 +107,7 @@ model Product {
   shortDescription String? @db.Text
   description      String  @db.Text
   storyTitle       String?
+  storyEyebrow     String? @db.Text
   story            String? @db.Text
   nameSub          String?
   tagline          String? @db.Text

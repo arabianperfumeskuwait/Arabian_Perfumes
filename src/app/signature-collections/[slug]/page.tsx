@@ -160,9 +160,11 @@ async function ProductContent({ params }: ProductPageProps) {
             {product.storyTitle}
           </h2>
 
-          <p className="section-label mb-5">
-            Some Addictions are impossible to resist.
-          </p>
+          {product.storyEyebrow && (
+            <p className="section-label mb-5">
+              {product.storyEyebrow}
+            </p>
+          )}
 
           <p className="mx-auto max-w-2xl whitespace-pre-line text-sm leading-8 text-[#77736b]">
             {product.story}
