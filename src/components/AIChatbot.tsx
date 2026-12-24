@@ -137,7 +137,7 @@ export default function AIChatbot() {
           role: "assistant",
           content: data.reply,
           products: Array.isArray(data.products)
-            ? data.products.slice(0, 3)
+            ? data.products.slice(0, 12)
             : [],
         },
       ]);
@@ -387,7 +387,7 @@ export default function AIChatbot() {
         {isOpen ? <X size={19} /> : <MessageCircle size={19} />}
 
         <span className="text-[11px] font-medium tracking-[0.13em]">
-          {isOpen ? "CLOSE" : "ASK AI"}
+          {isOpen ? "CLOSE" : "SCENT GUIDE"}
         </span>
 
         {!isOpen && (

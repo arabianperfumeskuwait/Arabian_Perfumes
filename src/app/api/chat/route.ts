@@ -51,6 +51,23 @@ function extractText(value: unknown): string {
   return "";
 }
 
+type CollectionIntent = "water" | "silicone" | null;
+
+function detectCollectionIntent(message: string): CollectionIntent {
+  const text = message.toLowerCase();
+
+  const waterTerms =
+    /\b(water[- ]based|water based|aqua|aqueous|water perfume|water fragrance)\b/;
+
+  const siliconeTerms =
+    /\b(silicon[- ]based|silicone[- ]based|silicon based|silicone based|silicon|silicone)\b/;
+
+  if (waterTerms.test(text)) return "water";
+  if (siliconeTerms.test(text)) return "silicone";
+
+  return null;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -110,10 +127,44 @@ export async function POST(request: NextRequest) {
 
     console.log("[AI CHAT] Loading products...");
 
+    const latestUserMessage = messages
+      .filter((message) => message.role === "user")
+      .at(-1)?.content ?? "";
+
+    const collectionIntent = detectCollectionIntent(latestUserMessage);
+
+    const isMuskAttar =
+      /\b(musk|musk attar|attar|concentrated oil)\b/i.test(
+        latestUserMessage,
+      );
+
+    const isOudAttar =
+      /\b(oud attar|attar oud|oud oil|oud|agarwood)\b/i.test(
+        latestUserMessage,
+      );
+
+    const collectionFilter =
+      collectionIntent === "water"
+        ? ["impression", "luxury"]
+        : collectionIntent === "silicone"
+          ? ["standard", "signature"]
+          : null;
+
     const products = await prisma.product.findMany({
-      where: { isPublished: true },
-      take: 15,
-      orderBy: { isFeatured: "desc" },
+      where: {
+        isPublished: true,
+        ...(collectionFilter
+          ? {
+              collection: {
+                in: collectionFilter,
+              },
+            }
+          : {}),
+      },
+      take: 40,
+      orderBy: {
+        isFeatured: "desc",
+      },
       select: {
         name: true,
         slug: true,
@@ -130,14 +181,18 @@ export async function POST(request: NextRequest) {
         highlights: true,
         mainAccords: true,
         fragranceNotes: {
-          orderBy: { position: "asc" },
+          orderBy: {
+            position: "asc",
+          },
           select: {
             type: true,
             name: true,
           },
         },
         images: {
-          where: { isPrimary: true },
+          where: {
+            isPrimary: true,
+          },
           take: 1,
           select: {
             url: true,
@@ -183,12 +238,53 @@ Brand identity:
 STORE PRODUCT DATA:
 ${JSON.stringify(productContext)}
 
+COLLECTION CLASSIFICATION:
+
+1. STANDARD COLLECTION:
+   These are silicone-based perfumes.
+
+2. SIGNATURE COLLECTION:
+   These are silicone-based perfumes.
+
+3. IMPRESSION COLLECTION:
+   These are aqua / water-based perfumes.
+
+4. LUXURY COLLECTION:
+   This is also an aqua / water-based perfume collection.
+   Only recommend Luxury products if they are present in the supplied store product data.
+
+CUSTOMER SEARCH RULES:
+
+- If a customer asks for water-based, aqua or aqueous perfumes,
+  recommend only products from Impression and Luxury collections
+  that are present in the supplied product data.
+
+- If a customer asks for silicon-based or silicone-based perfumes,
+  recommend only products from Standard and Signature collections.
+
+- If a customer asks for silicone-based perfumes, examples may include
+  Dahab, Urban Legend and Addiction when they are present in the supplied data.
+
+- Never mix water-based and silicone-based collections in the same
+  recommendation unless the customer explicitly asks to compare them.
+
+- Never claim a product belongs to a collection unless its database
+  collection value confirms it.
+
+- Use the exact product name, price, stock status and product URL
+  supplied in the database.
+
 Rules:
 1. Recommend products using only the supplied store product data.
 2. Never invent products, prices, fragrance notes, stock or discounts.
 3. Use the exact product name and price supplied.
 4. If a product is out of stock, clearly say so.
-5. When recommending a product, include its product link using the supplied URL.
+5. NEVER include product URLs or links in your text response.
+   - Do not write Markdown links.
+   - Do not write URLs such as /products/creed.
+   - Do not put URLs inside brackets or parentheses.
+   - Product navigation is handled automatically by the product cards.
+   - Mention only the exact product name in the response.
 6. Ask concise questions about fragrance preferences when necessary.
 7. You can help with gifts, occasions, fragrance families and scent preferences.
 8. Do not claim a fragrance lasts a specific number of hours unless the supplied data confirms it.
@@ -196,6 +292,66 @@ Rules:
 10. Do not request passwords, OTPs, card numbers or other payment credentials.
 11. If you do not know something, say so honestly.
 12. Keep responses concise and easy to read.
+13. COLLECTION AND PERFUME BASE RULES:
+
+- Water-based perfumes are also known as Aqua perfumes.
+- Water-based / Aqua perfumes belong to BOTH:
+  a. Impression Collection
+  b. Luxury Collection
+
+- Silicone-based perfumes belong to BOTH:
+  a. Standard Collection
+  b. Signature Collection
+
+- Never confuse these two perfume bases.
+- When a customer asks for water-based or aqua perfumes,
+  recommend products from BOTH Impression and Luxury.
+- When a customer asks for silicone-based or silicon perfumes,
+  recommend products from BOTH Standard and Signature.
+- Always use the collection value supplied in the product data.
+- Never invent or assume a product's collection.
+
+14. COLLECTION RECOMMENDATIONS:
+
+- For water-based searches, recommend ALL available products
+  from both Impression and Luxury collections.
+- For silicone-based searches, recommend ALL available products
+  from both Standard and Signature collections.
+- Never limit collection recommendations to two products.
+- Clearly identify each product's collection.
+- Never omit products supplied in the store product data.
+
+15. Keep responses clean and properly formatted.
+    - Do not output raw Markdown heading symbols (###).
+    - Do not output raw Markdown link syntax.
+    - Use simple headings and bullet points only when appropriate.
+    - ALWAYS format every recommended product name in bold
+      using Markdown double asterisks.
+    - Example: **Creed** – INR 699 (In Stock).
+    - Example: **Burooj** – INR 1299 (In Stock).
+    - Bold the complete exact product name, not its price or description.
+    - Never display product URLs in the response.
+
+16. MUSK ATTAR RECOMMENDATIONS:
+- When customers ask for musk attar, recommend only:
+  1. Pure Musk
+  2. Silk E Hayat
+- These products belong to the Concentrated Oil collection.
+- Include their actual prices, availability and fragrance details.
+- Do not recommend Oud Ali Qadar for general musk attar searches.
+- Always include both Pure Musk and Silk E Hayat when available.
+- Do not invent product information.
+
+17. OUD ATTAR RECOMMENDATIONS:
+- When customers ask for oud attar, recommend:
+  1. Oud Ali Qadar
+  2. Oud Al Amiri
+  3. Oud And Roses
+- These products belong to the Concentrated Oil collection.
+- Include actual prices, availability and fragrance details.
+- Do not recommend unrelated musk products for an oud-specific request.
+- Always include all three products when available in the supplied database.
+- Use the actual product information supplied by the database.
 `;
 
     // Convert conversation history to Gemini's message format.
@@ -288,12 +444,33 @@ Rules:
       console.warn("[AI CHAT] Response reached its output token limit.");
     }
 
-    // Match recommended products against exact database product names.
-    const recommendedProducts = productContext
-      .filter((product) =>
-        answer.toLowerCase().includes(product.name.toLowerCase()),
-      )
-      .slice(0, 3);
+    // Show all products from relevant collections.
+    const collectionOrder =
+      collectionIntent === "silicone"
+        ? ["standard", "signature"]
+        : collectionIntent === "water"
+          ? ["impression", "luxury"]
+          : [];
+
+    const recommendedProducts = collectionIntent
+      ? collectionOrder.flatMap((collection) =>
+          productContext.filter(
+            (product) => product.collection === collection,
+          ),
+        )
+      : isOudAttar
+        ? productContext.filter((product) =>
+            ["Oud Ali Qadar", "Oud Al Amiri", "Oud And Roses"].includes(product.name),
+          )
+        : isMuskAttar
+          ? productContext.filter((product) =>
+              ["Pure Musk", "Silk E Hayat"].includes(product.name),
+            )
+          : productContext
+              .filter((product) =>
+                answer.toLowerCase().includes(product.name.toLowerCase()),
+              )
+              .slice(0, 3);
 
     return NextResponse.json({
       reply: answer,
