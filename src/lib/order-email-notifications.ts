@@ -18,11 +18,22 @@ export async function sendOrderConfirmationEmail(orderId: string) {
       },
     });
 
-    if (!order || order.paymentStatus !== "PAID") {
+    if (
+      !order ||
+      (
+        order.paymentStatus !== "PAID" &&
+        !(order.paymentMethod === "COD" && order.status === "CONFIRMED")
+      )
+    ) {
       return;
     }
 
-    pushPromise = sendOrderConfirmationPush(order);
+    if (order.userId !== null) {
+      pushPromise = sendOrderConfirmationPush({
+        ...order,
+        userId: order.userId,
+      });
+    }
 
     // Create or retrieve the notification record.
     const notification = await prisma.emailNotification.upsert({

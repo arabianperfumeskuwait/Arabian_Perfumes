@@ -1,12 +1,20 @@
 
-import { createHmac, timingSafeEqual } from "node:crypto";
+import {
+  createHash,
+  createHmac,
+  timingSafeEqual,
+} from "node:crypto";
+
 import { NextResponse } from "next/server";
 import { sendOrderConfirmationEmail } from "@/lib/order-email-notifications";
 import { prisma } from "@/lib/prisma";
 import { getCheckoutUser, getRazorpayClient } from "@/lib/checkout-server";
 
 function safeCompareHex(expected: string, received: string): boolean {
-  if (!/^[a-f0-9]+$/i.test(received) || expected.length !== received.length) {
+  if (
+    !/^[a-f0-9]{64}$/i.test(expected) ||
+    !/^[a-f0-9]{64}$/i.test(received)
+  ) {
     return false;
   }
 
@@ -19,19 +27,12 @@ function safeCompareHex(expected: string, received: string): boolean {
 export async function POST(request: Request) {
   try {
     const user = await getCheckoutUser();
-
-    if (!user) {
-      return NextResponse.json(
-        { error: "Please sign in to verify your payment." },
-        { status: 401 },
-      );
-    }
-
     const body = await request.json();
 
     const razorpayOrderId = body?.razorpay_order_id;
     const razorpayPaymentId = body?.razorpay_payment_id;
     const razorpaySignature = body?.razorpay_signature;
+    const guestAccessToken = body?.guestAccessToken;
 
     if (
       typeof razorpayOrderId !== "string" ||
@@ -44,9 +45,10 @@ export async function POST(request: Request) {
       );
     }
 
+    // Find the Razorpay order first, then independently authorize
+    // either its registered customer or its guest access token.
     const order = await prisma.order.findFirst({
       where: {
-        userId: user.id,
         razorpayOrderId,
         paymentMethod: "RAZORPAY",
       },
@@ -57,6 +59,37 @@ export async function POST(request: Request) {
         { error: "Order not found." },
         { status: 404 },
       );
+    }
+
+    if (order.userId !== null) {
+      if (!user || user.id !== order.userId) {
+        return NextResponse.json(
+          { error: "You are not authorized to verify this order." },
+          { status: 403 },
+        );
+      }
+    } else {
+      if (
+        typeof guestAccessToken !== "string" ||
+        guestAccessToken.length < 32 ||
+        !order.guestAccessTokenHash
+      ) {
+        return NextResponse.json(
+          { error: "Guest order authorization is invalid." },
+          { status: 403 },
+        );
+      }
+
+      const receivedTokenHash = createHash("sha256")
+        .update(guestAccessToken)
+        .digest("hex");
+
+      if (!safeCompareHex(order.guestAccessTokenHash, receivedTokenHash)) {
+        return NextResponse.json(
+          { error: "Guest order authorization is invalid." },
+          { status: 403 },
+        );
+      }
     }
 
     if (order.paymentStatus === "PAID") {
@@ -104,7 +137,8 @@ export async function POST(request: Request) {
     if (payment.status !== "captured") {
       return NextResponse.json(
         {
-          error: "Payment is authorised but not yet captured. Please wait for confirmation.",
+          error:
+            "Payment is authorised but not yet captured. Please wait for confirmation.",
           paymentStatus: payment.status,
         },
         { status: 409 },
@@ -151,7 +185,7 @@ export async function POST(request: Request) {
               oldStatus: latest.status,
               newStatus: "CONFIRMED",
               note: "Razorpay payment successfully verified and captured.",
-              changedBy: user.email,
+              changedBy: user?.email ?? order.email,
             },
           },
         },
@@ -180,7 +214,10 @@ export async function POST(request: Request) {
     console.error("Razorpay verification error:", error);
 
     return NextResponse.json(
-      { error: "Unable to verify payment. Please contact support if money was deducted." },
+      {
+        error:
+          "Unable to verify payment. Please contact support if money was deducted.",
+      },
       { status: 500 },
     );
   }

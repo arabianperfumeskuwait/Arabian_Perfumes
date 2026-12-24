@@ -27,6 +27,18 @@ export default function CartPage() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
   const [couponCode, setCouponCode] = useState("");
+  type AvailableCoupon = {
+    code: string;
+    discountType: string;
+    discountValue: number;
+    minimumOrderAmount: number;
+    maximumDiscount: number | null;
+  };
+
+  const [availableCoupons, setAvailableCoupons] = useState<
+    AvailableCoupon[]
+  >([]);
+  const [couponsLoading, setCouponsLoading] = useState(false);
   const [appliedCoupon, setAppliedCoupon] =
     useState<AppliedCoupon | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
@@ -84,6 +96,40 @@ export default function CartPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    let active = true;
+
+    async function loadCoupons() {
+      setCouponsLoading(true);
+
+      try {
+        const response = await fetch("/api/coupons/validate", {
+          cache: "no-store",
+        });
+
+        const data = await response.json();
+
+        if (active && response.ok && data.success) {
+          setAvailableCoupons(data.coupons);
+        }
+      } catch (error) {
+        console.error("Unable to load coupons:", error);
+      } finally {
+        if (active) {
+          setCouponsLoading(false);
+        }
+      }
+    }
+
+    void loadCoupons();
+
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
 
   const subtotal = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -420,21 +466,32 @@ export default function CartPage() {
                   </div>
                 ) : (
                   <div className="flex gap-2">
-                    <input
-                      type="text"
+                    <select
                       value={couponCode}
                       onChange={(event) => setCouponCode(event.target.value)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter") {
-                          event.preventDefault();
-                          void handleApplyCoupon();
-                        }
-                      }}
-                      placeholder="Enter coupon code"
-                      maxLength={50}
-                      disabled={couponLoading}
-                      className="min-w-0 flex-1 border border-[#ded9d0] bg-[#f7f5f0] px-3 py-3 text-xs uppercase tracking-wider outline-none transition-colors placeholder:normal-case placeholder:tracking-normal focus:border-[#9a8259] disabled:opacity-60"
-                    />
+                      disabled={couponLoading || couponsLoading}
+                      className="min-w-0 flex-1 border border-[#ded9d0] bg-[#f7f5f0] px-3 py-3 text-xs outline-none focus:border-[#9a8259] disabled:opacity-60"
+                    >
+                      <option value="">
+                        {couponsLoading
+                          ? "Loading coupons..."
+                          : availableCoupons.length > 0
+                            ? "Select a coupon"
+                            : "No available coupons"}
+                      </option>
+
+                      {availableCoupons.map((coupon) => (
+                        <option key={coupon.code} value={coupon.code}>
+                          {coupon.code} —{" "}
+                          {coupon.discountType === "PERCENTAGE"
+                            ? `${coupon.discountValue}% OFF`
+                            : `₹${coupon.discountValue} OFF`}
+                          {coupon.minimumOrderAmount > 0
+                            ? ` (Min. ₹${coupon.minimumOrderAmount})`
+                            : ""}
+                        </option>
+                      ))}
+                    </select>
 
                     <button
                       type="button"

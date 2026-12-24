@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Order" ADD COLUMN     "fulfilmentMethod" TEXT NOT NULL DEFAULT 'DELIVERY',
+ALTER COLUMN "userId" DROP NOT NULL;

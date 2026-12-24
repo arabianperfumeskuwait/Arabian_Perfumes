@@ -36,6 +36,9 @@ export async function PATCH(request: Request, context: Context) {
 
     const data: Record<string, unknown> = {};
 
+    // All coupons have unlimited global usage.
+    data.usageLimit = null;
+
     if (body.isActive !== undefined) {
       if (typeof body.isActive !== "boolean") {
         return NextResponse.json(
@@ -80,15 +83,19 @@ export async function PATCH(request: Request, context: Context) {
       "discountValue",
       "minimumOrderAmount",
       "maximumDiscount",
-      "usageLimit",
     ] as const) {
       if (body[field] === undefined) continue;
 
       if (body[field] === null || body[field] === "") {
-        if (field === "maximumDiscount" || field === "usageLimit") {
+        if (field === "maximumDiscount") {
           data[field] = null;
           continue;
         }
+
+        return NextResponse.json(
+          { error: `Invalid ${field}.` },
+          { status: 400 },
+        );
       }
 
       const value = Number(body[field]);
@@ -100,14 +107,7 @@ export async function PATCH(request: Request, context: Context) {
         );
       }
 
-      if (field === "usageLimit" && (!Number.isInteger(value) || value < 1)) {
-        return NextResponse.json(
-          { error: "Usage limit must be a positive whole number." },
-          { status: 400 },
-        );
-      }
-
-      if (field !== "usageLimit" && value < 0) {
+      if (value < 0) {
         return NextResponse.json(
           { error: `${field} cannot be negative.` },
           { status: 400 },

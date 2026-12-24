@@ -43,7 +43,6 @@ const emptyForm = {
   discountValue: "",
   minimumOrderAmount: "0",
   maximumDiscount: "",
-  usageLimit: "",
   startsAt: "",
   expiresAt: "",
   isActive: true,
@@ -126,8 +125,6 @@ export default function CouponsPage() {
         coupon.maximumDiscount === null
           ? ""
           : String(coupon.maximumDiscount),
-      usageLimit:
-        coupon.usageLimit === null ? "" : String(coupon.usageLimit),
       startsAt: dateInput(coupon.startsAt),
       expiresAt: dateInput(coupon.expiresAt),
       isActive: coupon.isActive,
@@ -152,7 +149,6 @@ export default function CouponsPage() {
       maximumDiscount: form.maximumDiscount
         ? Number(form.maximumDiscount)
         : null,
-      usageLimit: form.usageLimit ? Number(form.usageLimit) : null,
       startsAt: form.startsAt
         ? new Date(form.startsAt).toISOString()
         : null,
@@ -439,21 +435,6 @@ export default function CouponsPage() {
               </label>
 
               <label className="text-xs uppercase tracking-wider text-[#77736c]">
-                Total Usage Limit
-                <input
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={form.usageLimit}
-                  onChange={(event) =>
-                    setForm({ ...form, usageLimit: event.target.value })
-                  }
-                  placeholder="Unlimited"
-                  className="mt-2 w-full border border-[#ded8cd] bg-[#fdfcf9] px-4 py-3 text-sm"
-                />
-              </label>
-
-              <label className="text-xs uppercase tracking-wider text-[#77736c]">
                 Start Date
                 <input
                   type="datetime-local"
@@ -491,8 +472,9 @@ export default function CouponsPage() {
             </div>
 
             <p className="mt-5 text-xs leading-6 text-[#8a795f]">
-              Leave maximum discount and usage limit empty for no limit.
-              Dates are optional. Percentage discounts are capped at 100%.
+              Global coupon usage is unlimited.
+              Maximum discount is optional. Dates are optional.
+              Percentage discounts are capped at 100%.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
@@ -558,15 +540,10 @@ export default function CouponsPage() {
                 coupon.startsAt !== null &&
                 new Date(coupon.startsAt) > new Date();
 
-              const limitReached =
-                coupon.usageLimit !== null &&
-                coupon.usedCount >= coupon.usageLimit;
-
               const available =
                 coupon.isActive &&
                 !expired &&
-                !notStarted &&
-                !limitReached;
+                !notStarted;
 
               return (
                 <article
@@ -609,8 +586,7 @@ export default function CouponsPage() {
                             : money(coupon.maximumDiscount)}
                         </p>
                         <p>
-                          Usage: {coupon.usedCount} /{" "}
-                          {coupon.usageLimit ?? "Unlimited"}
+                          Total redemptions: {coupon.usedCount}
                         </p>
                         <p>
                           Redemption records: {coupon._count.redemptions}
@@ -716,7 +692,7 @@ export default function CouponsPage() {
         <div className="mt-10 border-t border-[#d8d1c4] pt-5 text-xs leading-6 text-[#999187]">
           Coupon records are stored in your Neon PostgreSQL database.
           Checkout continues to validate coupon dates, minimum order value,
-          discount limits and usage limits.
+          discount limits and customer redemption eligibility.
         </div>
       </div>
     </main>

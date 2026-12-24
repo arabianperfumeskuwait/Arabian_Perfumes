@@ -110,7 +110,7 @@ export async function GET(
 
         user: {
           ...order.user,
-          createdAt: order.user.createdAt.toISOString(),
+          createdAt: order.user?.createdAt?.toISOString() ?? null,
         },
       },
     });
@@ -124,6 +124,7 @@ export async function GET(
   }
 }
 
+
 const DELIVERY_STATUS_FLOW = [
   "CONFIRMED",
   "PROCESSING",
@@ -132,6 +133,15 @@ const DELIVERY_STATUS_FLOW = [
   "OUT_FOR_DELIVERY",
   "DELIVERED",
 ] as const;
+
+const PICKUP_STATUS_FLOW = [
+  "CONFIRMED",
+  "PROCESSING",
+  "READY_FOR_PICKUP",
+  "PICKED_UP",
+] as const;
+
+const TERMINAL_STATUSES = ["DELIVERED", "PICKED_UP", "CANCELLED"] as const;
 
 export async function PATCH(
   request: Request,
@@ -156,16 +166,11 @@ export async function PATCH(
   try {
     const { id } = await params;
     const body = await request.json();
-    const newStatus = body.status;
+    const newStatus = body?.status;
 
-    if (
-      typeof newStatus !== "string" ||
-      !DELIVERY_STATUS_FLOW.includes(
-        newStatus as (typeof DELIVERY_STATUS_FLOW)[number],
-      )
-    ) {
+    if (typeof newStatus !== "string") {
       return NextResponse.json(
-        { error: "Invalid delivery status." },
+        { error: "Invalid order status." },
         { status: 400 },
       );
     }
@@ -180,6 +185,7 @@ export async function PATCH(
           status: true,
           paymentStatus: true,
           paymentMethod: true,
+          fulfilmentMethod: true,
         },
       });
 
@@ -202,7 +208,27 @@ export async function PATCH(
 
       if (order.status === "PAYMENT_FAILED") {
         return {
-          error: "Failed-payment orders cannot be updated for delivery.",
+          error: "Failed-payment orders cannot be updated.",
+          status: 400,
+        };
+      }
+
+      const isPickup = order.fulfilmentMethod === "SELF_PICKUP";
+
+      const statusFlow = isPickup
+        ? PICKUP_STATUS_FLOW
+        : DELIVERY_STATUS_FLOW;
+
+      const allowedStatuses: readonly string[] = [
+        ...statusFlow,
+        "CANCELLED",
+      ];
+
+      if (!allowedStatuses.includes(newStatus)) {
+        return {
+          error: isPickup
+            ? "Invalid self-pickup status."
+            : "Invalid delivery status.",
           status: 400,
         };
       }
@@ -218,37 +244,55 @@ export async function PATCH(
         };
       }
 
-      const currentIndex = DELIVERY_STATUS_FLOW.indexOf(
-        order.status as (typeof DELIVERY_STATUS_FLOW)[number],
-      );
-
-      const newIndex = DELIVERY_STATUS_FLOW.indexOf(
-        newStatus as (typeof DELIVERY_STATUS_FLOW)[number],
-      );
-
-      if (currentIndex === -1) {
+      if (
+        (TERMINAL_STATUSES as readonly string[]).includes(order.status)
+      ) {
         return {
-          error: "This order cannot enter the delivery workflow from its current status.",
+          error: "This order has already reached a final status.",
           status: 400,
         };
       }
 
-      if (newIndex < currentIndex) {
+      if (
+        newStatus === "CANCELLED" &&
+        order.fulfilmentMethod === "DELIVERY" &&
+        ["SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED"].includes(order.status)
+      ) {
         return {
-          error: "Delivery status cannot move backwards.",
+          error: "Orders cannot be cancelled after shipment.",
           status: 400,
         };
       }
 
-      if (newIndex !== currentIndex + 1) {
-        return {
-          error: "Please update the next delivery status in sequence.",
-          status: 400,
-        };
+      // Cancellation is allowed from any non-terminal status.
+      if (newStatus !== "CANCELLED") {
+        const currentIndex = (
+          statusFlow as readonly string[]
+        ).indexOf(order.status);
+
+        const newIndex = (
+          statusFlow as readonly string[]
+        ).indexOf(newStatus);
+
+        if (currentIndex === -1) {
+          return {
+            error: "This order cannot enter the selected workflow from its current status.",
+            status: 400,
+          };
+        }
+
+        if (newIndex !== currentIndex + 1) {
+          return {
+            error:
+              newIndex < currentIndex
+                ? "Order status cannot move backwards."
+                : "Please update the next order status in sequence.",
+            status: 400,
+          };
+        }
       }
 
-      // Conditional update prevents concurrent status changes
-      // from overwriting one another.
+      // Conditional update prevents concurrent status changes.
       const updateResult = await tx.order.updateMany({
         where: {
           id,
@@ -260,22 +304,30 @@ export async function PATCH(
       });
 
       if (updateResult.count !== 1) {
-        throw new Error("Order status changed concurrently. Please refresh.");
+        throw new Error(
+          "Order status changed concurrently. Please refresh.",
+        );
       }
+
+      const formattedStatus = newStatus.replaceAll("_", " ");
 
       await tx.orderStatusHistory.create({
         data: {
           orderId: id,
           oldStatus: order.status,
           newStatus,
-          note: `Delivery status updated to ${newStatus.replaceAll("_", " ")}.`,
+          note: isPickup
+            ? `Self-pickup status updated to ${formattedStatus}.`
+            : `Delivery status updated to ${formattedStatus}.`,
           changedBy: actorEmail,
         },
       });
 
       return {
         success: true,
-        message: "Delivery status updated successfully.",
+        message: isPickup
+          ? "Self-pickup status updated successfully."
+          : "Delivery status updated successfully.",
         order: {
           id,
           status: newStatus,
@@ -292,10 +344,10 @@ export async function PATCH(
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error("Admin order status update failed:", error);
+    console.error("Order status update failed:", error);
 
     return NextResponse.json(
-      { error: "Unable to update delivery status." },
+      { error: "Unable to update order status." },
       { status: 500 },
     );
   }

@@ -162,6 +162,8 @@ function OrderDetailsContent() {
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
   const [paymentMessage, setPaymentMessage] = useState("");
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelMessage, setCancelMessage] = useState("");
   const [scriptReady, setScriptReady] = useState(
     typeof window !== "undefined" && !!window.Razorpay
   );
@@ -341,6 +343,49 @@ function OrderDetailsContent() {
     }
   }
 
+  async function handleCancelOrder() {
+    if (!order || cancelling) return;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to cancel order ${order.orderNumber}?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setCancelling(true);
+      setCancelMessage("");
+
+      const response = await fetch(
+        `/api/account/orders/${encodeURIComponent(order.id)}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ action: "CANCEL" }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to cancel order.");
+      }
+
+      setCancelMessage(data.message);
+      window.location.reload();
+    } catch (error) {
+      setCancelMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to cancel order. Please try again."
+      );
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   if (loading) {
     return (
       <main className="min-h-screen bg-[#faf9f6] flex items-center justify-center">
@@ -389,6 +434,15 @@ function OrderDetailsContent() {
     order.statusHistory,
   );
 
+  const canCancelOrder =
+    order.status !== "CANCELLED" &&
+    order.status !== "DELIVERED" &&
+    order.status !== "PICKED_UP" &&
+    (
+      order.shippingMethod === "SELF_PICKUP" ||
+      !["SHIPPED", "OUT_FOR_DELIVERY"].includes(order.status)
+    );
+
   return (
     <main className="min-h-screen bg-[#faf9f6] px-5 py-10 text-[#171614] sm:px-10 lg:px-20">
       <div className="mx-auto max-w-5xl">
@@ -425,6 +479,53 @@ function OrderDetailsContent() {
             Placed on {formatDate(order.createdAt)}
           </p>
         </header>
+
+        {canCancelOrder && (
+          <section className="mb-8 border border-[#ded9d0] bg-white p-5 sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="font-serif text-xl">Cancel Order</h2>
+
+                <p className="mt-2 text-sm text-[#77736b]">
+                  {order.shippingMethod === "SELF_PICKUP"
+                    ? "You can cancel this order before it is picked up."
+                    : "You can cancel this order before it is shipped."}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCancelOrder}
+                disabled={cancelling}
+                className="inline-flex items-center justify-center gap-2 border border-red-300 px-6 py-3 text-sm text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {cancelling ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin" />
+                    Cancelling...
+                  </>
+                ) : (
+                  "Cancel Order"
+                )}
+              </button>
+            </div>
+
+            {cancelMessage && (
+              <p className="mt-4 text-sm text-red-700" role="status">
+                {cancelMessage}
+              </p>
+            )}
+          </section>
+        )}
+
+        {order.status === "CANCELLED" && (
+          <section className="mb-8 border border-[#ded9d0] bg-white p-5 sm:p-7">
+            <h2 className="font-serif text-xl">Order Cancelled</h2>
+            <p className="mt-2 text-sm text-[#77736b]">
+              This order has been cancelled.
+            </p>
+          </section>
+        )}
 
         {order.status === "PENDING" &&
           order.paymentStatus === "PENDING" &&
@@ -595,36 +696,69 @@ function OrderDetailsContent() {
           </p>
         </section>
 
-        {/* SHIPPING ADDRESS */}
+        {/* SHIPPING ADDRESS / SELF PICKUP */}
 
         <section className="mb-8 border border-[#ded9d0] bg-white p-5 sm:p-7">
           <div className="mb-5 flex items-center gap-3">
             <MapPin size={19} className="text-[#b59a69]" />
-            <h2 className="font-serif text-xl">Delivery Address</h2>
+            <h2 className="font-serif text-xl">
+              {order.shippingMethod === "SELF_PICKUP"
+                ? "Self Pickup"
+                : "Delivery Address"}
+            </h2>
           </div>
 
-          <p className="text-sm font-medium">
-            {order.shippingFullName}
-          </p>
+          {order.shippingMethod === "SELF_PICKUP" ? (
+            <>
+              <div>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#a58a5d]">
+                  Customer Details
+                </p>
 
-          <div className="mt-2 space-y-1 text-sm text-[#77736b]">
-            {address.map((line, index) => (
-              <p key={`${index}-${line}`}>{line}</p>
-            ))}
-          </div>
+                <p className="text-sm font-medium">
+                  {order.shippingFullName}
+                </p>
 
-          <p className="mt-4 text-sm text-[#77736b]">
-            Phone: {order.shippingPhone || order.phone}
-          </p>
+                <p className="mt-2 text-sm text-[#77736b]">
+                  Phone: {order.shippingPhone || order.phone}
+                </p>
 
-          <p className="mt-1 text-sm text-[#77736b]">
-            Email: {order.email}
-          </p>
+                <p className="mt-1 text-sm text-[#77736b]">
+                  Email: {order.email}
+                </p>
+              </div>
 
-          {order.shippingMethod && (
-            <p className="mt-3 text-xs text-[#999184]">
-              Shipping Method: {formatLabel(order.shippingMethod)}
-            </p>
+              <div className="mt-6 border-t border-[#eee9e1] pt-5">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#a58a5d]">
+                  Pickup Location
+                </p>
+
+                <p className="text-sm leading-6 text-[#77736b]">
+                  B-801, 38 Park Majestic, Undri, Pune,
+                  Maharashtra, India, 411060
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-medium">
+                {order.shippingFullName}
+              </p>
+
+              <div className="mt-2 space-y-1 text-sm text-[#77736b]">
+                {address.map((line, index) => (
+                  <p key={`${index}-${line}`}>{line}</p>
+                ))}
+              </div>
+
+              <p className="mt-4 text-sm text-[#77736b]">
+                Phone: {order.shippingPhone || order.phone}
+              </p>
+
+              <p className="mt-1 text-sm text-[#77736b]">
+                Email: {order.email}
+              </p>
+            </>
           )}
         </section>
 

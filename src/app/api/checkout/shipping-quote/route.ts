@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
-import { getCheckoutUser, getShippingFeeForAddress } from "@/lib/checkout-server";
+import {
+  getCheckoutUser,
+  getFreeDeliveryLaunchAt,
+  getShippingFeeForAddress,
+} from "@/lib/checkout-server";
 
 export async function POST(request: Request) {
   try {
@@ -38,13 +42,32 @@ export async function POST(request: Request) {
       );
     }
 
-    const quote = await getShippingFeeForAddress(address);
+    const [quote, launchAt] = await Promise.all([
+      getShippingFeeForAddress(address),
+      Promise.resolve(getFreeDeliveryLaunchAt()),
+    ]);
+
+    const usedBenefits = await prisma.order.count({
+      where: {
+        userId: user.id,
+        freeDeliveryOffer: true,
+        shippingMethod: "STANDARD",
+        createdAt: { gte: launchAt },
+        status: { not: "PAYMENT_FAILED" },
+        paymentStatus: { not: "FAILED" },
+      },
+    });
+
+    const freeDeliveriesRemaining = Math.max(0, 3 - usedBenefits);
+    const freeDeliveryAvailable = freeDeliveriesRemaining > 0;
 
     return NextResponse.json({
       success: true,
       distanceMeters: quote.distanceMeters,
       distanceKm: Number((quote.distanceMeters / 1000).toFixed(2)),
-      shippingFeePaise: quote.shippingFeePaise,
+      shippingFeePaise: freeDeliveryAvailable ? 0 : quote.shippingFeePaise,
+      freeDeliveryAvailable,
+      freeDeliveriesRemaining,
       currency: "INR",
     });
   } catch (error) {

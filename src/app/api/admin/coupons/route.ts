@@ -114,10 +114,6 @@ export async function POST(request: Request) {
       body.maximumDiscount === null || body.maximumDiscount === ""
         ? null
         : validNumber(body.maximumDiscount);
-    const usageLimit =
-      body.usageLimit === null || body.usageLimit === ""
-        ? null
-        : validNumber(body.usageLimit);
     const startsAt = validDate(body.startsAt);
     const expiresAt = validDate(body.expiresAt);
 
@@ -163,16 +159,6 @@ export async function POST(request: Request) {
       );
     }
 
-    if (
-      usageLimit !== null &&
-      (!Number.isInteger(usageLimit) || usageLimit < 1)
-    ) {
-      return NextResponse.json(
-        { error: "Usage limit must be a positive whole number." },
-        { status: 400 },
-      );
-    }
-
     if (startsAt === undefined || expiresAt === undefined) {
       return NextResponse.json(
         { error: "Invalid coupon date." },
@@ -194,7 +180,7 @@ export async function POST(request: Request) {
         discountValue,
         minimumOrderAmount,
         maximumDiscount,
-        usageLimit,
+        usageLimit: null,
         startsAt,
         expiresAt,
         isActive: body.isActive !== false,

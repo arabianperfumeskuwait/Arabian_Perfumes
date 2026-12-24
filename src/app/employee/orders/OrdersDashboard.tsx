@@ -20,6 +20,7 @@ type Order = {
   totalAmount: number;
   currency: string;
   createdAt: string;
+  fulfilmentMethod: "DELIVERY" | "SELF_PICKUP";
   user: {
     name: string | null;
     email: string | null;
@@ -317,6 +318,7 @@ export default function OrdersDashboard() {
                     <th className="px-5 py-4">Order</th>
                     <th className="px-5 py-4">Customer</th>
                     <th className="px-5 py-4">Products</th>
+                    <th className="px-5 py-4">Fulfilment</th>
                     <th className="px-5 py-4">Total</th>
                     <th className="px-5 py-4">Payment</th>
                     <th className="px-5 py-4">Order Status</th>
@@ -341,7 +343,7 @@ export default function OrdersDashboard() {
 
                       <td className="px-5 py-5">
                         <p className="text-sm">
-                          {order.user.name || "Customer"}
+                          {order.user?.name || "Customer"}
                         </p>
                         <p className="mt-1 text-xs text-[#77736c]">
                           {order.email}
@@ -380,6 +382,18 @@ export default function OrdersDashboard() {
                             </div>
                           ))}
                         </div>
+                      </td>
+
+                      <td className="px-5 py-5">
+                        {order.fulfilmentMethod === "SELF_PICKUP" ? (
+                          <span className="inline-flex whitespace-nowrap rounded-md bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">
+                            SELF PICKUP
+                          </span>
+                        ) : (
+                          <span className="inline-flex whitespace-nowrap rounded-md bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700">
+                            HOME DELIVERY
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-5 py-5">
@@ -423,12 +437,34 @@ export default function OrdersDashboard() {
                             }
                             className="w-44 border border-[#ded8cd] bg-[#fdfcf9] px-3 py-2 text-xs outline-none focus:border-[#a58a5d] disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            <option value="CONFIRMED">Confirmed</option>
-                            <option value="PROCESSING">Processing</option>
-                            <option value="PACKED">Packed</option>
-                            <option value="SHIPPED">Shipped</option>
-                            <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
-                            <option value="DELIVERED">Delivered</option>
+                            {order.fulfilmentMethod === "SELF_PICKUP" ? (
+                              <>
+                                <option value="CONFIRMED">Confirmed</option>
+                                <option value="PROCESSING">Processing</option>
+                                <option value="READY_FOR_PICKUP">Ready for Pickup</option>
+                                <option value="PICKED_UP">Picked Up</option>
+                                <option value="CANCELLED">Cancelled</option>
+                              </>
+                            ) : (
+                              <>
+                                <option value="CONFIRMED">Confirmed</option>
+                                <option value="PROCESSING">Processing</option>
+                                <option value="PACKED">Packed</option>
+                                <option value="SHIPPED">Shipped</option>
+                                <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
+                                <option value="DELIVERED">Delivered</option>
+                                <option
+                                  value="CANCELLED"
+                                  disabled={[
+                                    "SHIPPED",
+                                    "OUT_FOR_DELIVERY",
+                                    "DELIVERED",
+                                  ].includes(order.status)}
+                                >
+                                  Cancelled
+                                </option>
+                              </>
+                            )}
                           </select>
 
                           {updatingOrderId === order.id && (

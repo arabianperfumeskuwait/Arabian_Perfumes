@@ -13,8 +13,8 @@ export const signatureProducts: PerfumeProduct[] = [
     galleryImages: [
       "/images/optimized/Addiction 5.webp",
       "/images/optimized/Addiction 2.webp",
-      "/images/optimized/Addiction 3.webp",
-      "/images/optimized/Addiction 4.webp"
+      "/images/optimized/Addiction 4.webp",
+      "/images/optimized/Addiction 3.webp"
     ],
     stockStatus: "IN_STOCK",
     tagline: "",

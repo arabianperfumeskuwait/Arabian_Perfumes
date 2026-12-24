@@ -1,0 +1,2 @@
+ALTER TABLE "Order"
+ADD COLUMN "freeDeliveryOffer" BOOLEAN NOT NULL DEFAULT false;

@@ -172,3 +172,19 @@ export function isValidIdempotencyKey(value: unknown): value is string {
     /^[a-zA-Z0-9_-]+$/.test(value)
   );
 }
+
+export function getFreeDeliveryLaunchAt(): Date {
+  const value = process.env.FREE_DELIVERY_LAUNCH_AT;
+
+  if (!value) {
+    throw new Error("FREE_DELIVERY_LAUNCH_AT is not configured.");
+  }
+
+  const launchAt = new Date(value);
+
+  if (Number.isNaN(launchAt.getTime())) {
+    throw new Error("FREE_DELIVERY_LAUNCH_AT is invalid.");
+  }
+
+  return launchAt;
+}

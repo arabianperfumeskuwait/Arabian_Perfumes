@@ -244,8 +244,10 @@ model Order {
   id          String @id @default(cuid())
   orderNumber String @unique
 
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  guestAccessTokenHash String? @unique
 
   email String
   phone String
@@ -263,7 +265,9 @@ model Order {
 
   discountCode String?
 
-  shippingMethod String @default("STANDARD")
+  shippingMethod    String  @default("STANDARD")
+  fulfilmentMethod  String  @default("DELIVERY")
+  freeDeliveryOffer Boolean @default(false)
 
   shippingFullName     String
   shippingPhone        String

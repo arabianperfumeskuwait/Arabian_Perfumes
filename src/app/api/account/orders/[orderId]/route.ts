@@ -136,3 +136,127 @@ export async function GET(
     );
   }
 }
+
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ orderId: string }> }
+) {
+  try {
+    const user = await getCheckoutUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "Please sign in to cancel this order." },
+        { status: 401 }
+      );
+    }
+
+    const { orderId } = await params;
+    const body = await request.json().catch(() => ({}));
+
+    if (body.action !== "CANCEL") {
+      return NextResponse.json(
+        { success: false, message: "Invalid order action." },
+        { status: 400 }
+      );
+    }
+
+    const order = await prisma.order.findFirst({
+      where: {
+        id: orderId,
+        userId: user.id,
+      },
+      select: {
+        id: true,
+        orderNumber: true,
+        status: true,
+        shippingMethod: true,
+      },
+    });
+
+    if (!order) {
+      return NextResponse.json(
+        { success: false, message: "Order not found." },
+        { status: 404 }
+      );
+    }
+
+    if (
+      ["CANCELLED", "DELIVERED", "PICKED_UP"].includes(order.status)
+    ) {
+      return NextResponse.json(
+        { success: false, message: "This order can no longer be cancelled." },
+        { status: 400 }
+      );
+    }
+
+    // Home delivery cannot be cancelled after shipment.
+    if (
+      order.shippingMethod !== "SELF_PICKUP" &&
+      ["SHIPPED", "OUT_FOR_DELIVERY"].includes(order.status)
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Home delivery orders cannot be cancelled after shipment.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const previousStatus = order.status;
+
+    await prisma.$transaction(async (tx) => {
+      const result = await tx.order.updateMany({
+        where: {
+          id: order.id,
+          userId: user.id,
+          status: previousStatus,
+        },
+        data: {
+          status: "CANCELLED",
+        },
+      });
+
+      if (result.count !== 1) {
+        throw new Error("ORDER_STATUS_CHANGED");
+      }
+
+      await tx.orderStatusHistory.create({
+        data: {
+          orderId: order.id,
+          oldStatus: previousStatus,
+          newStatus: "CANCELLED",
+          note: "Order cancelled by customer.",
+        },
+      });
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "Your order has been cancelled successfully.",
+    });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "ORDER_STATUS_CHANGED"
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "The order status has changed. Please refresh and try again.",
+        },
+        { status: 409 }
+      );
+    }
+
+    console.error("Customer order cancellation error:", error);
+
+    return NextResponse.json(
+      { success: false, message: "Unable to cancel this order." },
+      { status: 500 }
+    );
+  }
+}
+

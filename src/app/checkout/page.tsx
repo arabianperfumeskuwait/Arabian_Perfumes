@@ -199,7 +199,16 @@ export default function CheckoutPage() {
   const [selectedPickupLocation, setSelectedPickupLocation] = useState("");
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [guestDetails, setGuestDetails] = useState({
+    name: "",
+    email: "",
+    phone: "",
+  });
+  const [showGuestContactForm, setShowGuestContactForm] = useState(false);
+  const guestAccessToken = useRef<string | null>(null);
   const [shippingFeePaise, setShippingFeePaise] = useState(0);
+  const [freeDeliveryAvailable, setFreeDeliveryAvailable] = useState(false);
+  const [freeDeliveriesRemaining, setFreeDeliveriesRemaining] = useState(0);
   const [shippingQuoteLoading, setShippingQuoteLoading] = useState(false);
   const [shippingQuoteError, setShippingQuoteError] = useState("");
   const [couponCode, setCouponCode] = useState("");
@@ -344,7 +353,7 @@ export default function CheckoutPage() {
   }, []);
 
   useEffect(() => {
-    if (!cartItems.length) return;
+    if (!cartItems.length || !isAuthenticated) return;
 
     const trackInitiateCheckout = () => {
       if (initiateCheckoutTracked.current) return;
@@ -387,16 +396,16 @@ export default function CheckoutPage() {
       }
     };
 
-  trackInitiateCheckout();
+    trackInitiateCheckout();
 
-  window.addEventListener("oude:consent-updated", trackInitiateCheckout);
-  window.addEventListener("oude:meta-pixel-ready", trackInitiateCheckout);
+    window.addEventListener("oude:consent-updated", trackInitiateCheckout);
+    window.addEventListener("oude:meta-pixel-ready", trackInitiateCheckout);
 
-  return () => {
-    window.removeEventListener("oude:consent-updated", trackInitiateCheckout);
-    window.removeEventListener("oude:meta-pixel-ready", trackInitiateCheckout);
-  };
-}, [cartItems]);
+    return () => {
+      window.removeEventListener("oude:consent-updated", trackInitiateCheckout);
+      window.removeEventListener("oude:meta-pixel-ready", trackInitiateCheckout);
+    };
+  }, [cartItems, isAuthenticated]);
 
   useEffect(() => {
     if (cartItems.length === 0) return;
@@ -481,6 +490,12 @@ export default function CheckoutPage() {
 
         if (!session?.user) {
           setIsAuthenticated(false);
+          setFulfilmentMethod("SELF_PICKUP");
+          setAddresses([]);
+          setSelectedAddress("");
+          setCouponCode("");
+          setCouponDiscountPaise(0);
+          setCouponMessage("");
           setError("");
           return;
         }
@@ -540,6 +555,8 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (fulfilmentMethod === "SELF_PICKUP") {
       setShippingFeePaise(0);
+      setFreeDeliveryAvailable(false);
+      setFreeDeliveriesRemaining(0);
       setShippingQuoteError("");
       setShippingQuoteLoading(false);
       return;
@@ -547,6 +564,8 @@ export default function CheckoutPage() {
 
     if (!selectedAddress || !isAuthenticated) {
       setShippingFeePaise(0);
+      setFreeDeliveryAvailable(false);
+      setFreeDeliveriesRemaining(0);
       setShippingQuoteError("");
       setShippingQuoteLoading(false);
       return;
@@ -579,13 +598,19 @@ export default function CheckoutPage() {
           );
         }
 
-        setShippingFeePaise(data.shippingFeePaise);
+        setShippingFeePaise(data.shippingFeePaise ?? 0);
+        setFreeDeliveryAvailable(data.freeDeliveryAvailable === true);
+        setFreeDeliveriesRemaining(
+          Number(data.freeDeliveriesRemaining ?? 0),
+        );
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") {
           return;
         }
 
         setShippingFeePaise(0);
+        setFreeDeliveryAvailable(false);
+        setFreeDeliveriesRemaining(0);
         setShippingQuoteError(
           error instanceof Error
             ? error.message
@@ -644,11 +669,36 @@ export default function CheckoutPage() {
 
   async function handleCheckout(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!isAuthenticated) {
-      setError("Please sign in before proceeding to payment.");
-      return;
-    }
+
     setError("");
+    setSuccessMessage("");
+
+    if (!isAuthenticated) {
+      if (fulfilmentMethod !== "SELF_PICKUP") {
+        setError("Guest checkout is available for Self Pickup only.");
+        return;
+      }
+
+      if (guestDetails.name.trim().length < 2) {
+        setError("Please enter your full name.");
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestDetails.email.trim())) {
+        setError("Please enter a valid email address.");
+        return;
+      }
+
+      if (!/^[+0-9][0-9\s()-]{6,19}$/.test(guestDetails.phone.trim())) {
+        setError("Please enter a valid phone number.");
+        return;
+      }
+
+      if (couponCode.trim()) {
+        setError("Coupons are not available for guest checkout.");
+        return;
+      }
+    }
     setSuccessMessage("");
 
     if (fulfilmentMethod === "DELIVERY") {
@@ -668,10 +718,12 @@ export default function CheckoutPage() {
       return;
     }
 
-    if (!selectedAddress) {
-      setError(fulfilmentMethod === "SELF_PICKUP"
-        ? "Please select a saved contact."
-        : "Please select a delivery address.");
+    if (isAuthenticated && !selectedAddress) {
+      setError(
+        fulfilmentMethod === "SELF_PICKUP"
+          ? "Please select a saved contact."
+          : "Please select a delivery address.",
+      );
       return;
     }
 
@@ -747,20 +799,38 @@ export default function CheckoutPage() {
             selectedSize: item.selectedSize,
             quantity: item.quantity,
           })),
-          addressId: selectedAddress,
+          addressId: isAuthenticated ? selectedAddress : null,
           fulfilmentMethod,
-          pickupLocationId: fulfilmentMethod === "SELF_PICKUP" ? selectedPickupLocation : null,
+          pickupLocationId:
+            fulfilmentMethod === "SELF_PICKUP"
+              ? selectedPickupLocation
+              : null,
           paymentMethod,
           idempotencyKey: idempotencyKey.current,
-          marketingConsent,
-          couponCode: couponCode || null,
-        }),
-      });
+          marketingConsent: isAuthenticated ? marketingConsent : false,
+          couponCode: isAuthenticated ? couponCode || null : null,
+          guestDetails: isAuthenticated
+            ? undefined
+            : {
+                name: guestDetails.name.trim(),
+                email: guestDetails.email.trim().toLowerCase(),
+                phone: guestDetails.phone.trim(),
+              },
+          }),
+        });
 
       const data = await response.json();
 
       if (!response.ok || !data.success) {
         throw new Error(data.error || "Unable to create your order.");
+      }
+
+      guestAccessToken.current = data.guestAccessToken ?? null;
+
+      if (!isAuthenticated && !guestAccessToken.current) {
+        throw new Error(
+          "Secure guest order access could not be established. Please contact support before retrying.",
+        );
       }
 
       if (paymentMethod === "COD") {
@@ -794,9 +864,15 @@ export default function CheckoutPage() {
         description: `Order ${data.order.orderNumber}`,
         order_id: data.razorpayOrderId,
         prefill: {
-          name: selected?.fullName || "",
-          email: "",
-          contact: selected?.phone || "",
+          name: isAuthenticated
+            ? selected?.fullName || ""
+            : guestDetails.name.trim(),
+          email: isAuthenticated
+            ? ""
+            : guestDetails.email.trim(),
+          contact: isAuthenticated
+            ? selected?.phone || ""
+            : guestDetails.phone.trim(),
         },
         theme: { color: "#9a8259" },
         handler: async (paymentResponse) => {
@@ -804,7 +880,12 @@ export default function CheckoutPage() {
             const verifyResponse = await fetch("/api/checkout/verify", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(paymentResponse),
+              body: JSON.stringify({
+                ...paymentResponse,
+                guestAccessToken: isAuthenticated
+                  ? undefined
+                  : guestAccessToken.current,
+              }),
             });
 
             const verifyData = await verifyResponse.json();
@@ -906,18 +987,21 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFulfilmentMethod("DELIVERY");
-                      setSelectedPickupLocation("");
-                      idempotencyKey.current = "";
-                    }}
-                    className={`border p-4 text-left transition-colors ${fulfilmentMethod === "DELIVERY" ? "border-[#9a8259] bg-[#f3f0e9]" : "border-[#ded9d0]"}`}
-                  >
-                    <span className="block text-sm font-medium">Home Delivery</span>
-                    <span className="mt-1 block text-xs text-[#77736b]">Deliver to your saved address</span>
-                  </button>
+                  {isAuthenticated && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFulfilmentMethod("DELIVERY");
+                        setSelectedPickupLocation("");
+                        setPaymentMethod("RAZORPAY");
+                        idempotencyKey.current = "";
+                      }}
+                      className={`border p-4 text-left transition-colors ${fulfilmentMethod === "DELIVERY" ? "border-[#9a8259] bg-[#f3f0e9]" : "border-[#ded9d0]"}`}
+                    >
+                      <span className="block text-sm font-medium">Home Delivery</span>
+                      <span className="mt-1 block text-xs text-[#77736b]">Deliver to your saved address</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -969,13 +1053,109 @@ export default function CheckoutPage() {
                   </div>
                 )}
 
-                {fulfilmentMethod === "SELF_PICKUP" && (
+                {!isAuthenticated && fulfilmentMethod === "SELF_PICKUP" && (
+                  <div className="mb-5 border border-[#ded9d0] bg-[#f3f0e9] p-5">
+                    {!showGuestContactForm ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowGuestContactForm(true)}
+                        className="w-full border border-[#9a8259] px-5 py-4 text-xs uppercase tracking-widest text-[#9a8259] transition hover:bg-[#eee9dc]"
+                      >
+                        + Add Contact Details
+                      </button>
+                    ) : (
+                      <>
+                        <div className="mb-5 flex items-center justify-between">
+                          <h3 className="heading-serif text-xl">Your Contact Details</h3>
+                          <button
+                            type="button"
+                            onClick={() => setShowGuestContactForm(false)}
+                            className="text-xs text-[#9a8259] underline"
+                          >
+                            Close
+                          </button>
+                        </div>
+
+                        <p className="mb-5 text-xs leading-5 text-[#77736b]">
+                          Enter your details so we can contact you about your pickup order.
+                        </p>
+
+                        <div className="grid gap-4">
+                          <label className="block">
+                            <span className="mb-2 block text-[9px] uppercase tracking-widest text-[#77736b]">
+                              Full Name
+                            </span>
+                            <input
+                              type="text"
+                              autoComplete="name"
+                              required
+                              maxLength={100}
+                              value={guestDetails.name}
+                              onChange={(event) =>
+                                setGuestDetails((current) => ({
+                                  ...current,
+                                  name: event.target.value,
+                                }))
+                              }
+                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
+                              placeholder="Enter your full name"
+                            />
+                          </label>
+
+                          <label className="block">
+                            <span className="mb-2 block text-[9px] uppercase tracking-widest text-[#77736b]">
+                              Email Address
+                            </span>
+                            <input
+                              type="email"
+                              autoComplete="email"
+                              required
+                              maxLength={254}
+                              value={guestDetails.email}
+                              onChange={(event) =>
+                                setGuestDetails((current) => ({
+                                  ...current,
+                                  email: event.target.value,
+                                }))
+                              }
+                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
+                              placeholder="Enter your email address"
+                            />
+                          </label>
+
+                          <label className="block">
+                            <span className="mb-2 block text-[9px] uppercase tracking-widest text-[#77736b]">
+                              Phone Number
+                            </span>
+                            <input
+                              type="tel"
+                              autoComplete="tel"
+                              required
+                              maxLength={20}
+                              value={guestDetails.phone}
+                              onChange={(event) =>
+                                setGuestDetails((current) => ({
+                                  ...current,
+                                  phone: event.target.value,
+                                }))
+                              }
+                              className="w-full border border-[#ded9d0] bg-[#f7f5f0] px-4 py-3 text-sm outline-none focus:border-[#9a8259]"
+                              placeholder="Enter your phone number"
+                            />
+                          </label>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+                
+                {isAuthenticated && fulfilmentMethod === "SELF_PICKUP" && (
                   <p className="mb-4 text-xs leading-5 text-[#77736b]">
                     Select a saved contact below. It will be used for order communication only, not as a delivery destination.
                   </p>
                 )}
 
-                {addresses.length > 0 && (
+                {isAuthenticated && addresses.length > 0 && (
                   <div className="grid gap-3 sm:grid-cols-2">
                     {addresses.map((address) => (
                       <button
@@ -1332,7 +1512,7 @@ export default function CheckoutPage() {
                   </div>
                 )}
 
-                {addresses.length === 0 && !showAddressForm && (
+                {isAuthenticated && addresses.length === 0 && !showAddressForm && (
                   <p className="mt-4 text-xs text-[#77736b]">
                     {fulfilmentMethod === "SELF_PICKUP"
                       ? "Add a contact address to your account before placing a pickup order."
@@ -1382,6 +1562,34 @@ export default function CheckoutPage() {
                       {paymentMethod === "RAZORPAY" && <Check size={12} />}
                     </span>
                   </button>
+                  {fulfilmentMethod === "SELF_PICKUP" && (
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod("COD")}
+                      className={`flex w-full items-center justify-between border p-5 text-left transition-colors ${
+                        paymentMethod === "COD"
+                          ? "border-[#9a8259] bg-[#f3f0e9]"
+                          : "border-[#ded9d0]"
+                      }`}
+                    >
+                      <div>
+                        <p className="text-sm font-medium">Cash on Delivery</p>
+                        <p className="mt-1 text-xs text-[#77736b]">
+                          Pay in cash when collecting your order from the store.
+                        </p>
+                      </div>
+
+                      <span
+                        className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                          paymentMethod === "COD"
+                            ? "border-[#9a8259] bg-[#9a8259] text-white"
+                            : "border-[#bdb6aa]"
+                        }`}
+                      >
+                        {paymentMethod === "COD" && <Check size={12} />}
+                      </span>
+                    </button>
+                  )}
                 </div>
               </section>
 
@@ -1449,18 +1657,31 @@ export default function CheckoutPage() {
                   </div>
                 )}
 
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#77736b]">Shipping</span>
-                  <span>
-                    {shippingQuoteLoading
-                      ? "Calculating..."
-                      : shippingQuoteError
-                        ? "Unable to calculate"
-                        : shippingFee === 0
-                          ? "Free"
-                          : formatPrice(shippingFee)}
-                  </span>
-                </div>
+                {fulfilmentMethod === "DELIVERY" &&
+                  !shippingQuoteLoading &&
+                  !shippingQuoteError &&
+                  freeDeliveryAvailable && (
+                    <div className="border border-[#c9b995] bg-[#eee9dc] p-4">
+                      <p className="text-sm font-medium text-[#665638]">
+                        Complimentary Delivery Applied
+                      </p>
+                      <p className="mt-1 text-xs leading-5 text-[#77736b]">
+                        You have {freeDeliveriesRemaining} free delivery{" "}
+                        {freeDeliveriesRemaining === 1 ? "benefit" : "benefits"} remaining
+                        after this order.
+                      </p>
+                    </div>
+                  )}
+
+                {fulfilmentMethod === "DELIVERY" &&
+                  !shippingQuoteLoading &&
+                  !shippingQuoteError &&
+                  !freeDeliveryAvailable && (
+                    <p className="text-xs text-[#77736b]">
+                      Your 3 free delivery benefits have been used. Standard delivery
+                      charges apply.
+                    </p>
+                  )}
 
                 {fulfilmentMethod === "DELIVERY" && !shippingQuoteLoading && !shippingQuoteError && (
                   <p className="text-[10px] text-[#77736b]">
@@ -1508,37 +1729,38 @@ export default function CheckoutPage() {
                 </p>
               )}
 
-              {!isAuthenticated ? (
-                <Link
-                  href="/signin?callbackUrl=%2Fcart"
-                  className="flex w-full items-center justify-center bg-[#9a8259] px-6 py-5 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#9a8259]"
-                >
-                  Sign In to Continue
-                </Link>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={
-                    submitting ||
-                    loading ||
-                    (fulfilmentMethod === "DELIVERY" &&
-                      (shippingQuoteLoading || !!shippingQuoteError)) ||
-                    !selectedAddress ||
-                    (fulfilmentMethod === "SELF_PICKUP" &&
-                      (!selectedPickupLocation || PICKUP_LOCATIONS.length === 0)) ||
-                    (paymentMethod === "RAZORPAY" && !scriptReady)
-                  }
-                  className="w-full bg-[#171614] px-6 py-5 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#9a8259] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {submitting
-                    ? "Processing..."
-                    : paymentMethod === "COD"
-                      ? "Place Order"
+              <button
+                type="submit"
+                disabled={
+                  submitting ||
+                  loading ||
+                  (fulfilmentMethod === "DELIVERY" &&
+                    (shippingQuoteLoading || !!shippingQuoteError)) ||
+                  (isAuthenticated && !selectedAddress) ||
+                  (!isAuthenticated &&
+                    (!showGuestContactForm ||
+                      guestDetails.name.trim().length < 2 ||
+                      !guestDetails.email.trim() ||
+                      !guestDetails.phone.trim())) ||
+                  (fulfilmentMethod === "SELF_PICKUP" &&
+                    (!selectedPickupLocation || PICKUP_LOCATIONS.length === 0)) ||
+                  (paymentMethod === "RAZORPAY" && !scriptReady)
+                }
+                className="w-full bg-[#171614] px-6 py-5 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#9a8259] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {submitting
+                  ? "Processing..."
+                  : !isAuthenticated && !showGuestContactForm
+                    ? "Add Contact Details to Continue"
+                    : !isAuthenticated &&
+                        (!guestDetails.name.trim() ||
+                          !guestDetails.email.trim() ||
+                          !guestDetails.phone.trim())
+                      ? "Enter Contact Details"
                       : !scriptReady
                         ? "Loading Payment..."
                         : "Proceed to Payment"}
-                </button>
-              )}
+              </button>
 
               <div className="mt-5 space-y-3">
                 <div className="flex items-center justify-center gap-2 text-[10px] text-[#77736b]">

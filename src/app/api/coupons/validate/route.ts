@@ -4,6 +4,85 @@ import { prisma } from "@/lib/prisma";
 import { validateCart } from "@/lib/store-catalog";
 import { getCheckoutUser } from "@/lib/checkout-server";
 
+export async function GET() {
+  try {
+    const user = await getCheckoutUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "Please sign in first." },
+        { status: 401 },
+      );
+    }
+
+    const now = new Date();
+
+    const coupons = await prisma.coupon.findMany({
+      where: {
+        isActive: true,
+        AND: [
+          {
+            OR: [
+              { startsAt: null },
+              { startsAt: { lte: now } },
+            ],
+          },
+          {
+            OR: [
+              { expiresAt: null },
+              { expiresAt: { gt: now } },
+            ],
+          },
+          {
+            OR: [
+              { usageLimit: null },
+              {
+                usageLimit: {
+                  gt: 0,
+                },
+              },
+            ],
+          },
+        ],
+        redemptions: {
+          none: {
+            userId: user.id,
+            status: { not: "RELEASED" },
+          },
+        },
+      },
+      select: {
+        code: true,
+        discountType: true,
+        discountValue: true,
+        minimumOrderAmount: true,
+        maximumDiscount: true,
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return NextResponse.json({
+      success: true,
+      coupons: coupons.map((coupon) => ({
+        ...coupon,
+        discountValue: Number(coupon.discountValue),
+        minimumOrderAmount: Number(coupon.minimumOrderAmount),
+        maximumDiscount:
+          coupon.maximumDiscount === null
+            ? null
+            : Number(coupon.maximumDiscount),
+      })),
+    });
+  } catch (error) {
+    console.error("Available coupons error:", error);
+
+    return NextResponse.json(
+      { success: false, message: "Unable to load coupons." },
+      { status: 500 },
+    );
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const body: unknown = await request.json();

@@ -115,17 +115,30 @@ export function createOrderConfirmationEmail(order: OrderConfirmationData) {
     })
   .join("");
 
-  const address = [
-    order.shippingAddressLine1,
-    order.shippingAddressLine2,
-    order.shippingLandmark,
-    order.shippingCity,
-    order.shippingState,
-    order.shippingPostalCode,
-    order.shippingCountry,
-  ]
+  const isSelfPickup = order.shippingMethod === "SELF_PICKUP";
+
+  const address = (
+    isSelfPickup
+      ? [
+          order.shippingAddressLine2 || order.shippingAddressLine1,
+          order.shippingCity,
+          order.shippingState,
+          order.shippingPostalCode,
+          order.shippingCountry,
+        ]
+      : [
+          order.shippingAddressLine1,
+          order.shippingAddressLine2,
+          order.shippingLandmark,
+          order.shippingCity,
+          order.shippingState,
+          order.shippingPostalCode,
+          order.shippingCountry,
+        ]
+  )
     .filter((part): part is string => Boolean(part))
     .map((part) => escapeHtml(part))
+    .filter((part, index, parts) => parts.indexOf(part) === index)
     .join(", ");
 
   const html = `
@@ -212,11 +225,26 @@ export function createOrderConfirmationEmail(order: OrderConfirmationData) {
                 ${order.shippingMethod === "SELF_PICKUP" ? "Self Pickup Details" : "Delivery Details"}
               </h2>
             
-              <p style="font-size:13px;line-height:1.8;color:#716860;">
-                <strong>${customerName}</strong><br />
-                ${address}<br />
-                Phone: ${escapeHtml(order.shippingPhone)}
-              </p>
+              ${isSelfPickup
+                ? `
+                  <p style="font-size:13px;line-height:1.8;color:#716860;">
+                    <strong>Customer Details</strong><br />
+                    ${customerName}<br />
+                    Phone: ${escapeHtml(order.shippingPhone)}
+                    <br /><br />
+
+                    <strong>Pickup Location</strong><br />
+                    ${address}
+                  </p>
+                `
+                : `
+                  <p style="font-size:13px;line-height:1.8;color:#716860;">
+                    <strong>${customerName}</strong><br />
+                    ${address}<br />
+                    Phone: ${escapeHtml(order.shippingPhone)}
+                  </p>
+                `
+              }
 
               ${
                 order.shippingMethod === "SELF_PICKUP"
