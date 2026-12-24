@@ -5,6 +5,7 @@ import Providers from "@/components/Providers";
 import type { Viewport } from "next";
 import ImageProtection from "@/components/ImageProtection";
 import AIChatbot from "@/components/AIChatbot";
+import ChristmasOfferPopup from "@/components/ChristmasOfferPopup";
 
 export const metadata: Metadata = {
   title: "ARABIAN PERFUMES | Arabian Heritage Crafted into Scents",
@@ -30,6 +31,7 @@ export default function RootLayout({
           {children}  
           <AIChatbot />
           <CookieConsent />
+          <ChristmasOfferPopup />
         </Providers>
       </body>
     </html>

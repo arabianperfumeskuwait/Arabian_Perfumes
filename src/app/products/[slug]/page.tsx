@@ -123,9 +123,25 @@ async function ProductContent({ params }: ProductPageProps) {
                 EXTRAIT DE PARFUM
               </p>
 
-              <p className="mt-5 text-xl text-[#9a8259]">
-                ₹{product.price.toLocaleString("en-IN")}
-              </p>
+              {product.discountPrice ? (
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <span className="text-base text-[#8b8578] line-through">
+                    ₹{product.price.toLocaleString("en-IN")}
+                  </span>
+
+                  <span className="text-xl font-semibold text-[#23613f]">
+                    ₹{product.discountPrice.toLocaleString("en-IN")}
+                  </span>
+
+                  <span className="rounded-sm bg-[#e8f1e9] px-2 py-1 text-xs font-semibold text-[#23613f]">
+                    SAVE ₹{product.discountAmount?.toLocaleString("en-IN")}
+                  </span>
+                </div>
+              ) : (
+                <p className="mt-5 text-xl text-[#9a8259]">
+                  ₹{product.price.toLocaleString("en-IN")}
+                </p>
+              )}
 
               <div className="mt-4 border-t border-black/30" />
 

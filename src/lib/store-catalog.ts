@@ -136,7 +136,23 @@ export async function validateCart(
       };
     }
 
-    const unitPricePaise = Math.round(entry.product.price * 100);
+    const regularPrice = Number(
+      entry.product.variants?.find(
+        (variant) => variant.size === item.selectedSize,
+      )?.price ?? entry.product.price
+    );
+
+    const discountPrice = entry.product.discountPrice;
+
+    const sellingPrice =
+      typeof discountPrice === "number" &&
+      Number.isFinite(discountPrice) &&
+      discountPrice > 0 &&
+      discountPrice < regularPrice
+        ? discountPrice
+        : regularPrice;
+
+    const unitPricePaise = Math.round(sellingPrice * 100);
     const lineTotalPaise = unitPricePaise * item.quantity;
 
     if (!Number.isSafeInteger(lineTotalPaise)) {

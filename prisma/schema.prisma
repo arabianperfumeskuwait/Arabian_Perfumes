@@ -10,7 +10,6 @@ datasource db {
 model User {
   id                 String                       @id @default(cuid())
   name               String?
-  passwordHash       String?                      @db.Text
   firstName          String?
   lastName           String?
   title              String?
@@ -18,25 +17,24 @@ model User {
   emailVerified      DateTime?
   image              String?
   phone              String?
-  phoneVerifications PhoneVerification[]
-  emailVerifications EmailVerification[]
-  pushSubscriptions  PushSubscription[]
-  notifications      Notification[]
-  campaignRecipients MarketingCampaignRecipient[]
   profileCompleted   Boolean                      @default(false)
   marketingConsent   Boolean                      @default(false)
-  privacyAcceptedAt  DateTime?
   isActive           Boolean                      @default(true)
-
-  accounts          Account[]
-  sessions          Session[]
-  addresses         Address[]
-  orders            Order[]
-  couponRedemptions CouponRedemption[]
-  wishlistItems     WishlistItem[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt          DateTime                     @default(now())
+  updatedAt          DateTime                     @updatedAt
+  privacyAcceptedAt  DateTime?
+  passwordHash       String?
+  accounts           Account[]
+  addresses          Address[]
+  couponRedemptions  CouponRedemption[]
+  emailVerifications EmailVerification[]
+  campaignRecipients MarketingCampaignRecipient[]
+  notifications      Notification[]
+  orders             Order[]
+  phoneVerifications PhoneVerification[]
+  pushSubscriptions  PushSubscription[]
+  sessions           Session[]
+  wishlistItems      WishlistItem[]
 }
 
 model Account {
@@ -45,15 +43,14 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
 }
@@ -63,8 +60,7 @@ model Session {
   sessionToken String   @unique
   userId       String
   expires      DateTime
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model VerificationToken {
@@ -76,9 +72,9 @@ model VerificationToken {
 }
 
 model Address {
-  id           String  @id @default(cuid())
+  id           String   @id @default(cuid())
   userId       String
-  label        String  @default("Home")
+  label        String   @default("Home")
   fullName     String
   phone        String
   addressLine1 String
@@ -88,58 +84,50 @@ model Address {
   state        String
   postalCode   String
   country      String
-  isDefault    Boolean @default(false)
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
 
 model Product {
-  id               String  @id @default(cuid())
-  slug             String  @unique
-  createdVia       String  @default("SOURCE_SYNC")
+  id               String           @id @default(cuid())
+  slug             String           @unique
   name             String
   subtitle         String?
-  shortDescription String? @db.Text
-  description      String  @db.Text
+  shortDescription String?
+  description      String
   storyTitle       String?
-  storyEyebrow     String? @db.Text
-  story            String? @db.Text
-  nameSub          String?
-  tagline          String? @db.Text
-  storyHighlight   String? @db.Text
-  character        String? @db.Text
+  story            String?
+  category         String
+  collection       String
+  fragranceType    String?
+  price            Decimal          @db.Decimal(10, 2)
+  compareAtPrice   Decimal?         @db.Decimal(10, 2)
+  currency         String           @default("INR")
+  stockStatus      String           @default("IN_STOCK")
+  isPublished      Boolean          @default(false)
+  isFeatured       Boolean          @default(false)
+  seoTitle         String?
+  seoDescription   String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  character        String?
   highlights       Json?
   mainAccords      Json?
+  nameSub          String?
+  storyHighlight   String?
+  tagline          String?
+  createdVia       String           @default("SOURCE_SYNC")
+  gender           String           @default("NONE")
   accordsImage     String?
-
-  category      String
-  collection    String
-  fragranceType String?
-  gender        String  @default("NONE")
-
-  price          Decimal  @db.Decimal(10, 2)
-  compareAtPrice Decimal? @db.Decimal(10, 2)
-  currency       String   @default("INR")
-
-  stockStatus String  @default("IN_STOCK")
-  isPublished Boolean @default(false)
-  isFeatured  Boolean @default(false)
-
-  seoTitle       String?
-  seoDescription String? @db.Text
-
-  images         ProductImage[]
-  variants       ProductVariant[]
-  fragranceNotes FragranceNote[]
-  wishlistItems  WishlistItem[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  storyEyebrow     String?
+  fragranceNotes   FragranceNote[]
+  images           ProductImage[]
+  variants         ProductVariant[]
+  wishlistItems    WishlistItem[]
 
   @@index([isPublished])
   @@index([collection])
@@ -148,45 +136,40 @@ model Product {
 }
 
 model ProductImage {
-  id        String  @id @default(cuid())
+  id        String   @id @default(cuid())
   productId String
   url       String
   alt       String?
-  position  Int     @default(0)
-  isPrimary Boolean @default(false)
-
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-
+  position  Int      @default(0)
+  isPrimary Boolean  @default(false)
   createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([productId])
 }
 
 model ProductVariant {
-  id        String  @id @default(cuid())
+  id        String   @id @default(cuid())
   productId String
   size      String
-  price     Decimal @db.Decimal(10, 2)
-  stock     Int     @default(0)
-  sku       String? @unique
-  isActive  Boolean @default(true)
-
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-
+  price     Decimal  @db.Decimal(10, 2)
+  stock     Int      @default(0)
+  sku       String?  @unique
+  isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([productId])
 }
 
 model FragranceNote {
-  id        String @id @default(cuid())
+  id        String  @id @default(cuid())
   productId String
   type      String
   name      String
-  position  Int    @default(0)
-
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  position  Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([productId, type])
 }
@@ -195,14 +178,13 @@ model PhoneVerification {
   id            String    @id @default(cuid())
   userId        String
   phoneE164     String
-  codeHash      String    @db.Text
-  codeEncrypted String?   @db.Text
+  codeHash      String
   expiresAt     DateTime
   attempts      Int       @default(0)
   verifiedAt    DateTime?
   createdAt     DateTime  @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeEncrypted String?
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, phoneE164])
   @@index([expiresAt])
@@ -212,64 +194,49 @@ model EmailVerification {
   id         String    @id @default(cuid())
   userId     String
   email      String
-  codeHash   String    @db.Text
+  codeHash   String
   expiresAt  DateTime
   attempts   Int       @default(0)
   verifiedAt DateTime?
   createdAt  DateTime  @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, email])
   @@index([expiresAt])
 }
 
 model PushSubscription {
-  id               String   @id @default(cuid())
+  id               String         @id @default(cuid())
   userId           String?
-  endpoint         String   @unique @db.Text
-  p256dh           String   @db.Text
-  auth             String   @db.Text
-  marketingEnabled Boolean  @default(false)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-
-  user          User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  notifications Notification[]
+  endpoint         String         @unique
+  p256dh           String
+  auth             String
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  marketingEnabled Boolean        @default(false)
+  notifications    Notification[]
+  user             User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([marketingEnabled])
 }
 
 model Order {
-  id          String @id @default(cuid())
-  orderNumber String @unique
-
-  userId String?
-  user   User?   @relation(fields: [userId], references: [id], onDelete: Restrict)
-
-  guestAccessTokenHash String? @unique
-
-  email String
-  phone String
-
-  status        String @default("PENDING")
-  paymentMethod String
-  paymentStatus String @default("PENDING")
-
-  currency String @default("INR")
-
-  subtotal       Decimal @db.Decimal(10, 2)
-  discountAmount Decimal @default(0) @db.Decimal(10, 2)
-  shippingAmount Decimal @default(0) @db.Decimal(10, 2)
-  totalAmount    Decimal @db.Decimal(10, 2)
-
-  discountCode String?
-
-  shippingMethod    String  @default("STANDARD")
-  fulfilmentMethod  String  @default("DELIVERY")
-  freeDeliveryOffer Boolean @default(false)
-
+  id                   String               @id @default(cuid())
+  orderNumber          String               @unique
+  userId               String?
+  email                String
+  phone                String
+  status               String               @default("PENDING")
+  paymentMethod        String
+  paymentStatus        String               @default("PENDING")
+  currency             String               @default("INR")
+  subtotal             Decimal              @db.Decimal(10, 2)
+  discountAmount       Decimal              @default(0) @db.Decimal(10, 2)
+  shippingAmount       Decimal              @default(0) @db.Decimal(10, 2)
+  totalAmount          Decimal              @db.Decimal(10, 2)
+  discountCode         String?
+  shippingMethod       String               @default("STANDARD")
   shippingFullName     String
   shippingPhone        String
   shippingAddressLine1 String
@@ -279,21 +246,21 @@ model Order {
   shippingState        String
   shippingPostalCode   String
   shippingCountry      String
-
-  razorpayOrderId   String? @unique
-  razorpayPaymentId String? @unique
-
-  customerNotes  String?
-  idempotencyKey String? @unique
-
-  items              OrderItem[]
-  payments           Payment[]
-  statusHistory      OrderStatusHistory[]
-  emailNotifications EmailNotification[]
-  couponRedemption   CouponRedemption?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  razorpayOrderId      String?              @unique
+  razorpayPaymentId    String?              @unique
+  customerNotes        String?
+  idempotencyKey       String?              @unique
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+  freeDeliveryOffer    Boolean              @default(false)
+  guestAccessTokenHash String?              @unique
+  fulfilmentMethod     String               @default("DELIVERY")
+  couponRedemption     CouponRedemption?
+  emailNotifications   EmailNotification[]
+  user                 User?                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items                OrderItem[]
+  statusHistory        OrderStatusHistory[]
+  payments             Payment[]
 
   @@index([userId, createdAt])
   @@index([status])
@@ -302,154 +269,120 @@ model Order {
 }
 
 model OrderItem {
-  id String @id @default(cuid())
-
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
+  id              String   @id @default(cuid())
+  orderId         String
   productSlug     String
   productName     String
   productSubtitle String?
   productImage    String?
   selectedSize    String
-
-  sku      String?
-  quantity Int
-
-  unitPrice Decimal @db.Decimal(10, 2)
-  lineTotal Decimal @db.Decimal(10, 2)
-
-  createdAt DateTime @default(now())
+  sku             String?
+  quantity        Int
+  unitPrice       Decimal  @db.Decimal(10, 2)
+  lineTotal       Decimal  @db.Decimal(10, 2)
+  createdAt       DateTime @default(now())
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
   @@index([productSlug])
 }
 
 model Payment {
-  id String @id @default(cuid())
-
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
-  provider String @default("RAZORPAY")
-  method   String
-  status   String @default("PENDING")
-
-  amount   Decimal @db.Decimal(10, 2)
-  currency String  @default("INR")
-
+  id                String   @id @default(cuid())
+  orderId           String
+  provider          String   @default("RAZORPAY")
+  method            String
+  status            String   @default("PENDING")
+  amount            Decimal  @db.Decimal(10, 2)
+  currency          String   @default("INR")
   providerOrderId   String?
-  providerPaymentId String? @unique
-  providerSignature String? @db.Text
-
-  failureReason String?
-  metadata      Json?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  providerPaymentId String?  @unique
+  providerSignature String?
+  failureReason     String?
+  metadata          Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  order             Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
   @@index([status])
 }
 
 model OrderStatusHistory {
-  id String @id @default(cuid())
-
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
+  id        String   @id @default(cuid())
+  orderId   String
   oldStatus String?
   newStatus String
   note      String?
-
   changedBy String?
   createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId, createdAt])
 }
 
 model EmailNotification {
-  id String @id @default(cuid())
-
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
-  type      String @default("ORDER_CONFIRMATION")
+  id        String    @id @default(cuid())
+  orderId   String
+  type      String    @default("ORDER_CONFIRMATION")
   recipient String
-  status    String @default("PENDING")
-
+  status    String    @default("PENDING")
   messageId String?
-  error     String? @db.Text
-
-  attempts Int       @default(0)
-  sentAt   DateTime?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  error     String?
+  attempts  Int       @default(0)
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  order     Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@unique([orderId, type])
   @@index([status, createdAt])
 }
 
 model Coupon {
-  id String @id @default(cuid())
-
-  code String @unique
-
-  // PERCENTAGE or FIXED
-  discountType  String  @default("PERCENTAGE")
-  discountValue Decimal @db.Decimal(10, 2)
-
-  minimumOrderAmount Decimal  @default(0) @db.Decimal(10, 2)
-  maximumDiscount    Decimal? @db.Decimal(10, 2)
-
-  usageLimit Int?
-  usedCount  Int  @default(0)
-
-  startsAt  DateTime?
-  expiresAt DateTime?
-
-  isActive Boolean @default(true)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  redemptions CouponRedemption[]
+  id                 String             @id @default(cuid())
+  code               String             @unique
+  discountType       String             @default("PERCENTAGE")
+  discountValue      Decimal            @db.Decimal(10, 2)
+  minimumOrderAmount Decimal            @default(0) @db.Decimal(10, 2)
+  maximumDiscount    Decimal?           @db.Decimal(10, 2)
+  usageLimit         Int?
+  usedCount          Int                @default(0)
+  startsAt           DateTime?
+  expiresAt          DateTime?
+  isActive           Boolean            @default(true)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  redemptions        CouponRedemption[]
 
   @@index([isActive])
   @@index([expiresAt])
 }
 
 model CouponRedemption {
-  id String @id @default(cuid())
-
-  couponId String
-  userId   String
-  orderId  String @unique
-
-  coupon Coupon @relation(fields: [couponId], references: [id], onDelete: Restrict)
-  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
-  order  Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
+  id         String    @id @default(cuid())
+  couponId   String
+  userId     String
+  orderId    String    @unique
   status     String    @default("RESERVED")
   redeemedAt DateTime?
   createdAt  DateTime  @default(now())
+  coupon     Coupon    @relation(fields: [couponId], references: [id])
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id])
 
-  // One redemption per customer for each coupon.
   @@unique([couponId, userId])
   @@index([userId])
   @@index([status])
 }
 
 model WishlistItem {
-  id        String @id @default(cuid())
+  id        String   @id @default(cuid())
   userId    String
   productId String
-
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-
   createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, productId])
   @@index([userId, createdAt])
@@ -457,27 +390,20 @@ model WishlistItem {
 }
 
 model Lead {
-  id String @id @default(cuid())
-
-  name     String
-  phone    String
-  email    String?
-  interest String?
-  source   String  @default("MANUAL")
-
-  // HOT or COLD
-  temperature String @default("COLD")
-
-  // NEW, CONTACTED, FOLLOW_UP, CONVERTED, LOST
-  status String @default("NEW")
-
-  notes           String?   @db.Text
+  id              String    @id @default(cuid())
+  name            String
+  phone           String
+  email           String?
+  interest        String?
+  source          String    @default("MANUAL")
+  temperature     String    @default("COLD")
+  status          String    @default("NEW")
+  notes           String?
   nextFollowUp    DateTime?
   lastContactedAt DateTime?
   convertedAt     DateTime?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@index([temperature, status])
   @@index([phone])
@@ -486,25 +412,19 @@ model Lead {
 }
 
 model Notification {
-  id                 String  @id @default(cuid())
+  id                 String                      @id @default(cuid())
   userId             String?
   pushSubscriptionId String?
-
-  type    String  @default("GENERAL")
-  title   String
-  message String  @db.Text
-  url     String?
-
-  readAt     DateTime?
-  pushStatus String    @default("NOT_SENT")
-
-  createdAt DateTime @default(now())
-
-  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  pushSubscription PushSubscription? @relation(fields: [pushSubscriptionId], references: [id], onDelete: Cascade)
-
-  campaignRecipient MarketingCampaignRecipient?
+  type               String                      @default("GENERAL")
+  title              String
+  message            String
+  url                String?
+  readAt             DateTime?
+  pushStatus         String                      @default("NOT_SENT")
+  createdAt          DateTime                    @default(now())
+  campaignRecipient  MarketingCampaignRecipient?
+  pushSubscription   PushSubscription?           @relation(fields: [pushSubscriptionId], references: [id], onDelete: Cascade)
+  user               User?                       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@index([pushSubscriptionId, createdAt])
@@ -513,46 +433,39 @@ model Notification {
 }
 
 model MarketingCampaign {
-  id      String @id @default(cuid())
-  title   String @db.VarChar(80)
-  message String @db.Text
-  url     String @default("/")
-  status  String @default("PROCESSING")
-
-  audienceCount  Int @default(0)
-  acceptedCount  Int @default(0)
-  failedCount    Int @default(0)
-  expiredRemoved Int @default(0)
-
-  idempotencyKey String? @unique
-  error          String? @db.Text
-
-  createdAt   DateTime  @default(now())
-  completedAt DateTime?
-
-  recipients MarketingCampaignRecipient[]
+  id             String                       @id @default(cuid())
+  title          String                       @db.VarChar(80)
+  message        String
+  url            String                       @default("/")
+  status         String                       @default("PROCESSING")
+  audienceCount  Int                          @default(0)
+  acceptedCount  Int                          @default(0)
+  failedCount    Int                          @default(0)
+  expiredRemoved Int                          @default(0)
+  idempotencyKey String?                      @unique
+  error          String?
+  createdAt      DateTime                     @default(now())
+  completedAt    DateTime?
+  recipients     MarketingCampaignRecipient[]
 
   @@index([createdAt])
   @@index([status, createdAt])
 }
 
 model MarketingCampaignRecipient {
-  id                 String  @id @default(cuid())
+  id                 String            @id @default(cuid())
   campaignId         String
   userId             String?
   pushSubscriptionId String
-  notificationId     String? @unique
-
-  status             String    @default("PENDING")
+  notificationId     String?           @unique
+  status             String            @default("PENDING")
   providerStatusCode Int?
-  error              String?   @db.Text
+  error              String?
   acceptedAt         DateTime?
-
-  createdAt DateTime @default(now())
-
-  campaign     MarketingCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  user         User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
-  notification Notification?     @relation(fields: [notificationId], references: [id], onDelete: SetNull)
+  createdAt          DateTime          @default(now())
+  campaign           MarketingCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  notification       Notification?     @relation(fields: [notificationId], references: [id])
+  user               User?             @relation(fields: [userId], references: [id])
 
   @@unique([campaignId, pushSubscriptionId])
   @@index([campaignId, status])

@@ -25,6 +25,8 @@ export type PerfumeProduct = {
   nameSub?: string;
   subtitle: string;
   price: number;
+  discountPrice?: number;
+  discountAmount?: number;
   image: string;
   accordsImage?: string;
   accordsImageScale?: number;

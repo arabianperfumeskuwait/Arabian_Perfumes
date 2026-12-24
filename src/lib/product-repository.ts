@@ -4,6 +4,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import type { PerfumeProduct } from "@/components/ProductCard";
 import { concentratedOilProducts } from "@/data/concentrated-oil-products";
+import { products } from "@/data/products";
 
 export type StoreCollection =
   | "standard"
@@ -121,6 +122,10 @@ function mapProduct(record: {
     (item) => item.slug === record.slug
   );
 
+  const catalogueProduct = products.find(
+    (item) => item.slug === record.slug
+  );
+
   const product: PerfumeProduct = {
     id: record.id,
     slug: record.slug,
@@ -129,6 +134,8 @@ function mapProduct(record: {
     subtitle:
       record.subtitle ?? collectionSubtitles[record.collection],
     price: record.price.toNumber(),
+    discountPrice: catalogueProduct?.discountPrice,
+    discountAmount: catalogueProduct?.discountAmount,
     image: primaryImage?.url ?? "",
 
     // Read the dedicated Main Accords image from Neon.

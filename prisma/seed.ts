@@ -52,6 +52,7 @@ async function seed() {
   console.log("\nStarting Oude Luxury product migration...\n");
 
   let created = 0;
+  let updated = 0;
   let skipped = 0;
 
   for (const entry of catalogue) {
@@ -145,6 +146,7 @@ async function seed() {
         });
 
         console.log(`UPDATED: ${product.name} (${product.slug})`);
+        updated++;
       } else {
         console.log(`SKIPPED: ${product.name} (${product.slug}) already exists`);
         skipped++;
@@ -240,11 +242,12 @@ async function seed() {
   console.log("--------------------------------");
   console.log(`Source products: ${catalogue.length}`);
   console.log(`Created: ${created}`);
+  console.log(`Updated: ${updated}`);
   console.log(`Skipped: ${skipped}`);
   console.log(`Total database products: ${total}`);
   console.log("--------------------------------\n");
 
-  if (created + skipped !== catalogue.length) {
+  if (created + updated + skipped !== catalogue.length) {
     throw new Error("Product seed verification failed.");
   }
 }

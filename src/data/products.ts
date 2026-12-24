@@ -224,8 +224,11 @@ export const products: PerfumeProduct[] = [
     storyTitle: "Blush Scent",
     subtitle: "THE STANDARD COLLECTION",
     price: 1299,
-    image: "/images/optimized/Blush bomb 1.webp",
+    discountPrice: 899,
+    discountAmount: 400,
+    image: "/images/optimized/christmas-blush-bomb.webp",
     galleryImages: [
+      "/images/optimized/Blush bomb 1.webp",
       "/images/optimized/Blush bomb main.webp",
       "/images/optimized/Blush Bomb Ingredients.webp"
     ],

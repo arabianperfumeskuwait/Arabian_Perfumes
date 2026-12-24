@@ -39,6 +39,22 @@ function saveCart(items: CartItem[]): void {
   window.dispatchEvent(new Event(CART_UPDATED_EVENT));
 }
 
+export function getProductSellingPrice(
+  product: PerfumeProduct,
+  selectedSize?: string,
+): number {
+  const variant = selectedSize
+    ? product.variants?.find((item) => item.size === selectedSize)
+    : undefined;
+
+  const regularPrice = Number(variant?.price ?? product.price);
+  const discountPrice = Number(product.discountPrice);
+
+  return discountPrice > 0 && discountPrice < regularPrice
+    ? discountPrice
+    : regularPrice;
+}
+
 export function addToCart(
   product: PerfumeProduct,
   selectedSize: string,
@@ -61,11 +77,13 @@ export function addToCart(
   if (existingIndex >= 0) {
     items[existingIndex] = {
       ...items[existingIndex],
+      price: getProductSellingPrice(product, selectedSize),
       quantity: items[existingIndex].quantity + quantity,
     };
   } else {
     items.push({
       ...product,
+      price: getProductSellingPrice(product, selectedSize),
       selectedSize,
       quantity,
     });
@@ -73,12 +91,9 @@ export function addToCart(
 
   saveCart(items);
 
-  const selectedVariant = product.variants?.find(
-    (variant) => variant.size === selectedSize,
-  );
   const analyticsProduct = {
     ...product,
-    price: selectedVariant?.price ?? product.price,
+    price: getProductSellingPrice(product, selectedSize),
   };
 
   trackEcommerceEvent("add_to_cart", {
